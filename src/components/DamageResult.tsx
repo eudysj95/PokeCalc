@@ -1,0 +1,187 @@
+// PokeCalc — Damage result display
+// Shows min/max damage, all 16 rolls, and KO percentage
+
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { DamageResult as DamageResultType } from '../engine/types';
+import Colors from '@/constants/Colors';
+import { useColorScheme } from '@/components/useColorScheme';
+
+interface DamageResultProps {
+  result: DamageResultType | null;
+}
+
+/**
+ * Damage result display panel.
+ * Shows:
+ * - Description line (e.g. "Garchomp Earthquake vs. Heatran")
+ * - Min — Max damage range
+ * - KO percentage with visual bar
+ * - All 16 damage rolls in a grid
+ */
+export default function DamageResultDisplay({ result }: DamageResultProps) {
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme];
+
+  if (!result) {
+    return (
+      <View style={[styles.container, { borderColor: colors.tabIconDefault + '30' }]}>
+        <Text style={[styles.emptyText, { color: colors.tabIconDefault }]}>
+          Select Pokemon and a move to see damage
+        </Text>
+      </View>
+    );
+  }
+
+  if (result.rolls.length === 0) {
+    return (
+      <View style={[styles.container, { borderColor: colors.tabIconDefault + '30' }]}>
+        <Text style={[styles.descriptionText, { color: colors.text }]}>{result.description}</Text>
+        <Text style={[styles.immuneText, { color: '#FF4444' }]}>No effect</Text>
+      </View>
+    );
+  }
+
+  const koColor = result.koPct >= 100 ? '#FF4444' : result.koPct >= 50 ? '#FFaa00' : result.koPct > 0 ? '#FFD700' : colors.tabIconDefault;
+
+  return (
+    <View style={[styles.container, { borderColor: colors.tabIconDefault + '30' }]}>
+      {/* Description */}
+      <Text style={[styles.descriptionText, { color: colors.text }]}>{result.description}</Text>
+
+      {/* Min — Max */}
+      <View style={styles.rangeRow}>
+        <Text style={[styles.rangeText, { color: colors.text }]}>
+          {result.min} — {result.max}
+        </Text>
+        <Text style={[styles.damageLabel, { color: colors.tabIconDefault }]}>damage</Text>
+      </View>
+
+      {/* KO% */}
+      <View style={styles.koSection}>
+        <View style={styles.koHeader}>
+          <Text style={[styles.koLabel, { color: colors.text }]}>KO chance</Text>
+          <Text style={[styles.koValue, { color: koColor }]}>{result.koPct}%</Text>
+        </View>
+        <View style={[styles.koBarBg, { backgroundColor: colors.tabIconDefault + '20' }]}>
+          <View
+            style={[
+              styles.koBarFill,
+              { backgroundColor: koColor, width: `${result.koPct}%` as any },
+            ]}
+          />
+        </View>
+      </View>
+
+      {/* 16 Rolls */}
+      <View style={styles.rollsSection}>
+        <Text style={[styles.rollsLabel, { color: colors.tabIconDefault }]}>All rolls</Text>
+        <View style={styles.rollsGrid}>
+          {result.rolls.map((roll, i) => (
+            <View key={i} style={styles.rollCell}>
+              <Text
+                style={[
+                  styles.rollText,
+                  {
+                    color: roll >= (result.rolls[result.rolls.length - 1]) ? '#FF4444' : roll <= result.rolls[0] ? '#44BB44' : colors.text,
+                  },
+                ]}
+              >
+                {roll}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 14,
+    gap: 10,
+  },
+  emptyText: {
+    fontSize: 14,
+    textAlign: 'center',
+    paddingVertical: 20,
+  },
+  descriptionText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  immuneText: {
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+    paddingVertical: 10,
+  },
+  rangeRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 8,
+  },
+  rangeText: {
+    fontSize: 32,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+  damageLabel: {
+    fontSize: 13,
+  },
+  koSection: {
+    gap: 6,
+  },
+  koHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  koLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  koValue: {
+    fontSize: 16,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+  koBarBg: {
+    height: 8,
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  koBarFill: {
+    height: '100%',
+    borderRadius: 4,
+  },
+  rollsSection: {
+    gap: 6,
+  },
+  rollsLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  rollsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  rollCell: {
+    width: 40,
+    height: 28,
+    borderRadius: 4,
+    backgroundColor: 'rgba(128,128,128,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rollText: {
+    fontSize: 12,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
+});

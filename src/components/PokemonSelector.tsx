@@ -1,0 +1,210 @@
+// PokeCalc — Searchable Pokemon picker with autocomplete
+// Uses the data layer's searchPokemon for <200ms lookup
+
+import React, { useState, useCallback, useRef } from 'react';
+import {
+  View,
+  TextInput,
+  FlatList,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Keyboard,
+} from 'react-native';
+import { searchPokemon, getAllPokemon } from '../data/pokemon';
+import { PokemonData } from '../engine/types';
+import Colors from '@/constants/Colors';
+import { useColorScheme } from '@/components/useColorScheme';
+
+interface PokemonSelectorProps {
+  /** Currently selected Pokemon ID (0 = none) */
+  selectedId: number;
+  /** Called when user selects a Pokemon */
+  onSelect: (pokemon: PokemonData) => void;
+  /** Placeholder text */
+  placeholder?: string;
+}
+
+/**
+ * Searchable Pokemon picker with autocomplete dropdown.
+ * Shows a text input; as user types, matching Pokemon appear in a list below.
+ * Tapping a result selects it and closes the list.
+ */
+export default function PokemonSelector({
+  selectedId,
+  onSelect,
+  placeholder = 'Search Pokemon...',
+}: PokemonSelectorProps) {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<PokemonData[]>([]);
+  const [isFocused, setIsFocused] = useState(false);
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme];
+  const inputRef = useRef<TextInput>(null);
+
+  // Selected Pokemon name for display
+  const selectedPokemon = selectedId > 0 ? getAllPokemon().find((p) => p.id === selectedId) : null;
+
+  const handleChangeText = useCallback((text: string) => {
+    setQuery(text);
+    if (text.length > 0) {
+      const matches = searchPokemon(text);
+      setResults(matches);
+    } else {
+      setResults([]);
+    }
+  }, []);
+
+  const handleSelect = useCallback(
+    (pokemon: PokemonData) => {
+      onSelect(pokemon);
+      setQuery('');
+      setResults([]);
+      setIsFocused(false);
+      Keyboard.dismiss();
+    },
+    [onSelect],
+  );
+
+  const handleFocus = useCallback(() => {
+    setIsFocused(true);
+    if (query.length > 0) {
+      setResults(searchPokemon(query));
+    }
+  }, [query]);
+
+  const handleBlur = useCallback(() => {
+    // Delay to allow tap on list item to register
+    setTimeout(() => setIsFocused(false), 150);
+  }, []);
+
+  const showDropdown = isFocused && results.length > 0;
+
+  return (
+    <View style={styles.container}>
+      {/* Display selected Pokemon or search input */}
+      {selectedPokemon && !isFocused ? (
+        <TouchableOpacity
+          style={[styles.selectedBadge, { backgroundColor: colors.tint + '20', borderColor: colors.tint }]}
+          onPress={() => {
+            setQuery('');
+            setIsFocused(true);
+            inputRef.current?.focus();
+          }}
+          activeOpacity={0.7}
+        >
+          <Text style={[styles.selectedText, { color: colors.tint }]}>
+            {selectedPokemon.name}
+          </Text>
+          <Text style={[styles.typesText, { color: colors.text }]}>
+            {selectedPokemon.types.join(' / ')}
+          </Text>
+          <Text style={[styles.changeHint, { color: colors.tabIconDefault }]}>
+            Tap to change
+          </Text>
+        </TouchableOpacity>
+      ) : (
+        <TextInput
+          ref={inputRef}
+          style={[
+            styles.input,
+            {
+              color: colors.text,
+              borderColor: colors.tint,
+              backgroundColor: colors.background,
+            },
+          ]}
+          value={query}
+          onChangeText={handleChangeText}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          placeholder={selectedPokemon ? selectedPokemon.name : placeholder}
+          placeholderTextColor={colors.tabIconDefault}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      )}
+
+      {/* Autocomplete dropdown */}
+      {showDropdown && (
+        <View style={[styles.dropdown, { backgroundColor: colors.background, borderColor: colors.tabIconDefault }]}>
+          <FlatList
+            data={results}
+            keyExtractor={(item) => item.id.toString()}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+                onPress={() => handleSelect(item)}
+                activeOpacity={0.6}
+              >
+                <Text style={[styles.resultName, { color: colors.text }]}>{item.name}</Text>
+                <Text style={[styles.resultTypes, { color: colors.tabIconDefault }]}>
+                  {item.types.join(' / ')}
+                </Text>
+              </TouchableOpacity>
+            )}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    position: 'relative',
+    zIndex: 1,
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+  },
+  selectedBadge: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  selectedText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  typesText: {
+    fontSize: 13,
+    marginTop: 2,
+  },
+  changeHint: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  dropdown: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    borderWidth: 1,
+    borderRadius: 8,
+    maxHeight: 200,
+    marginTop: 4,
+    overflow: 'hidden',
+  },
+  resultItem: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  resultName: {
+    fontSize: 15,
+    fontWeight: '500',
+  },
+  resultTypes: {
+    fontSize: 12,
+  },
+});

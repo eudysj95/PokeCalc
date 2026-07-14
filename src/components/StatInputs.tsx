@@ -1,0 +1,350 @@
+// PokeCalc — EV, IV, nature, level, item, ability inputs
+// Renders stat input fields for a single Pokemon (attacker or defender)
+
+import React, { useCallback } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  ScrollView,
+  StyleSheet,
+} from 'react-native';
+import { StatName, NatureName, NATURE_CHART } from '../engine/types';
+import Colors from '@/constants/Colors';
+import { useColorScheme } from '@/components/useColorScheme';
+
+interface StatInputsProps {
+  label: string;
+  level: number;
+  nature: NatureName;
+  evs: Partial<Record<StatName, number>>;
+  ivs: Partial<Record<StatName, number>>;
+  item?: string;
+  ability?: string;
+  onLevelChange: (level: number) => void;
+  onNatureChange: (nature: NatureName) => void;
+  onEVChange: (stat: StatName, value: number) => void;
+  onIVChange: (stat: StatName, value: number) => void;
+  onItemChange: (item: string) => void;
+  onAbilityChange: (ability: string) => void;
+}
+
+const STAT_LABELS: Record<StatName, string> = {
+  hp: 'HP',
+  attack: 'Atk',
+  defense: 'Def',
+  spattack: 'SpA',
+  spdefense: 'SpD',
+  speed: 'Spe',
+};
+
+const STAT_ORDER: StatName[] = ['hp', 'attack', 'defense', 'spattack', 'spdefense', 'speed'];
+
+const NATURE_NAMES: NatureName[] = [
+  'hardy', 'lonely', 'adamant', 'naughty', 'bold', 'docile', 'impish', 'lax',
+  'timid', 'hasty', 'serious', 'jolly', 'naive', 'modest', 'mild', 'quiet',
+  'bashful', 'rash', 'relaxed', 'sassy', 'careful', 'quirky', 'brave', 'calm', 'gentle',
+];
+
+const NATURE_OPTIONS = NATURE_NAMES.map((n) => {
+  const chart = NATURE_CHART[n];
+  if (!chart.increase) return { value: n, label: `${n} (neutral)` };
+  const inc = STAT_LABELS[chart.increase].toUpperCase();
+  const dec = chart.decrease ? STAT_LABELS[chart.decrease].toUpperCase() : '';
+  return { value: n, label: `${n} (+${inc}, -${dec})` };
+});
+
+/**
+ * Stat input panel for a single Pokemon.
+ * Shows level, nature, EVs (0-252 per stat, max 510 total), IVs (0-31), item, and ability.
+ */
+export default function StatInputs({
+  label,
+  level,
+  nature,
+  evs,
+  ivs,
+  item = '',
+  ability = '',
+  onLevelChange,
+  onNatureChange,
+  onEVChange,
+  onIVChange,
+  onItemChange,
+  onAbilityChange,
+}: StatInputsProps) {
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme];
+
+  const handleEVChange = useCallback(
+    (stat: StatName, text: string) => {
+      const num = parseInt(text, 10);
+      if (isNaN(num)) {
+        onEVChange(stat, 0);
+      } else {
+        onEVChange(stat, Math.max(0, Math.min(252, num)));
+      }
+    },
+    [onEVChange],
+  );
+
+  const handleIVChange = useCallback(
+    (stat: StatName, text: string) => {
+      const num = parseInt(text, 10);
+      if (isNaN(num)) {
+        onIVChange(stat, 31);
+      } else {
+        onIVChange(stat, Math.max(0, Math.min(31, num)));
+      }
+    },
+    [onIVChange],
+  );
+
+  const handleLevelChange = useCallback(
+    (text: string) => {
+      const num = parseInt(text, 10);
+      if (!isNaN(num)) {
+        onLevelChange(Math.max(1, Math.min(100, num)));
+      }
+    },
+    [onLevelChange],
+  );
+
+  const totalEVs = STAT_ORDER.reduce((sum, stat) => sum + (evs[stat] ?? 0), 0);
+
+  // Show nature increment/decrement hints
+  const currentNatureChart = NATURE_CHART[nature];
+
+  return (
+    <View style={styles.container}>
+      <Text style={[styles.sectionLabel, { color: colors.text }]}>{label}</Text>
+
+      {/* Level + Nature row */}
+      <View style={styles.levelNatureRow}>
+        <View style={styles.levelContainer}>
+          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>Lv</Text>
+          <TextInput
+            style={[styles.levelInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
+            value={level.toString()}
+            onChangeText={handleLevelChange}
+            keyboardType="number-pad"
+            maxLength={3}
+          />
+        </View>
+
+        <View style={styles.natureContainer}>
+          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>Nature</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.natureScroller}>
+            {NATURE_OPTIONS.map((opt) => (
+              <View
+                key={opt.value}
+                style={[
+                  styles.natureChip,
+                  {
+                    backgroundColor: nature === opt.value ? colors.tint : 'transparent',
+                    borderColor: nature === opt.value ? colors.tint : colors.tabIconDefault + '40',
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.natureChipText,
+                    { color: nature === opt.value ? '#fff' : colors.text },
+                  ]}
+                  onPress={() => onNatureChange(opt.value as NatureName)}
+                >
+                  {opt.value.charAt(0).toUpperCase() + opt.value.slice(1)}
+                </Text>
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      </View>
+
+      {/* EVs section */}
+      <View style={styles.statSection}>
+        <View style={styles.statHeader}>
+          <Text style={[styles.statSectionTitle, { color: colors.text }]}>EVs</Text>
+          <Text
+            style={[
+              styles.evTotal,
+              { color: totalEVs > 510 ? '#FF4444' : totalEVs === 510 ? '#44BB44' : colors.tabIconDefault },
+            ]}
+          >
+            {totalEVs}/510
+          </Text>
+        </View>
+        <View style={styles.statGrid}>
+          {STAT_ORDER.map((stat) => (
+            <View key={stat} style={styles.statCell}>
+              <Text style={[styles.statLabel, { color: colors.tabIconDefault }]}>{STAT_LABELS[stat]}</Text>
+              <TextInput
+                style={[styles.statInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
+                value={(evs[stat] ?? 0).toString()}
+                onChangeText={(text) => handleEVChange(stat, text)}
+                keyboardType="number-pad"
+                maxLength={3}
+              />
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* IVs section */}
+      <View style={styles.statSection}>
+        <Text style={[styles.statSectionTitle, { color: colors.text }]}>IVs</Text>
+        <View style={styles.statGrid}>
+          {STAT_ORDER.map((stat) => (
+            <View key={stat} style={styles.statCell}>
+              <Text style={[styles.statLabel, { color: colors.tabIconDefault }]}>{STAT_LABELS[stat]}</Text>
+              <TextInput
+                style={[styles.statInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
+                value={(ivs[stat] ?? 31).toString()}
+                onChangeText={(text) => handleIVChange(stat, text)}
+                keyboardType="number-pad"
+                maxLength={2}
+              />
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* Item + Ability */}
+      <View style={styles.itemAbilityRow}>
+        <View style={styles.itemContainer}>
+          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>Item</Text>
+          <TextInput
+            style={[styles.textInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
+            value={item}
+            onChangeText={onItemChange}
+            placeholder="e.g. Life Orb"
+            placeholderTextColor={colors.tabIconDefault}
+            autoCapitalize="none"
+          />
+        </View>
+        <View style={styles.abilityContainer}>
+          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>Ability</Text>
+          <TextInput
+            style={[styles.textInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
+            value={ability}
+            onChangeText={onAbilityChange}
+            placeholder="e.g. Sand Veil"
+            placeholderTextColor={colors.tabIconDefault}
+            autoCapitalize="none"
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    gap: 12,
+  },
+  sectionLabel: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  levelNatureRow: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'flex-start',
+  },
+  levelContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  natureContainer: {
+    flex: 1,
+  },
+  fieldLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  levelInput: {
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    fontSize: 16,
+    width: 50,
+    textAlign: 'center',
+  },
+  natureScroller: {
+    flexDirection: 'row',
+  },
+  natureChip: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginRight: 6,
+  },
+  natureChipText: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+  statSection: {
+    gap: 6,
+  },
+  statHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  statSectionTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+  },
+  evTotal: {
+    fontSize: 12,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
+  statGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  statCell: {
+    alignItems: 'center',
+    width: 48,
+  },
+  statLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  statInput: {
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 6,
+    fontSize: 14,
+    width: 48,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
+  itemAbilityRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  itemContainer: {
+    flex: 1,
+  },
+  abilityContainer: {
+    flex: 1,
+  },
+  textInput: {
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    fontSize: 14,
+  },
+});

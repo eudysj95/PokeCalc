@@ -1,0 +1,276 @@
+// PokeCalc — Move selector with type/power display
+// Uses the data layer's searchMoves for lookup
+
+import React, { useState, useCallback, useRef } from 'react';
+import {
+  View,
+  TextInput,
+  FlatList,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Keyboard,
+} from 'react-native';
+import { searchMoves, getAllMoves, hasStarVariant, getStarMoves } from '../data/moves';
+import { MoveData, TypeName } from '../engine/types';
+import Colors from '@/constants/Colors';
+import { useColorScheme } from '@/components/useColorScheme';
+
+interface MovePickerProps {
+  /** Currently selected move ID (0 = none) */
+  selectedId: number;
+  /** Whether star mode is active */
+  isStar: boolean;
+  /** Called when user selects a move */
+  onSelect: (move: MoveData, isStar: boolean) => void;
+  /** Placeholder text */
+  placeholder?: string;
+}
+
+/** Map type names to display colors */
+const TYPE_COLORS: Record<TypeName, string> = {
+  NORMAL: '#A8A878',
+  FIRE: '#F08030',
+  WATER: '#6890F0',
+  GRASS: '#78C850',
+  ELECTRIC: '#F8D030',
+  ICE: '#98D8D8',
+  FIGHTING: '#C03028',
+  POISON: '#A040A0',
+  GROUND: '#E0C068',
+  FLYING: '#A890F0',
+  PSYCHIC: '#F85888',
+  BUG: '#A8B820',
+  ROCK: '#B8A038',
+  GHOST: '#705898',
+  DRAGON: '#7038F8',
+  DARK: '#705848',
+  STEEL: '#B8B8D0',
+};
+
+/**
+ * Move selector with type badge and power display.
+ * Shows search input with autocomplete; selected move shows type color, power, and category.
+ */
+export default function MovePicker({
+  selectedId,
+  isStar,
+  onSelect,
+  placeholder = 'Search moves...',
+}: MovePickerProps) {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<MoveData[]>([]);
+  const [isFocused, setIsFocused] = useState(false);
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme];
+  const inputRef = useRef<TextInput>(null);
+
+  const selectedMove = selectedId > 0 ? getAllMoves().find((m) => m.id === selectedId) : null;
+  const effectiveMove = selectedMove
+    ? isStar && hasStarVariant(selectedMove.id)
+      ? getStarMoves(selectedMove.id)[0] ?? selectedMove
+      : selectedMove
+    : null;
+
+  const handleChangeText = useCallback((text: string) => {
+    setQuery(text);
+    if (text.length > 0) {
+      setResults(searchMoves(text));
+    } else {
+      setResults([]);
+    }
+  }, []);
+
+  const handleSelect = useCallback(
+    (move: MoveData) => {
+      const starAvailable = hasStarVariant(move.id);
+      onSelect(move, starAvailable ? isStar : false);
+      setQuery('');
+      setResults([]);
+      setIsFocused(false);
+      Keyboard.dismiss();
+    },
+    [onSelect, isStar],
+  );
+
+  const handleFocus = useCallback(() => {
+    setIsFocused(true);
+    if (query.length > 0) {
+      setResults(searchMoves(query));
+    }
+  }, [query]);
+
+  const handleBlur = useCallback(() => {
+    setTimeout(() => setIsFocused(false), 150);
+  }, []);
+
+  const showDropdown = isFocused && results.length > 0;
+
+  return (
+    <View style={styles.container}>
+      {/* Display selected move or search input */}
+      {effectiveMove && !isFocused ? (
+        <TouchableOpacity
+          style={[
+            styles.selectedBadge,
+            { backgroundColor: TYPE_COLORS[effectiveMove.type] + '20', borderColor: TYPE_COLORS[effectiveMove.type] },
+          ]}
+          onPress={() => {
+            setQuery('');
+            setIsFocused(true);
+            inputRef.current?.focus();
+          }}
+          activeOpacity={0.7}
+        >
+          <View style={styles.selectedRow}>
+            <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[effectiveMove.type] }]}>
+              <Text style={styles.typeText}>{effectiveMove.type}</Text>
+            </View>
+            <Text style={[styles.selectedName, { color: colors.text }]}>
+              {effectiveMove.name}
+            </Text>
+            {isStar && <Text style={styles.starSymbol}>★</Text>}
+          </View>
+          <Text style={[styles.selectedMeta, { color: colors.tabIconDefault }]}>
+            {effectiveMove.basePower} BP · {effectiveMove.category}
+            {isStar && effectiveMove.starBasePower ? ` → ${effectiveMove.starBasePower} BP ★` : ''}
+          </Text>
+          <Text style={[styles.changeHint, { color: colors.tabIconDefault }]}>
+            Tap to change
+          </Text>
+        </TouchableOpacity>
+      ) : (
+        <TextInput
+          ref={inputRef}
+          style={[
+            styles.input,
+            {
+              color: colors.text,
+              borderColor: colors.tint,
+              backgroundColor: colors.background,
+            },
+          ]}
+          value={query}
+          onChangeText={handleChangeText}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          placeholder={effectiveMove ? effectiveMove.name : placeholder}
+          placeholderTextColor={colors.tabIconDefault}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      )}
+
+      {/* Autocomplete dropdown */}
+      {showDropdown && (
+        <View style={[styles.dropdown, { backgroundColor: colors.background, borderColor: colors.tabIconDefault }]}>
+          <FlatList
+            data={results}
+            keyExtractor={(item) => (item.isStar ? `star-${item.id}` : item.id.toString())}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+                onPress={() => handleSelect(item)}
+                activeOpacity={0.6}
+              >
+                <View style={styles.resultRow}>
+                  <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[item.type] }]}>
+                    <Text style={styles.typeText}>{item.type}</Text>
+                  </View>
+                  <Text style={[styles.resultName, { color: colors.text }]}>{item.name}</Text>
+                </View>
+                <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
+                  {item.basePower} BP · {item.category}
+                </Text>
+              </TouchableOpacity>
+            )}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    position: 'relative',
+    zIndex: 1,
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+  },
+  selectedBadge: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  selectedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  selectedName: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  starSymbol: {
+    fontSize: 16,
+    color: '#FFD700',
+  },
+  selectedMeta: {
+    fontSize: 13,
+    marginTop: 4,
+  },
+  changeHint: {
+    fontSize: 11,
+    marginTop: 2,
+  },
+  typeBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  typeText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+  },
+  dropdown: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    borderWidth: 1,
+    borderRadius: 8,
+    maxHeight: 200,
+    marginTop: 4,
+    overflow: 'hidden',
+  },
+  resultItem: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  resultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  resultName: {
+    fontSize: 15,
+    fontWeight: '500',
+  },
+  resultMeta: {
+    fontSize: 12,
+  },
+});
