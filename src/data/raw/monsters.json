@@ -1,0 +1,212 @@
+[
+  {
+    "id": 3,
+    "name": "Venusaur",
+    "types": ["GRASS", "POISON"],
+    "baseStats": { "hp": 80, "attack": 82, "defense": 83, "spattack": 100, "spdefense": 100, "speed": 80 },
+    "learnset": [73, 75, 76, 77, 79, 80, 92]
+  },
+  {
+    "id": 6,
+    "name": "Charizard",
+    "types": ["FIRE", "FLYING"],
+    "baseStats": { "hp": 78, "attack": 84, "defense": 78, "spattack": 109, "spdefense": 85, "speed": 100 },
+    "learnset": [43, 46, 53, 126, 163, 182]
+  },
+  {
+    "id": 9,
+    "name": "Blastoise",
+    "types": ["WATER"],
+    "baseStats": { "hp": 79, "attack": 83, "defense": 100, "spattack": 85, "spdefense": 105, "speed": 78 },
+    "learnset": [55, 56, 57, 61, 130]
+  },
+  {
+    "id": 25,
+    "name": "Pikachu",
+    "types": ["ELECTRIC"],
+    "baseStats": { "hp": 35, "attack": 55, "defense": 40, "spattack": 50, "spdefense": 50, "speed": 90 },
+    "learnset": [84, 85, 86, 129]
+  },
+  {
+    "id": 59,
+    "name": "Arcanine",
+    "types": ["FIRE"],
+    "baseStats": { "hp": 90, "attack": 110, "defense": 80, "spattack": 100, "spdefense": 80, "speed": 95 },
+    "learnset": [43, 44, 46, 52, 126]
+  },
+  {
+    "id": 65,
+    "name": "Alakazam",
+    "types": ["PSYCHIC"],
+    "baseStats": { "hp": 55, "attack": 50, "defense": 45, "spattack": 135, "spdefense": 95, "speed": 120 },
+    "learnset": [93, 94, 247, 248]
+  },
+  {
+    "id": 68,
+    "name": "Machamp",
+    "types": ["FIGHTING"],
+    "baseStats": { "hp": 90, "attack": 130, "defense": 80, "spattack": 65, "spdefense": 85, "speed": 55 },
+    "learnset": [52, 63, 64, 69, 223]
+  },
+  {
+    "id": 94,
+    "name": "Gengar",
+    "types": ["GHOST", "POISON"],
+    "baseStats": { "hp": 60, "attack": 65, "defense": 60, "spattack": 130, "spdefense": 75, "speed": 110 },
+    "learnset": [94, 95, 101, 138]
+  },
+  {
+    "id": 112,
+    "name": "Rhydon",
+    "types": ["GROUND", "ROCK"],
+    "baseStats": { "hp": 105, "attack": 130, "defense": 120, "spattack": 45, "spdefense": 45, "speed": 40 },
+    "learnset": [89, 120, 157, 184]
+  },
+  {
+    "id": 130,
+    "name": "Gyarados",
+    "types": ["WATER", "FLYING"],
+    "baseStats": { "hp": 95, "attack": 125, "defense": 79, "spattack": 60, "spdefense": 100, "speed": 81 },
+    "learnset": [63, 82, 127, 156]
+  },
+  {
+    "id": 131,
+    "name": "Lapras",
+    "types": ["WATER", "ICE"],
+    "baseStats": { "hp": 130, "attack": 85, "defense": 80, "spattack": 85, "spdefense": 95, "speed": 60 },
+    "learnset": [55, 57, 131, 136]
+  },
+  {
+    "id": 134,
+    "name": "Vaporeon",
+    "types": ["WATER"],
+    "baseStats": { "hp": 130, "attack": 65, "defense": 60, "spattack": 110, "spdefense": 95, "speed": 65 },
+    "learnset": [55, 57, 58, 127]
+  },
+  {
+    "id": 143,
+    "name": "Snorlax",
+    "types": ["NORMAL"],
+    "baseStats": { "hp": 160, "attack": 110, "defense": 65, "spattack": 65, "spdefense": 110, "speed": 30 },
+    "learnset": [133, 134, 135, 154]
+  },
+  {
+    "id": 149,
+    "name": "Dragonite",
+    "types": ["DRAGON", "FLYING"],
+    "baseStats": { "hp": 91, "attack": 134, "defense": 95, "spattack": 100, "spdefense": 100, "speed": 80 },
+    "learnset": [63, 82, 156, 225]
+  },
+  {
+    "id": 157,
+    "name": "Typhlosion",
+    "types": ["FIRE"],
+    "baseStats": { "hp": 78, "attack": 84, "defense": 78, "spattack": 109, "spdefense": 85, "speed": 100 },
+    "learnset": [43, 46, 52, 126]
+  },
+  {
+    "id": 212,
+    "name": "Scizor",
+    "types": ["BUG", "STEEL"],
+    "baseStats": { "hp": 70, "attack": 130, "defense": 100, "spattack": 55, "spdefense": 80, "speed": 65 },
+    "learnset": [14, 40, 210, 211]
+  },
+  {
+    "id": 230,
+    "name": "Kingdra",
+    "types": ["WATER", "DRAGON"],
+    "baseStats": { "hp": 75, "attack": 95, "defense": 95, "spattack": 95, "spdefense": 95, "speed": 85 },
+    "learnset": [55, 57, 131, 225]
+  },
+  {
+    "id": 248,
+    "name": "Tyranitar",
+    "types": ["ROCK", "DARK"],
+    "baseStats": { "hp": 100, "attack": 134, "defense": 110, "spattack": 95, "spdefense": 100, "speed": 61 },
+    "learnset": [89, 157, 242, 247]
+  },
+  {
+    "id": 257,
+    "name": "Blaziken",
+    "types": ["FIRE", "FIGHTING"],
+    "baseStats": { "hp": 80, "attack": 120, "defense": 70, "spattack": 110, "spdefense": 70, "speed": 80 },
+    "learnset": [43, 52, 126, 223]
+  },
+  {
+    "id": 330,
+    "name": "Flygon",
+    "types": ["GROUND", "DRAGON"],
+    "baseStats": { "hp": 80, "attack": 100, "defense": 80, "spattack": 80, "spdefense": 80, "speed": 100 },
+    "learnset": [89, 157, 225, 227]
+  },
+  {
+    "id": 373,
+    "name": "Salamence",
+    "types": ["DRAGON", "FLYING"],
+    "baseStats": { "hp": 95, "attack": 135, "defense": 80, "spattack": 110, "spdefense": 80, "speed": 100 },
+    "learnset": [63, 82, 156, 225]
+  },
+  {
+    "id": 376,
+    "name": "Metagross",
+    "types": ["STEEL", "PSYCHIC"],
+    "baseStats": { "hp": 80, "attack": 135, "defense": 130, "spattack": 95, "spdefense": 90, "speed": 70 },
+    "learnset": [14, 156, 223, 350]
+  },
+  {
+    "id": 384,
+    "name": "Rayquaza",
+    "types": ["DRAGON", "FLYING"],
+    "baseStats": { "hp": 105, "attack": 150, "defense": 90, "spattack": 150, "spdefense": 90, "speed": 95 },
+    "learnset": [63, 82, 156, 225, 355]
+  },
+  {
+    "id": 392,
+    "name": "Infernape",
+    "types": ["FIRE", "FIGHTING"],
+    "baseStats": { "hp": 76, "attack": 104, "defense": 71, "spattack": 104, "spdefense": 71, "speed": 108 },
+    "learnset": [43, 52, 64, 126]
+  },
+  {
+    "id": 445,
+    "name": "Garchomp",
+    "types": ["DRAGON", "GROUND"],
+    "baseStats": { "hp": 108, "attack": 130, "defense": 95, "spattack": 80, "spdefense": 85, "speed": 102 },
+    "learnset": [89, 156, 225, 227]
+  },
+  {
+    "id": 448,
+    "name": "Lucario",
+    "types": ["FIGHTING", "STEEL"],
+    "baseStats": { "hp": 70, "attack": 110, "defense": 70, "spattack": 115, "spdefense": 70, "speed": 90 },
+    "learnset": [52, 64, 223, 348]
+  },
+  {
+    "id": 461,
+    "name": "Weavile",
+    "types": ["DARK", "ICE"],
+    "baseStats": { "hp": 70, "attack": 120, "defense": 65, "spattack": 45, "spdefense": 85, "speed": 125 },
+    "learnset": [14, 162, 228, 317]
+  },
+  {
+    "id": 473,
+    "name": "Mamoswine",
+    "types": ["ICE", "GROUND"],
+    "baseStats": { "hp": 110, "attack": 130, "defense": 80, "spattack": 70, "spdefense": 60, "speed": 80 },
+    "learnset": [8, 89, 131, 157]
+  },
+  {
+    "id": 534,
+    "name": "Conkeldurr",
+    "types": ["FIGHTING"],
+    "baseStats": { "hp": 105, "attack": 140, "defense": 95, "spattack": 55, "spdefense": 65, "speed": 45 },
+    "learnset": [52, 64, 223, 350]
+  },
+  {
+    "id": 635,
+    "name": "Hydreigon",
+    "types": ["DARK", "DRAGON"],
+    "baseStats": { "hp": 92, "attack": 105, "defense": 90, "spattack": 125, "spdefense": 90, "speed": 98 },
+    "learnset": [82, 156, 225, 247]
+  }
+]

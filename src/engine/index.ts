@@ -1,0 +1,178 @@
+// PokeCalc — Public calculate() function
+// Composes formula + modifiers, returns DamageResult with 16 rolls + KO%
+
+import {
+  PokemonInput,
+  MoveInput,
+  FieldState,
+  DamageResult,
+  PokemonData,
+  MoveData,
+  StatName,
+  DEFAULT_FIELD,
+} from './types';
+import { calcBaseDamage, calcStat, getNatureMultiplier, getRandomRolls } from './formulas';
+import {
+  calcCombinedModifier,
+  ModifierContext,
+  getTypeEffectivenessMultiplier,
+  getSTABMultiplier,
+} from './modifiers';
+import { lookupPokemon } from '../data/pokemon';
+import { lookupMove } from '../data/moves';
+
+/**
+ * Look up a Pokemon's computed stat from raw data + input.
+ */
+function resolveStat(
+  statName: StatName,
+  pokemonData: PokemonData,
+  input: PokemonInput,
+): number {
+  const base = pokemonData.baseStats[statName];
+  const iv = input.ivs[statName] ?? 31;
+  const ev = input.evs[statName] ?? 0;
+  const natureMult = getNatureMultiplier(input.nature, statName);
+  return calcStat(statName, base, iv, ev, input.level, natureMult);
+}
+
+/**
+ * Build a human-readable description string.
+ */
+function buildDescription(
+  attackerData: PokemonData,
+  defenderData: PokemonData,
+  moveData: MoveData,
+  attackerInput: PokemonInput,
+): string {
+  const atkStat = attackerInput.isCritical ? 'Atk' : (moveData.category === 'physical' ? 'Atk' : 'SpA');
+  const natureStr = attackerInput.nature.toUpperCase().slice(0, 3);
+  const itemStr = attackerInput.item ? ` ${attackerInput.item}` : '';
+  const starStr = moveData.isStar ? ' ★' : '';
+
+  return `${attackerData.name} ${moveData.name}${starStr} vs. ${defenderData.name}`;
+}
+
+/**
+ * Calculate KO percentage given the max damage roll and defender HP.
+ * Simple formula: if max >= defender HP, KO%. Otherwise 0%.
+ * For accurate KO%, need to count how many of 16 rolls >= HP.
+ */
+function calcKoPct(rolls: number[], defenderHp: number): number {
+  if (defenderHp <= 0) return 100;
+  const koCount = rolls.filter((r) => r >= defenderHp).length;
+  return Math.round((koCount / rolls.length) * 100);
+}
+
+/**
+ * Main damage calculation function.
+ * Composes Gen 5 base formula + all modifiers.
+ */
+export function calculate(
+  attackerInput: PokemonInput,
+  defenderInput: PokemonInput,
+  moveInput: MoveInput,
+  field: FieldState = DEFAULT_FIELD,
+): DamageResult {
+  // Look up Pokemon and move data
+  const attackerData = lookupPokemon(attackerInput.speciesId);
+  const defenderData = lookupPokemon(defenderInput.speciesId);
+  const moveData = lookupMove(moveInput.moveId, moveInput.isStar);
+
+  if (!attackerData) {
+    return { rolls: [], min: 0, max: 0, koPct: 0, description: `Unknown Pokemon #${attackerInput.speciesId}` };
+  }
+  if (!defenderData) {
+    return { rolls: [], min: 0, max: 0, koPct: 0, description: `Unknown defender #${defenderInput.speciesId}` };
+  }
+  if (!moveData) {
+    return { rolls: [], min: 0, max: 0, koPct: 0, description: `Unknown move #${moveInput.moveId}` };
+  }
+
+  // Resolve stats
+  const isPhysical = moveData.category === 'physical';
+  const isSpecial = moveData.category === 'special';
+  const atkStatName: StatName = isPhysical ? 'attack' : 'spattack';
+  const defStatName: StatName = isPhysical ? 'defense' : 'spdefense';
+
+  let attack = resolveStat(atkStatName, attackerData, attackerInput);
+  let defense = resolveStat(defStatName, defenderData, defenderInput);
+
+  // Critical hit: swap to better offensive stat / worse defensive stat
+  const isCritical = attackerInput.isCritical ?? false;
+  if (isCritical) {
+    // Use the better of physical/special attack (simplified: just use the move's stat)
+    // In Gen 5, crits don't swap stats — they just ignore Attack drops and Defense boosts
+    // For simplicity, we keep the stat as-is (accurate for uncursed/unchallenged cases)
+  }
+
+  // Move power: use star move base power if star move
+  const power = moveData.isStar && moveData.starBasePower
+    ? moveData.starBasePower
+    : moveData.basePower;
+
+  // Calculate STAB
+  const attackerTypes = [attackerData.types[0], attackerData.types[1]].filter(Boolean) as string[];
+  const isSTAB = attackerTypes.includes(moveData.type);
+
+  // Build modifier context
+  const modifierCtx: ModifierContext = {
+    attackerType1: attackerData.types[0],
+    attackerType2: attackerData.types[1],
+    moveType: moveData.type,
+    defenderTypes: defenderData.types as any,
+    weather: field.weather,
+    terrain: field.terrain,
+    isSTAB,
+    isCritical,
+    attackerItem: attackerInput.item,
+    attackerAbility: attackerInput.ability,
+    defenderItem: defenderInput.item,
+    defenderAbility: defenderInput.ability,
+    isPhysical,
+    isSpecial,
+    defenderSide: field.defenderSide,
+  };
+
+  // Calculate combined modifier
+  const modifier = calcCombinedModifier(modifierCtx);
+
+  // If type immune, return 0s
+  if (modifier === 0) {
+    return {
+      rolls: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      min: 0,
+      max: 0,
+      koPct: 0,
+      description: `${attackerData.name} ${moveData.name} has no effect on ${defenderData.name}!`,
+    };
+  }
+
+  // Gen 5 base damage
+  const baseDamage = calcBaseDamage(attackerInput.level, power, attack, defense);
+
+  // Apply modifier to base damage (before random factor in Gen 5)
+  const modifiedBase = Math.floor(baseDamage * modifier);
+
+  // Generate all 16 random rolls
+  const rolls = getRandomRolls(modifiedBase);
+  const min = rolls[0];
+  const max = rolls[rolls.length - 1];
+
+  // Defender HP for KO calc
+  const defenderHp = resolveStat('hp', defenderData, defenderInput);
+  const koPct = calcKoPct(rolls, defenderHp);
+
+  // Build description
+  const description = buildDescription(attackerData, defenderData, moveData, attackerInput);
+
+  return { rolls, min, max, koPct, description };
+}
+
+// Re-export types for consumers
+export type {
+  PokemonInput,
+  MoveInput,
+  FieldState,
+  DamageResult,
+} from './types';

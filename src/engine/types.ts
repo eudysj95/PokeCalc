@@ -1,0 +1,137 @@
+// PokeCalc — Core type definitions
+// Gen 5 / PokeMMO: 17 types (no Fairy)
+
+export const TYPE_NAMES = [
+  'NORMAL',
+  'FIRE',
+  'WATER',
+  'GRASS',
+  'ELECTRIC',
+  'ICE',
+  'FIGHTING',
+  'POISON',
+  'GROUND',
+  'FLYING',
+  'PSYCHIC',
+  'BUG',
+  'ROCK',
+  'GHOST',
+  'DRAGON',
+  'DARK',
+  'STEEL',
+] as const;
+
+export type TypeName = (typeof TYPE_NAMES)[number];
+
+export type StatName = 'hp' | 'attack' | 'defense' | 'spattack' | 'spdefense' | 'speed';
+
+export type NatureName =
+  | 'hardy' | 'lonely' | 'adamant' | 'naughty'
+  | 'bold' | 'docile' | 'impish' | 'lax'
+  | 'timid' | 'hasty' | 'serious' | 'jolly' | 'naive'
+  | 'modest' | 'mild' | 'quiet' | 'bashful' | 'rash'
+  | 'relaxed' | 'sassy' | 'careful' | 'quirky'
+  | 'brave' | 'calm' | 'gentle';
+
+// Nature modifiers: +10% / -10% / neutral (0)
+export const NATURE_CHART: Record<NatureName, { increase: StatName | null; decrease: StatName | null }> = {
+  hardy:   { increase: null,         decrease: null },
+  lonely:  { increase: 'attack',     decrease: 'defense' },
+  brave:   { increase: 'attack',     decrease: 'speed' },
+  adamant: { increase: 'attack',     decrease: 'spattack' },
+  naughty: { increase: 'attack',     decrease: 'spdefense' },
+  bold:    { increase: 'defense',    decrease: 'attack' },
+  docile:  { increase: null,         decrease: null },
+  relaxed: { increase: 'defense',    decrease: 'speed' },
+  impish:  { increase: 'defense',    decrease: 'spattack' },
+  lax:     { increase: 'defense',    decrease: 'spdefense' },
+  timid:   { increase: 'speed',      decrease: 'attack' },
+  hasty:   { increase: 'speed',      decrease: 'defense' },
+  serious: { increase: null,         decrease: null },
+  jolly:   { increase: 'speed',      decrease: 'spattack' },
+  naive:   { increase: 'speed',      decrease: 'spdefense' },
+  modest:  { increase: 'spattack',   decrease: 'attack' },
+  mild:    { increase: 'spattack',   decrease: 'defense' },
+  quiet:   { increase: 'spattack',   decrease: 'speed' },
+  bashful: { increase: null,         decrease: null },
+  rash:    { increase: 'spattack',   decrease: 'spdefense' },
+  calm:    { increase: 'spdefense',  decrease: 'attack' },
+  gentle:  { increase: 'spdefense',  decrease: 'defense' },
+  sassy:   { increase: 'spdefense',  decrease: 'speed' },
+  careful: { increase: 'spdefense',  decrease: 'spattack' },
+  quirky:  { increase: null,         decrease: null },
+};
+
+export type Weather = 'rain' | 'sun' | 'sand' | 'hail';
+export type Terrain = 'electric' | 'grassy' | 'psychic';
+
+export interface PokemonInput {
+  speciesId: number;
+  level: number;
+  nature: NatureName;
+  evs: Partial<Record<StatName, number>>;
+  ivs: Partial<Record<StatName, number>>;
+  item?: string;
+  ability?: string;
+  isCritical?: boolean;
+}
+
+export interface MoveInput {
+  moveId: number;
+  isStar?: boolean; // PokeMMO star move override
+}
+
+export interface FieldState {
+  weather?: Weather;
+  terrain?: Terrain;
+  attackerSide: {
+    isReflect?: boolean;
+    isLightScreen?: boolean;
+    isTailwind?: boolean;
+  };
+  defenderSide: {
+    isReflect?: boolean;
+    isLightScreen?: boolean;
+  };
+}
+
+export interface DamageResult {
+  rolls: number[];    // All 16 damage rolls (Gen 5 random factor)
+  min: number;
+  max: number;
+  koPct: number;      // 0–100
+  description: string;
+}
+
+export interface PokemonData {
+  id: number;
+  name: string;
+  types: TypeName[];
+  baseStats: Record<StatName, number>;
+  learnset: number[]; // move IDs this Pokemon can learn
+}
+
+export interface MoveData {
+  id: number;
+  name: string;
+  type: TypeName;
+  category: 'physical' | 'special' | 'status';
+  basePower: number;
+  accuracy: number;
+  pp: number;
+  priority: number;
+  isStar?: boolean;
+  starBasePower?: number;
+  description?: string;
+}
+
+export interface ItemData {
+  id: number;
+  name: string;
+  description?: string;
+}
+
+export const DEFAULT_FIELD: FieldState = {
+  attackerSide: {},
+  defenderSide: {},
+};
