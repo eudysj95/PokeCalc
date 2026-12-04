@@ -151,7 +151,7 @@ describe('Calculator context flow', () => {
     // Surf without weather (Water vs Dragon/Ground = 0.5x)
     const noWeather = calculate(attacker, defender, { moveId: 57 }, DEFAULT_FIELD);
 
-    // Surf with rain (Water 1.3x, still 0.5x from type)
+    // Surf with rain (Water 1.5x, still 0.5x from type)
     const rainField: FieldState = {
       weather: 'rain',
       attackerSide: {},
@@ -159,7 +159,7 @@ describe('Calculator context flow', () => {
     };
     const rainResult = calculate(attacker, defender, { moveId: 57 }, rainField);
 
-    // Rain boosts Water by 1.3x, so rain should deal more
+    // Rain boosts Water by 1.5x, so rain should deal more
     expect(rainResult.max).toBeGreaterThan(noWeather.max);
   });
 

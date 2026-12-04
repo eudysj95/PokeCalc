@@ -169,8 +169,8 @@ describe('Type effectiveness', () => {
 });
 
 describe('Critical multiplier', () => {
-  it('returns 1.5 for critical hit', () => {
-    expect(getCriticalMultiplier(true)).toBe(1.5);
+  it('returns 2 for critical hit', () => {
+    expect(getCriticalMultiplier(true)).toBe(2);
   });
 
   it('returns 1 for no critical', () => {
@@ -179,16 +179,16 @@ describe('Critical multiplier', () => {
 });
 
 describe('Weather multiplier', () => {
-  it('Rain boosts Water by 1.3x', () => {
-    expect(getWeatherMultiplier('rain', 'WATER')).toBe(1.3);
+  it('Rain boosts Water by 1.5x', () => {
+    expect(getWeatherMultiplier('rain', 'WATER')).toBe(1.5);
   });
 
   it('Rain weakens Fire by 0.5x', () => {
     expect(getWeatherMultiplier('rain', 'FIRE')).toBe(0.5);
   });
 
-  it('Sun boosts Fire by 1.3x', () => {
-    expect(getWeatherMultiplier('sun', 'FIRE')).toBe(1.3);
+  it('Sun boosts Fire by 1.5x', () => {
+    expect(getWeatherMultiplier('sun', 'FIRE')).toBe(1.5);
   });
 
   it('Sun weakens Water by 0.5x', () => {
@@ -398,7 +398,7 @@ describe('calculate', () => {
       rainField,
     );
 
-    // Rain boosts Water by 1.3x — so rain result should be higher
+    // Rain boosts Water by 1.5x — so rain result should be higher
     expect(rainResult.max).toBeGreaterThan(noWeather.max);
   });
 });

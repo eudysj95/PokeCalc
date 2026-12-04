@@ -44,16 +44,16 @@ export function getTypeEffectivenessMultiplier(
 }
 
 /**
- * Critical hit: 1.5x in Gen 5.
+ * Critical hit: 2x in Gen 5.
  */
 export function getCriticalMultiplier(isCritical: boolean): number {
-  return isCritical ? 1.5 : 1;
+  return isCritical ? 2 : 1;
 }
 
 /**
  * Weather modifiers:
- * - Rain: Water +1.3x, Fire -0.5x
- * - Sun: Fire +1.3x, Water -0.5x
+ * - Rain: Water +1.5x, Fire -0.5x
+ * - Sun: Fire +1.5x, Water -0.5x
  * - Sand/Hail: no offensive modifier
  */
 export function getWeatherMultiplier(
@@ -61,9 +61,9 @@ export function getWeatherMultiplier(
   moveType: TypeName,
 ): number {
   if (!weather) return 1;
-  if (weather === 'rain' && moveType === 'WATER') return 1.3;
+  if (weather === 'rain' && moveType === 'WATER') return 1.5;
   if (weather === 'rain' && moveType === 'FIRE') return 0.5;
-  if (weather === 'sun' && moveType === 'FIRE') return 1.3;
+  if (weather === 'sun' && moveType === 'FIRE') return 1.5;
   if (weather === 'sun' && moveType === 'WATER') return 0.5;
   return 1;
 }
