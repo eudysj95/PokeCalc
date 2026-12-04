@@ -5,7 +5,6 @@ import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   TextInput,
-  FlatList,
   TouchableOpacity,
   Text,
   StyleSheet,
@@ -128,23 +127,19 @@ export default function PokemonSelector({
       {/* Autocomplete dropdown */}
       {showDropdown && (
         <View style={[styles.dropdown, { backgroundColor: colors.background, borderColor: colors.tabIconDefault }]}>
-          <FlatList
-            data={results}
-            keyExtractor={(item) => item.id.toString()}
-            keyboardShouldPersistTaps="handled"
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
-                onPress={() => handleSelect(item)}
-                activeOpacity={0.6}
-              >
-                <Text style={[styles.resultName, { color: colors.text }]}>{item.name}</Text>
-                <Text style={[styles.resultTypes, { color: colors.tabIconDefault }]}>
-                  {item.types.join(' / ')}
-                </Text>
-              </TouchableOpacity>
-            )}
-          />
+          {results.map((item) => (
+            <TouchableOpacity
+              key={item.id.toString()}
+              style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+              onPress={() => handleSelect(item)}
+              activeOpacity={0.6}
+            >
+              <Text style={[styles.resultName, { color: colors.text }]}>{item.name}</Text>
+              <Text style={[styles.resultTypes, { color: colors.tabIconDefault }]}>
+                {item.types.join(' / ')}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
       )}
     </View>

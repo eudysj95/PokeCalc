@@ -5,7 +5,6 @@ import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   TextInput,
-  FlatList,
   TouchableOpacity,
   Text,
   StyleSheet,
@@ -164,28 +163,24 @@ export default function MovePicker({
       {/* Autocomplete dropdown */}
       {showDropdown && (
         <View style={[styles.dropdown, { backgroundColor: colors.background, borderColor: colors.tabIconDefault }]}>
-          <FlatList
-            data={results}
-            keyExtractor={(item) => (item.isStar ? `star-${item.id}` : item.id.toString())}
-            keyboardShouldPersistTaps="handled"
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
-                onPress={() => handleSelect(item)}
-                activeOpacity={0.6}
-              >
-                <View style={styles.resultRow}>
-                  <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[item.type] }]}>
-                    <Text style={styles.typeText}>{item.type}</Text>
-                  </View>
-                  <Text style={[styles.resultName, { color: colors.text }]}>{item.name}</Text>
+          {results.map((item) => (
+            <TouchableOpacity
+              key={item.isStar ? `star-${item.id}` : item.id.toString()}
+              style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+              onPress={() => handleSelect(item)}
+              activeOpacity={0.6}
+            >
+              <View style={styles.resultRow}>
+                <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[item.type] }]}>
+                  <Text style={styles.typeText}>{item.type}</Text>
                 </View>
-                <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
-                  {item.basePower} BP · {item.category}
-                </Text>
-              </TouchableOpacity>
-            )}
-          />
+                <Text style={[styles.resultName, { color: colors.text }]}>{item.name}</Text>
+              </View>
+              <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
+                {item.basePower} BP · {item.category}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
       )}
     </View>
