@@ -16,6 +16,7 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { lookupPokemon } from '@/src/data/pokemon';
 import { lookupMove } from '@/src/data/moves';
 import type { HistoryEntry } from '@/src/storage/history';
+import { initDatabase } from '@/src/storage/database';
 
 const DB_NAME = 'pokecalc.db';
 
@@ -198,7 +199,7 @@ function HistoryContent() {
 
 export default function HistoryScreen() {
   return (
-    <SQLiteProvider databaseName={DB_NAME}>
+    <SQLiteProvider databaseName={DB_NAME} onInit={initDatabase}>
       <HistoryContent />
     </SQLiteProvider>
   );

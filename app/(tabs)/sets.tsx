@@ -14,6 +14,7 @@ import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { listSets, deleteSet, type SavedSet } from '@/src/storage/sets';
+import { initDatabase } from '@/src/storage/database';
 import { lookupPokemon } from '@/src/data/pokemon';
 import { lookupMove } from '@/src/data/moves';
 
@@ -159,7 +160,7 @@ function SetsContent() {
 
 export default function SetsScreen() {
   return (
-    <SQLiteProvider databaseName={DB_NAME}>
+    <SQLiteProvider databaseName={DB_NAME} onInit={initDatabase}>
       <SetsContent />
     </SQLiteProvider>
   );
