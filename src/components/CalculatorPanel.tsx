@@ -1,0 +1,211 @@
+// PokeCalc — Calculator panel
+// Reusable calculator form (attacker, move, result, defender) shared by the
+// Calculator tab and the Android floating overlay. Assumes it is rendered
+// inside a CalculatorProvider.
+
+import React, { useCallback, useEffect } from 'react';
+import { View, ScrollView, StyleSheet, Text } from 'react-native';
+import { useCalculatorActions } from '../context/CalculatorContext';
+import { PokemonData, NatureName, StatName } from '../engine/types';
+import PokemonSelector from './PokemonSelector';
+import MovePicker from './MovePicker';
+import StatInputs from './StatInputs';
+import DamageResultDisplay from './DamageResult';
+import Colors from '@/constants/Colors';
+import { useColorScheme } from '@/components/useColorScheme';
+
+interface CalculatorPanelProps {
+  /** Called when the user selects a Pokemon or move and inputs change. */
+  onSelectionChange?: () => void;
+}
+
+/**
+ * Self-contained calculator form. Renders inside a ScrollView so it works
+ * both full-screen (Calculator tab) and inside the floating overlay window.
+ */
+export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelProps) {
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme];
+  const {
+    state,
+    setAttacker,
+    setDefender,
+    setMove,
+    setAttackerEVs,
+    setAttackerIVs,
+    setDefenderEVs,
+    setDefenderIVs,
+    doCalculate,
+  } = useCalculatorActions();
+
+  // Recalculate whenever inputs change
+  useEffect(() => {
+    if (state.attacker.speciesId > 0 && state.defender.speciesId > 0 && state.move.moveId > 0) {
+      doCalculate();
+      onSelectionChange?.();
+    }
+  }, [
+    state.attacker.speciesId,
+    state.attacker.level,
+    state.attacker.nature,
+    state.attacker.evs,
+    state.attacker.ivs,
+    state.attacker.item,
+    state.attacker.ability,
+    state.defender.speciesId,
+    state.defender.level,
+    state.defender.nature,
+    state.defender.evs,
+    state.defender.ivs,
+    state.defender.item,
+    state.defender.ability,
+    state.move.moveId,
+    state.move.isStar,
+    state.field,
+    doCalculate,
+    onSelectionChange,
+  ]);
+
+  const handleAttackerPokemonSelect = useCallback(
+    (pokemon: PokemonData) => setAttacker({ speciesId: pokemon.id }),
+    [setAttacker],
+  );
+
+  const handleDefenderPokemonSelect = useCallback(
+    (pokemon: PokemonData) => setDefender({ speciesId: pokemon.id }),
+    [setDefender],
+  );
+
+  const handleMoveSelect = useCallback(
+    (move: { id: number }, isStar: boolean) => setMove({ moveId: move.id, isStar }),
+    [setMove],
+  );
+
+  const handleAttackerNatureChange = useCallback(
+    (nature: NatureName) => setAttacker({ nature }),
+    [setAttacker],
+  );
+
+  const handleDefenderNatureChange = useCallback(
+    (nature: NatureName) => setDefender({ nature }),
+    [setDefender],
+  );
+
+  const handleAttackerEVChange = useCallback(
+    (stat: StatName, value: number) => setAttackerEVs({ [stat]: value }),
+    [setAttackerEVs],
+  );
+
+  const handleAttackerIVChange = useCallback(
+    (stat: StatName, value: number) => setAttackerIVs({ [stat]: value }),
+    [setAttackerIVs],
+  );
+
+  const handleDefenderEVChange = useCallback(
+    (stat: StatName, value: number) => setDefenderEVs({ [stat]: value }),
+    [setDefenderEVs],
+  );
+
+  const handleDefenderIVChange = useCallback(
+    (stat: StatName, value: number) => setDefenderIVs({ [stat]: value }),
+    [setDefenderIVs],
+  );
+
+  return (
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+    >
+      {/* Attacker section */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>Attacker</Text>
+        <PokemonSelector
+          selectedId={state.attacker.speciesId}
+          onSelect={handleAttackerPokemonSelect}
+          placeholder="Search attacker..."
+        />
+        {state.attacker.speciesId > 0 && (
+          <StatInputs
+            label=""
+            level={state.attacker.level}
+            nature={state.attacker.nature}
+            evs={state.attacker.evs}
+            ivs={state.attacker.ivs}
+            item={state.attacker.item}
+            ability={state.attacker.ability}
+            onLevelChange={(level) => setAttacker({ level })}
+            onNatureChange={handleAttackerNatureChange}
+            onEVChange={handleAttackerEVChange}
+            onIVChange={handleAttackerIVChange}
+            onItemChange={(item) => setAttacker({ item })}
+            onAbilityChange={(ability) => setAttacker({ ability })}
+          />
+        )}
+      </View>
+
+      {/* Move section */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>Move</Text>
+        <MovePicker
+          selectedId={state.move.moveId}
+          isStar={state.move.isStar ?? false}
+          onSelect={handleMoveSelect}
+          placeholder="Search move..."
+        />
+      </View>
+
+      {/* Damage result */}
+      <View style={styles.section}>
+        <DamageResultDisplay result={state.result} />
+      </View>
+
+      {/* Defender section */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>Defender</Text>
+        <PokemonSelector
+          selectedId={state.defender.speciesId}
+          onSelect={handleDefenderPokemonSelect}
+          placeholder="Search defender..."
+        />
+        {state.defender.speciesId > 0 && (
+          <StatInputs
+            label=""
+            level={state.defender.level}
+            nature={state.defender.nature}
+            evs={state.defender.evs}
+            ivs={state.defender.ivs}
+            item={state.defender.item}
+            ability={state.defender.ability}
+            onLevelChange={(level) => setDefender({ level })}
+            onNatureChange={handleDefenderNatureChange}
+            onEVChange={handleDefenderEVChange}
+            onIVChange={handleDefenderIVChange}
+            onItemChange={(item) => setDefender({ item })}
+            onAbilityChange={(ability) => setDefender({ ability })}
+          />
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
+  content: {
+    padding: 16,
+    gap: 20,
+    paddingBottom: 32,
+  },
+  section: {
+    gap: 10,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+});
