@@ -1,329 +1,189 @@
 // PokeCalc — Android overlay lifecycle manager
-// Manages bubble → expand → minimize transitions using expo-draw-over-apps
-// Only functional on Android; gracefully no-ops on iOS/Web
+// Registers the calculator bubble renderer with expo-draw-over-apps and
+// exposes permission + show/hide helpers for the app UI.
+// Only functional on Android; gracefully no-ops on iOS/Web.
 
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import {
-  View,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  Platform,
-  UIManager,
-} from 'react-native';
+  canDrawOverlays,
+  closeBubble,
+  isBubbleVisible,
+  requestPermission,
+  setBubbleRendererForBubble,
+  showBubble,
+  useBubbleState,
+} from 'expo-draw-over-apps';
 import { OVERLAY_ENABLED } from '../config/featureFlags';
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
+import OverlayBubble from './OverlayBubble';
 
-// ── Overlay state machine ──────────────────────────────────────────────────
+/** Named bubble used for the PokeCalc floating window. */
+export const OVERLAY_BUBBLE_ID = 'pokecalc-calculator';
 
-export type OverlayState = 'idle' | 'bubble' | 'expanded';
+// ── Capability checks ───────────────────────────────────────────────────────
 
-export interface OverlayContextValue {
-  /** Current overlay state */
-  state: OverlayState;
-  /** Whether overlay permission has been granted */
-  hasPermission: boolean;
-  /** Request overlay permission from the user */
-  requestPermission: () => Promise<boolean>;
-  /** Show the overlay as a floating bubble */
-  showBubble: () => void;
-  /** Expand the overlay to full calculator view */
-  expand: () => void;
-  /** Minimize the overlay back to a bubble */
-  minimize: () => void;
-  /** Dismiss the overlay entirely */
-  dismiss: () => void;
+/**
+ * Whether overlay is usable on this platform with the current kill-switch.
+ * On iOS/Web, or when OVERLAY_ENABLED is false, all overlay APIs no-op.
+ */
+export function isOverlaySupported(): boolean {
+  return Platform.OS === 'android' && OVERLAY_ENABLED;
+}
+
+// ── Renderer registration ───────────────────────────────────────────────────
+
+let rendererRegistered = false;
+
+/**
+ * Registers the bubble renderer with the overlay service. Idempotent — safe
+ * to call from multiple places. Must run before showOverlay().
+ */
+export function registerOverlayRenderer(): void {
+  if (!isOverlaySupported() || rendererRegistered) return;
+
+  setBubbleRendererForBubble(OVERLAY_BUBBLE_ID, OverlayBubble);
+  rendererRegistered = true;
 }
 
 // ── Permission helpers (Android-only) ──────────────────────────────────────
 
 /**
  * Check if the app has SYSTEM_ALERT_WINDOW permission.
- * Returns false on non-Android platforms.
+ * Returns false on non-Android platforms or when the kill-switch is off.
  */
-async function checkOverlayPermission(): Promise<boolean> {
-  if (Platform.OS !== 'android' || !OVERLAY_ENABLED) return false;
+export function hasOverlayPermission(): boolean {
+  if (!isOverlaySupported()) return false;
 
   try {
-    // expo-draw-over-apps: checkPermission / canDrawOverApps
-    const DrawOverApps = require('expo-draw-over-apps');
-    if (typeof DrawOverApps.canDrawOverApps === 'function') {
-      return await DrawOverApps.canDrawOverApps();
-    }
-    if (typeof DrawOverApps.checkPermission === 'function') {
-      return await DrawOverApps.checkPermission();
-    }
-    return false;
-  } catch {
-    // Library not available or not linked — treat as no permission
-    return false;
-  }
-}
-
-/**
- * Request SYSTEM_ALERT_WINDOW permission from the user.
- * Opens the system settings page on Android.
- * Returns true if permission was granted after the request.
- */
-async function requestOverlayPermission(): Promise<boolean> {
-  if (Platform.OS !== 'android' || !OVERLAY_ENABLED) return false;
-
-  try {
-    const DrawOverApps = require('expo-draw-over-apps');
-    if (typeof DrawOverApps.requestPermission === 'function') {
-      await DrawOverApps.requestPermission();
-    }
-    // Re-check after request
-    return await checkOverlayPermission();
+    return canDrawOverlays();
   } catch {
     return false;
   }
 }
 
 /**
- * Start the overlay service (renders a floating view).
+ * Open the Android overlay permission settings screen and report whether
+ * permission was granted after the request.
  */
-async function startOverlayService(): Promise<boolean> {
-  if (Platform.OS !== 'android' || !OVERLAY_ENABLED) return false;
+export async function requestOverlayPermission(): Promise<boolean> {
+  if (!isOverlaySupported()) return false;
 
   try {
-    const DrawOverApps = require('expo-draw-over-apps');
-    if (typeof DrawOverApps.startService === 'function') {
-      await DrawOverApps.startService();
-      return true;
-    }
+    await requestPermission();
+    return canDrawOverlays();
+  } catch {
     return false;
+  }
+}
+
+// ── Bubble lifecycle ────────────────────────────────────────────────────────
+
+/**
+ * Show the floating calculator bubble. Requests overlay permission first
+ * when missing. Returns whether the bubble is now visible.
+ */
+export async function showOverlay(): Promise<boolean> {
+  if (!isOverlaySupported()) return false;
+
+  registerOverlayRenderer();
+
+  if (!hasOverlayPermission()) {
+    const granted = await requestOverlayPermission();
+    if (!granted) return false;
+  }
+
+  try {
+    return await showBubble(OVERLAY_BUBBLE_ID, { edgeHideEnabled: true });
   } catch {
     return false;
   }
 }
 
 /**
- * Stop the overlay service.
+ * Close the floating calculator bubble. Returns whether it was visible.
  */
-async function stopOverlayService(): Promise<void> {
-  if (Platform.OS !== 'android' || !OVERLAY_ENABLED) return;
+export function hideOverlay(): boolean {
+  if (!isOverlaySupported()) return false;
 
   try {
-    const DrawOverApps = require('expo-draw-over-apps');
-    if (typeof DrawOverApps.stopService === 'function') {
-      await DrawOverApps.stopService();
-    }
+    return closeBubble(OVERLAY_BUBBLE_ID);
   } catch {
-    // Best-effort stop — ignore errors
+    return false;
   }
 }
 
-// ── Bubble component ───────────────────────────────────────────────────────
+/**
+ * Whether the floating bubble is currently visible.
+ */
+export function isOverlayVisible(): boolean {
+  if (!isOverlaySupported()) return false;
 
-interface BubbleViewProps {
-  onPress: () => void;
+  try {
+    return isBubbleVisible(OVERLAY_BUBBLE_ID);
+  } catch {
+    return false;
+  }
+}
+
+// ── React hook ──────────────────────────────────────────────────────────────
+
+export interface OverlayController {
+  /** Whether the floating bubble is currently visible. */
+  isVisible: boolean;
+  /** Whether SYSTEM_ALERT_WINDOW permission is granted. */
+  hasPermission: boolean;
+  /** True on Android when the OVERLAY_ENABLED kill-switch allows overlay. */
+  isSupported: boolean;
+  /** Show the floating bubble, requesting permission first if needed. */
+  show: () => Promise<boolean>;
+  /** Close the floating bubble. */
+  hide: () => boolean;
+  /** Open the Android overlay permission screen. */
+  requestPermission: () => Promise<boolean>;
 }
 
 /**
- * Floating bubble that appears over other apps.
- * Rendered as part of the overlay service's view hierarchy.
+ * React hook for overlay state and controls, intended for the Settings
+ * screen. Rechecks the permission whenever the app returns to the
+ * foreground (the user may grant it in system settings).
  */
-function BubbleView({ onPress }: BubbleViewProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
+export function useOverlay(): OverlayController {
+  const bubbleState = useBubbleState(OVERLAY_BUBBLE_ID);
+  const [hasPermission, setHasPermission] = useState(() => hasOverlayPermission());
 
-  return (
-    <TouchableOpacity
-      style={[styles.bubble, { backgroundColor: colors.tint }]}
-      onPress={onPress}
-      activeOpacity={0.8}
-    >
-      <Text style={styles.bubbleText}>PC</Text>
-    </TouchableOpacity>
-  );
-}
-
-// ── OverlayManager component ───────────────────────────────────────────────
-
-interface OverlayManagerProps {
-  /** Children to render inside the expanded overlay */
-  children?: React.ReactNode;
-  /** Callback when overlay is dismissed */
-  onDismiss?: () => void;
-}
-
-/**
- * Manages the Android overlay lifecycle: idle → bubble → expanded → bubble → idle.
- *
- * - On iOS/Web, renders children normally (no overlay).
- * - On Android, manages SYSTEM_ALERT_WINDOW permission and overlay service.
- * - The OVERLAY_ENABLED feature flag acts as a kill-switch: when false,
- *   overlay functionality is completely disabled.
- *
- * Usage:
- * ```tsx
- * <OverlayManager onDismiss={() => console.log('dismissed')}>
- *   <CalculatorContent />
- * </OverlayManager>
- * ```
- */
-export default function OverlayManager({ children, onDismiss }: OverlayManagerProps) {
-  const [overlayState, setOverlayState] = useState<OverlayState>('idle');
-  const [hasPermission, setHasPermission] = useState(false);
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme];
-
-  // Check permission on mount (Android only)
+  // Re-check permission on foreground — the user grants it in system settings.
   useEffect(() => {
-    if (Platform.OS === 'android' && OVERLAY_ENABLED) {
-      checkOverlayPermission().then(setHasPermission);
-    }
+    if (!isOverlaySupported()) return;
+
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        setHasPermission(hasOverlayPermission());
+      }
+    });
+
+    return () => subscription.remove();
   }, []);
 
-  const handleRequestPermission = useCallback(async (): Promise<boolean> => {
+  const request = useCallback(async (): Promise<boolean> => {
     const granted = await requestOverlayPermission();
     setHasPermission(granted);
     return granted;
   }, []);
 
-  const handleShowBubble = useCallback(async () => {
-    if (!OVERLAY_ENABLED || Platform.OS !== 'android') return;
-
-    const granted = hasPermission || (await handleRequestPermission());
-    if (!granted) return;
-
-    const started = await startOverlayService();
-    if (started) {
-      setOverlayState('bubble');
-    }
-  }, [hasPermission, handleRequestPermission]);
-
-  const handleExpand = useCallback(() => {
-    setOverlayState('expanded');
+  const show = useCallback(async (): Promise<boolean> => {
+    const visible = await showOverlay();
+    setHasPermission(hasOverlayPermission());
+    return visible;
   }, []);
 
-  const handleMinimize = useCallback(() => {
-    setOverlayState('bubble');
-  }, []);
+  const hide = useCallback((): boolean => hideOverlay(), []);
 
-  const handleDismiss = useCallback(async () => {
-    await stopOverlayService();
-    setOverlayState('idle');
-    onDismiss?.();
-  }, [onDismiss]);
-
-  // ── Non-Android: render children normally (no overlay) ──────────────────
-
-  if (Platform.OS !== 'android' || !OVERLAY_ENABLED) {
-    return <>{children}</>;
-  }
-
-  // ── Android: overlay lifecycle ─────────────────────────────────────────
-
-  const contextValue: OverlayContextValue = {
-    state: overlayState,
-    hasPermission,
-    requestPermission: handleRequestPermission,
-    showBubble: handleShowBubble,
-    expand: handleExpand,
-    minimize: handleMinimize,
-    dismiss: handleDismiss,
+  return {
+    isVisible: bubbleState.isVisible && isOverlaySupported(),
+    hasPermission: hasPermission && isOverlaySupported(),
+    isSupported: isOverlaySupported(),
+    show,
+    hide,
+    requestPermission: request,
   };
-
-  // Idle state — render nothing (overlay not active)
-  if (overlayState === 'idle') {
-    return <>{children}</>;
-  }
-
-  // Bubble state — render a floating bubble
-  if (overlayState === 'bubble') {
-    return (
-      <BubbleView onPress={handleExpand} />
-    );
-  }
-
-  // Expanded state — render full calculator UI with minimize button
-  return (
-    <View style={[styles.expandedContainer, { backgroundColor: colors.background }]}>
-      {/* Minimize button */}
-      <TouchableOpacity
-        style={[styles.minimizeButton, { backgroundColor: colors.tint + '20' }]}
-        onPress={handleMinimize}
-        activeOpacity={0.7}
-      >
-        <Text style={[styles.minimizeText, { color: colors.tint }]}>Minimize</Text>
-      </TouchableOpacity>
-
-      {/* Dismiss button */}
-      <TouchableOpacity
-        style={[styles.dismissButton]}
-        onPress={handleDismiss}
-        activeOpacity={0.7}
-      >
-        <Text style={[styles.dismissText, { color: colors.tabIconDefault }]}>×</Text>
-      </TouchableOpacity>
-
-      {/* Calculator content */}
-      <View style={styles.expandedContent}>
-        {children}
-      </View>
-    </View>
-  );
 }
-
-// ── Styles ─────────────────────────────────────────────────────────────────
-
-const styles = StyleSheet.create({
-  bubble: {
-    position: 'absolute',
-    bottom: 100,
-    right: 20,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    zIndex: 9999,
-  },
-  bubbleText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  expandedContainer: {
-    flex: 1,
-  },
-  minimizeButton: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    zIndex: 10,
-  },
-  minimizeText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  dismissButton: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 10,
-  },
-  dismissText: {
-    fontSize: 22,
-    fontWeight: '400',
-  },
-  expandedContent: {
-    flex: 1,
-    paddingTop: 44,
-  },
-});

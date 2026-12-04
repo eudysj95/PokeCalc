@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/components/useColorScheme';
+import { registerOverlayRenderer } from '@/src/overlay/OverlayManager';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -28,6 +29,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (error) throw error;
   }, [error]);
+
+  useEffect(() => {
+    // Register the floating overlay bubble renderer at startup so it is
+    // ready before showOverlay() is called (no-op on iOS/Web).
+    registerOverlayRenderer();
+  }, []);
 
   useEffect(() => {
     if (loaded) {

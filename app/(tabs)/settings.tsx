@@ -1,7 +1,7 @@
 // PokeCalc — Settings screen
 // Overlay toggle, export placeholder, ads preference
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -15,16 +15,15 @@ import {
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { OVERLAY_ENABLED, ADS_ENABLED } from '@/src/config/featureFlags';
+import { useOverlay } from '@/src/overlay/OverlayManager';
 
 // ── Settings state (simple AsyncStorage-backed for now) ────────────────────
 
 interface SettingsState {
-  overlayEnabled: boolean;
   adsEnabled: boolean;
 }
 
 const DEFAULT_SETTINGS: SettingsState = {
-  overlayEnabled: OVERLAY_ENABLED,
   adsEnabled: ADS_ENABLED,
 };
 
@@ -65,6 +64,7 @@ export default function SettingsScreen() {
   const colors = Colors[colorScheme];
   const [settings, setSettings] = useState<SettingsState>(DEFAULT_SETTINGS);
   const [loaded, setLoaded] = useState(false);
+  const overlay = useOverlay();
 
   // Load settings on mount
   useEffect(() => {
@@ -82,6 +82,22 @@ export default function SettingsScreen() {
     setSettings(next);
     await saveSettings(next);
   };
+
+  const handleOverlayToggle = useCallback(async () => {
+    if (overlay.isVisible) {
+      overlay.hide();
+      return;
+    }
+
+    const shown = await overlay.show();
+    if (!shown && overlay.isSupported) {
+      Alert.alert(
+        'Overlay Permission',
+        'PokeCalc needs the "Display over other apps" permission to show the floating calculator. Enable it in system settings and try again.',
+        [{ text: 'OK' }],
+      );
+    }
+  }, [overlay]);
 
   const handleExport = () => {
     Alert.alert(
@@ -108,7 +124,7 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.tint }]}>Overlay</Text>
 
-        {Platform.OS === 'android' ? (
+        {overlay.isSupported ? (
           <View style={[styles.row, { borderBottomColor: colors.tabIconDefault + '30' }]}>
             <View style={styles.rowContent}>
               <Text style={[styles.rowLabel, { color: colors.text }]}>Floating overlay</Text>
@@ -117,10 +133,10 @@ export default function SettingsScreen() {
               </Text>
             </View>
             <Switch
-              value={settings.overlayEnabled}
-              onValueChange={(v) => updateSetting('overlayEnabled', v)}
+              value={overlay.isVisible}
+              onValueChange={handleOverlayToggle}
               trackColor={{ false: colors.tabIconDefault, true: colors.tint + '80' }}
-              thumbColor={settings.overlayEnabled ? colors.tint : '#f4f3f4'}
+              thumbColor={overlay.isVisible ? colors.tint : '#f4f3f4'}
             />
           </View>
         ) : (
@@ -135,6 +151,14 @@ export default function SettingsScreen() {
           <View style={[styles.infoBox, { backgroundColor: colors.tint + '10' }]}>
             <Text style={[styles.infoText, { color: colors.tint }]}>
               Overlay has been disabled by the developer (kill-switch active).
+            </Text>
+          </View>
+        )}
+
+        {overlay.isSupported && !overlay.hasPermission && (
+          <View style={[styles.infoBox, { backgroundColor: colors.tint + '10' }]}>
+            <Text style={[styles.infoText, { color: colors.tint }]}>
+              Overlay permission not granted yet. Toggle the switch to open the system settings.
             </Text>
           </View>
         )}
