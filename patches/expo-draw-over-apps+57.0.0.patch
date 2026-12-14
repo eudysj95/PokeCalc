@@ -98,10 +98,10 @@ index c795db9..b53ce56 100644
   * Shows a named floating bubble and optionally applies display options first.
   */
 diff --git a/node_modules/expo-draw-over-apps/build/index.js b/node_modules/expo-draw-over-apps/build/index.js
-index 8a4fdf3..1c9e519 100644
+index 8a4fdf3..919775b 100644
 --- a/node_modules/expo-draw-over-apps/build/index.js
 +++ b/node_modules/expo-draw-over-apps/build/index.js
-@@ -38,6 +38,19 @@ export function setEdgeHideEnabled(enabled, bubbleId = DEFAULT_BUBBLE_ID) {
+@@ -38,6 +38,23 @@ export function setEdgeHideEnabled(enabled, bubbleId = DEFAULT_BUBBLE_ID) {
          ? ExpoDrawOverAppsModule.setEdgeHideEnabled(enabled)
          : ExpoDrawOverAppsModule.setEdgeHideEnabledForBubble(normalizedBubbleId, enabled);
  }
@@ -115,6 +115,10 @@ index 8a4fdf3..1c9e519 100644
 +    if (!ExpoDrawOverAppsModule)
 +        return false;
 +    const normalizedBubbleId = normalizeBubbleId(bubbleId);
++    // Older native binaries (built before the patch-package patch was applied)
++    // do not export this method; degrade gracefully instead of crashing.
++    if (typeof ExpoDrawOverAppsModule.setBubbleFocusable !== "function")
++        return false;
 +    ExpoDrawOverAppsModule.setBubbleFocusable(normalizedBubbleId, focusable);
 +    return true;
 +}
