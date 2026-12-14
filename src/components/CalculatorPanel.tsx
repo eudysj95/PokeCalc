@@ -6,15 +6,19 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, Text } from 'react-native';
 import { useCalculatorActions } from '../context/CalculatorContext';
-import { PokemonData, NatureName, StatName } from '../engine/types';
+import { PokemonData, NatureName, StatName, TYPE_NAMES, TypeName } from '../engine/types';
 import { lookupPokemon } from '../data/pokemon';
+import { lookupMove } from '../data/moves';
 import PokemonSelector from './PokemonSelector';
 import MovePicker from './MovePicker';
 import StatInputs from './StatInputs';
 import DamageResultDisplay from './DamageResult';
-import { UI } from '../i18n/es';
+import { trType, UI } from '../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+
+// Hidden Power can be any type except Normal (PokeMMO: chosen freely, 60 BP)
+const HIDDEN_POWER_TYPES: TypeName[] = TYPE_NAMES.filter((t) => t !== 'NORMAL');
 
 interface CalculatorPanelProps {
   /** Called when the user selects a Pokemon or move and inputs change. */
@@ -67,6 +71,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     state.defender.status,
     state.move.moveId,
     state.move.isStar,
+    state.move.hiddenPowerType,
     state.field,
     doCalculate,
     onSelectionChange,
@@ -138,6 +143,9 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
   const defenderData =
     state.defender.speciesId > 0 ? lookupPokemon(state.defender.speciesId) : undefined;
 
+  const selectedMoveData = state.move.moveId > 0 ? lookupMove(state.move.moveId) : undefined;
+  const isHiddenPower = selectedMoveData?.name === 'Hidden Power';
+
   // Moves are offered from the attacker's learnset (the Pokemon using them).
   const attackerLearnset = useMemo(
     () =>
@@ -195,6 +203,37 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
           placeholder={UI.calculator.searchMove}
           learnset={attackerLearnset}
         />
+        {isHiddenPower && (
+          <View style={styles.hpTypeGroup}>
+            <Text style={[styles.hpTypeLabel, { color: colors.tabIconDefault }]}>
+              {UI.calculator.hiddenPowerType}
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {HIDDEN_POWER_TYPES.map((type) => {
+                const active = state.move.hiddenPowerType === type;
+                return (
+                  <View
+                    key={type}
+                    style={[
+                      styles.hpChip,
+                      {
+                        backgroundColor: active ? colors.tint : 'transparent',
+                        borderColor: active ? colors.tint : colors.tabIconDefault + '40',
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[styles.hpChipText, { color: active ? '#fff' : colors.text }]}
+                      onPress={() => setMove({ hiddenPowerType: type })}
+                    >
+                      {trType(type)}
+                    </Text>
+                  </View>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
       </View>
 
       {/* Damage result */}
@@ -254,5 +293,24 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
+  },
+  hpTypeGroup: {
+    gap: 6,
+  },
+  hpTypeLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  hpChip: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginRight: 6,
+  },
+  hpChipText: {
+    fontSize: 11,
+    fontWeight: '500',
   },
 });

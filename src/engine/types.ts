@@ -86,6 +86,11 @@ export interface PokemonInput {
 export interface MoveInput {
   moveId: number;
   isStar?: boolean; // PokeMMO star move override
+  /**
+   * Hidden Power chosen type (PokeMMO: fixed 60 BP, type freely chosen and
+   * NOT tied to IVs). Ignored for other moves; NORMAL is not a legal choice.
+   */
+  hiddenPowerType?: TypeName;
 }
 
 export interface FieldState {

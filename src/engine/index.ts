@@ -9,6 +9,7 @@ import {
   PokemonData,
   MoveData,
   StatName,
+  TypeName,
   DEFAULT_FIELD,
 } from './types';
 import { calcBaseDamage, calcStat, getNatureMultiplier, getRandomRolls, getStageMultiplier } from './formulas';
@@ -169,15 +170,23 @@ export function calculate(
     power *= 2;
   }
 
-  // Calculate STAB
+  // Calculate STAB and the effective move type.
+  // Hidden Power (PokeMMO): fixed 60 BP, type freely chosen, no IV link.
+  const isHiddenPower = moveData.name === 'Hidden Power';
+  const moveType: TypeName =
+    isHiddenPower &&
+    moveInput.hiddenPowerType &&
+    moveInput.hiddenPowerType !== 'NORMAL'
+      ? moveInput.hiddenPowerType
+      : moveData.type;
   const attackerTypes = [attackerData.types[0], attackerData.types[1]].filter(Boolean) as string[];
-  const isSTAB = attackerTypes.includes(moveData.type);
+  const isSTAB = attackerTypes.includes(moveType);
 
   // Build modifier context
   const modifierCtx: ModifierContext = {
     attackerType1: attackerData.types[0],
     attackerType2: attackerData.types[1],
-    moveType: moveData.type,
+    moveType,
     defenderTypes: defenderData.types as any,
     weather: field.weather,
     terrain: field.terrain,

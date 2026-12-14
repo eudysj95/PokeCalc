@@ -100,6 +100,7 @@ export const UI = {
     move: 'Movimiento',
     searchAttacker: 'Buscar Pokémon...',
     searchDefender: 'Buscar Pokémon...',
+    hiddenPowerType: 'Tipo de Poder Oculto',
     searchMove: 'Buscar movimiento...',
     tapToChange: 'Toca para cambiar',
     emptyResult: 'Selecciona Pokémon y un movimiento para ver el daño',
