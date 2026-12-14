@@ -1,0 +1,470 @@
+#!/usr/bin/env node
+/**
+ * Regenerates PokeCalc datasets — PokeMMO-accurate.
+ *
+ * Sources (fetched into scripts/source/ on demand, gitignored):
+ *   old-*.js        — Pokémon Showdown @ 2013-08-18 (BW2 era): the gen-5 baseline
+ *                     PokeMMO runs on (no Fairy type, no gen6+ content).
+ *   cur-*.ts        — current Pokémon Showdown: modern display names, acc/pp,
+ *                     item/ability lists.
+ *   es-*.ts         — current Showdown Spanish text (official game translations).
+ *   mmoshowdown/    — community PokeMMO damage calc (github.com/PokeMMO-Showdown/
+ *                     mmoshowdown-damage-calc): POKEMMO_PATCH + POKEMMO_SPECIES_PATCH
+ *                     with PokeMMO's verified move powers and base-stat changes,
+ *                     plus its PokeMMO-legal item/ability additions.
+ *
+ * Outputs:
+ *   src/data/raw/monsters.json   — 649 species + 46 formes (PokeMMO stat patches,
+ *                                  abilities, learnsets, nameEs)
+ *   src/data/raw/moves.json      — BW2 moves + PokeMMO power patches + 4 PokeMMO
+ *                                  exclusive moves + 8 star moves
+ *   src/data/raw/items.json      — gen-5 items + PokeMMO-added items
+ *   src/data/raw/abilities.json  — gen-5 abilities + PokeMMO-added abilities
+ *   src/i18n/moves-es.json       — EN → ES move names (incl. star variants)
+ *
+ * Usage: npm run generate:data
+ */
+import { createRequire } from 'module';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const require = createRequire(import.meta.url);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(__dirname, '..');
+const SOURCE = path.join(__dirname, 'source');
+
+const RAW_BASE = 'https://raw.githubusercontent.com/smogon/pokemon-showdown';
+const OLD_COMMIT = 'f2f973fe299f09a5e365d969c83ae8e4dd1cbe20'; // 2013-08-18, pre-XY
+const MMO_REPO = 'https://github.com/PokeMMO-Showdown/mmoshowdown-damage-calc.git';
+const OLD_FILES = ['moves', 'pokedex', 'abilities', 'items', 'learnsets'];
+const ES_FILES = ['moves', 'items', 'abilities', 'pokedex'];
+const CUR_FILES = ['moves', 'abilities', 'items'];
+
+// PokeMMO-added items (from the community calc's forum announcement).
+const POKE_MMO_ITEMS = [
+  'Assault Vest', 'Clear Amulet', 'Covert Cloak', 'Heavy-Duty Boots', 'Eject Pack',
+  'Loaded Dice', 'Luminous Moss', 'Punching Glove', 'Room Service', 'Safety Goggles',
+  'Snowball', 'Throat Spray', 'Weakness Policy',
+];
+// PokeMMO-added abilities (same source).
+const POKE_MMO_ABILITIES = ['Sharpness', 'Competitive', 'Neutralizing Gas'];
+
+const warnings = [];
+const warn = (msg) => warnings.push(msg);
+
+const toID = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+async function ensureSources() {
+  fs.mkdirSync(SOURCE, { recursive: true });
+  const downloads = [
+    ...OLD_FILES.map((f) => ({
+      file: path.join(SOURCE, `old-${f}.js`),
+      url: `${RAW_BASE}/${OLD_COMMIT}/data/${f}.js`,
+    })),
+    ...ES_FILES.map((f) => ({
+      file: path.join(SOURCE, `es-${f}.ts`),
+      url: `${RAW_BASE}/master/data/text/es/${f}.ts`,
+    })),
+    ...CUR_FILES.map((f) => ({
+      file: path.join(SOURCE, `cur-${f}.ts`),
+      url: `${RAW_BASE}/master/data/${f}.ts`,
+    })),
+  ];
+  for (const { file, url } of downloads) {
+    if (fs.existsSync(file)) continue;
+    process.stdout.write(`downloading ${path.basename(file)}...\n`);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`fetch failed ${url}: ${res.status}`);
+    fs.writeFileSync(file, await res.text());
+  }
+  const mmoDir = path.join(SOURCE, 'mmoshowdown');
+  if (!fs.existsSync(mmoDir)) {
+    process.stdout.write('cloning mmoshowdown-damage-calc...\n');
+    const { execSync } = require('child_process');
+    execSync(`git clone --depth 1 ${MMO_REPO} "${mmoDir}"`, { stdio: 'inherit' });
+  }
+}
+
+function loadOld(name, exportName) {
+  return require(path.join(SOURCE, `old-${name}.js`))[exportName];
+}
+
+function loadTsExport(file, exportName) {
+  const ts = require('typescript');
+  const src = fs.readFileSync(path.join(SOURCE, file), 'utf8');
+  const { outputText } = ts.transpileModule(src, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 },
+  });
+  const mod = { exports: {} };
+  new Function('exports', 'module', outputText)(mod.exports, mod);
+  return mod.exports[exportName];
+}
+
+/** Extract a plain-object `const NAME = {...}` literal from a TS source file. */
+function loadObjectConst(file, constName) {
+  const text = fs.readFileSync(path.join(SOURCE, file), 'utf8');
+  const start = text.indexOf(`const ${constName}`);
+  if (start < 0) throw new Error(`${constName} not found in ${file}`);
+  const open = text.indexOf('{', text.indexOf('=', start));
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '{') depth++;
+    else if (text[i] === '}') {
+      depth--;
+      if (depth === 0) return new Function(`return (${text.slice(open, i + 1)})`)();
+    }
+  }
+  throw new Error(`unbalanced literal for ${constName}`);
+}
+
+function writeJson(relPath, data) {
+  const abs = path.join(ROOT, relPath);
+  fs.writeFileSync(abs, JSON.stringify(data, null, 2) + '\n');
+  console.log(`  wrote ${relPath} (${fs.statSync(abs).size} bytes)`);
+}
+
+async function main() {
+  await ensureSources();
+
+  const movedex = loadOld('moves', 'BattleMovedex');
+  const pokedex = loadOld('pokedex', 'BattlePokedex');
+  const abilitydex = loadOld('abilities', 'BattleAbilities');
+  const itemdex = loadOld('items', 'BattleItems');
+  const learnsets = loadOld('learnsets', 'BattleLearnsets');
+
+  const esMoves = loadTsExport('es-moves.ts', 'MovesText');
+  const esItems = loadTsExport('es-items.ts', 'ItemsText');
+  const esAbilities = loadTsExport('es-abilities.ts', 'AbilitiesText');
+  const esPokedex = loadTsExport('es-pokedex.ts', 'PokedexText');
+
+  const curMoves = loadTsExport('cur-moves.ts', 'Moves');
+  const curAbilities = loadTsExport('cur-abilities.ts', 'Abilities');
+  const curItems = loadTsExport('cur-items.ts', 'Items');
+
+  const mmoMovePatch = loadObjectConst(
+    path.join('mmoshowdown', 'calc/src/data/moves.ts'), 'POKEMMO_PATCH');
+  const mmoSpeciesPatch = loadObjectConst(
+    path.join('mmoshowdown', 'calc/src/data/species.ts'), 'POKEMMO_SPECIES_PATCH');
+
+  const currentMoves = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/raw/moves.json'), 'utf8'));
+
+  // Modern display name by national move number (fixes 2013-era no-space names
+  // and later renames like Hi Jump Kick → High Jump Kick).
+  const modernNameByNum = new Map();
+  for (const m of Object.values(curMoves)) {
+    if (m.num > 0 && !modernNameByNum.has(m.num)) modernNameByNum.set(m.num, m.name);
+  }
+
+  // ── Species ────────────────────────────────────────────────────────────────
+  const species = [];
+  const abilityNamesUsed = new Set();
+  const baseKeyByNum = new Map();
+  const normalize = (s) => toID(s);
+
+  const baseKeys = Object.entries(pokedex)
+    .filter(([k, e]) => e.num >= 1 && e.num <= 649 && !e.forme)
+    .map(([k]) => k);
+
+  const speciesPatchById = new Map(
+    Object.entries(mmoSpeciesPatch).map(([k, v]) => [toID(k), v]),
+  );
+
+  const buildSpecies = (key, e) => {
+    const abilities = [...new Set(Object.values(e.abilities ?? {}))];
+    abilities.forEach((a) => abilityNamesUsed.add(a));
+
+    const ls = learnsets[key]?.learnset ?? {};
+    const learnsetNums = new Set();
+    for (const moveKey of Object.keys(ls)) {
+      const mv = movedex[moveKey];
+      if (mv && mv.num > 0) learnsetNums.add(mv.num);
+    }
+
+    const esName = esPokedex[key]?.name;
+    return {
+      name: e.species,
+      ...(esName && esName !== e.species ? { nameEs: esName } : {}),
+      types: e.types.map((t) => t.toUpperCase()),
+      baseStats: {
+        hp: e.baseStats.hp,
+        attack: e.baseStats.atk,
+        defense: e.baseStats.def,
+        spattack: e.baseStats.spa,
+        spdefense: e.baseStats.spd,
+        speed: e.baseStats.spe,
+      },
+      abilities,
+      learnset: [...learnsetNums].sort((a, b) => a - b),
+    };
+  };
+
+  for (const key of baseKeys) {
+    const e = pokedex[key];
+    const entry = buildSpecies(key, e);
+    if (entry.learnset.length === 0) warn(`species ${e.species} has no learnset`);
+    baseKeyByNum.set(e.num, key);
+
+    // PokeMMO base-stat patch (56 Pokemon).
+    const patch = speciesPatchById.get(toID(e.species));
+    if (patch?.bs) {
+      const map = { hp: 'hp', at: 'attack', df: 'defense', sa: 'spattack', sd: 'spdefense', sp: 'speed' };
+      for (const [k, v] of Object.entries(patch.bs)) {
+        if (map[k]) entry.baseStats[map[k]] = v;
+        else warn(`unknown bs key ${k} in patch for ${e.species}`);
+      }
+    }
+    species.push({ id: e.num, ...entry });
+  }
+
+  // PokeMMO uses battle formes (Rotom-Wash etc.): include all gen-5 formes.
+  const formes = Object.entries(pokedex)
+    .filter(([k, e]) => e.num >= 1 && e.num <= 649 && e.forme)
+    .sort((a, b) => a[1].num - b[1].num || a[0].localeCompare(b[0]));
+  let formeId = 7000;
+  for (const [key, e] of formes) {
+    const entry = buildSpecies(key, e);
+    if (entry.learnset.length === 0) {
+      const baseKey = baseKeyByNum.get(e.num);
+      if (baseKey) {
+        const ls = learnsets[baseKey]?.learnset ?? {};
+        const nums = new Set();
+        for (const moveKey of Object.keys(ls)) {
+          const mv = movedex[moveKey];
+          if (mv && mv.num > 0) nums.add(mv.num);
+        }
+        entry.learnset = [...nums].sort((a, b) => a - b);
+      }
+    }
+    species.push({ id: formeId++, ...entry });
+  }
+  species.sort((a, b) => a.id - b.id);
+  const baseCount = species.filter((s) => s.id <= 649).length;
+  if (baseCount !== 649) warn(`expected 649 base species, got ${baseCount}`);
+
+  // ── Moves ──────────────────────────────────────────────────────────────────
+  const moves = [];
+  const seenMoveIds = new Set();
+  const moveByName = new Map(); // normalized name → move
+  for (const e of Object.values(movedex)) {
+    if (!(e.num > 0)) continue; // Hidden Power variants + CAP/unreleased lack num
+    if (seenMoveIds.has(e.num)) warn(`duplicate move id ${e.num} (${e.name})`);
+    seenMoveIds.add(e.num);
+
+    const name = modernNameByNum.get(e.num) ?? e.name;
+    const desc = e.desc || e.shortDesc;
+    const modern = curMoves[toID(name)];
+    const move = {
+      id: e.num,
+      name,
+      type: e.type.toUpperCase(),
+      category: e.category.toLowerCase(),
+      basePower: e.basePower ?? 0,
+      accuracy: e.accuracy === true ? 101 : typeof e.accuracy === 'number' ? e.accuracy : 100,
+      pp: e.pp ?? 5,
+      priority: e.priority ?? 0,
+      ...(desc ? { description: desc } : {}),
+    };
+    if (modern) {
+      if (typeof modern.accuracy === 'number') move.accuracy = modern.accuracy;
+      if (typeof modern.pp === 'number') move.pp = modern.pp;
+      if (typeof modern.priority === 'number') move.priority = modern.priority;
+    }
+    moves.push(move);
+    moveByName.set(toID(name), move);
+  }
+
+  // PokeMMO move-power patch (verified: Thunderbolt/Ice Beam/Flamethrower 90,
+  // Outrage 90, Sucker Punch 70, Knock Off 20, Hidden Power 60, ...).
+  let patched = 0;
+  for (const [patchName, patch] of Object.entries(mmoMovePatch)) {
+    if (patch.bp == null) continue; // flag-only entries (isBullet/isSlicing/...)
+    const move = moveByName.get(toID(patchName));
+    if (move) {
+      move.basePower = patch.bp;
+      patched++;
+    } else if (!patchName.startsWith('Hidden Power')) {
+      // Move PokeMMO added on top of gen 5 (Fell Stinger, Flying Press, ...).
+      const modern = curMoves[toID(patchName)];
+      if (!modern || !(modern.num > 0)) {
+        warn(`PokeMMO patch move "${patchName}" not found in modern data`);
+        continue;
+      }
+      const entry = {
+        id: modern.num,
+        name: modern.name,
+        type: String(modern.type).toUpperCase(),
+        category: String(modern.category ?? 'physical').toLowerCase(),
+        basePower: patch.bp,
+        accuracy: typeof modern.accuracy === 'number' ? modern.accuracy : 100,
+        pp: typeof modern.pp === 'number' ? modern.pp : 5,
+        priority: typeof modern.priority === 'number' ? modern.priority : 0,
+      };
+      moves.push(entry);
+      moveByName.set(toID(modern.name), entry);
+      seenMoveIds.add(modern.num);
+      warn(`added PokeMMO exclusive move "${modern.name}" (bp ${patch.bp})`);
+    }
+  }
+  moves.sort((a, b) => a.id - b.id || Number(!!b.isStar) - Number(!!a.isStar));
+  console.log(`  pokeMMO move-power patches applied: ${patched}`);
+
+  // PokeMMO star moves: keep custom descriptions, take stats from base.
+  const stars = currentMoves.filter((m) => m.isStar);
+  for (const star of stars) {
+    const baseName = star.name.replace(' ★', '');
+    const base = moves.find((m) => m.name === baseName);
+    if (!base) throw new Error(`star base move not found: ${baseName}`);
+    moves.push({
+      id: base.id,
+      name: `${base.name} ★`,
+      type: base.type,
+      category: base.category,
+      basePower: 140,
+      accuracy: base.accuracy,
+      pp: base.pp,
+      priority: base.priority,
+      isStar: true,
+      starBasePower: 140,
+      ...(star.description ? { description: star.description } : {}),
+    });
+  }
+  moves.sort((a, b) => a.id - b.id || Number(!!b.isStar) - Number(!!a.isStar));
+
+  // EN → ES move name dictionary (keyed by modern display names).
+  const movesEs = {};
+  for (const m of moves) {
+    if (m.isStar) continue;
+    const esName = esMoves[toID(m.name)]?.name;
+    if (esName && esName !== m.name) movesEs[m.name] = esName;
+    else if (!esMoves[toID(m.name)]) warn(`no ES entry for move "${m.name}"`);
+  }
+  for (const star of moves.filter((m) => m.isStar)) {
+    const baseName = star.name.replace(' ★', '');
+    if (movesEs[baseName]) movesEs[star.name] = movesEs[baseName];
+  }
+
+  // ── Abilities ──────────────────────────────────────────────────────────────
+  const abilities = [];
+  const seenAbilityIds = new Set();
+  for (const [key, e] of Object.entries(abilitydex)) {
+    const name = e.name;
+    if (!name || !abilityNamesUsed.has(name) || seenAbilityIds.has(key)) continue;
+    seenAbilityIds.add(key);
+    const modernName = curAbilities[key]?.name ?? name;
+    const esName = esAbilities[key]?.name;
+    const desc = e.desc || e.shortDesc;
+    abilities.push({
+      name: modernName,
+      ...(esName && esName !== modernName ? { nameEs: esName } : {}),
+      ...(desc ? { description: desc } : {}),
+    });
+  }
+  for (const name of abilityNamesUsed) {
+    if (![...seenAbilityIds].some((k) => toID(abilitydex[k].name) === toID(name))) {
+      warn(`ability "${name}" used by species but not in abilitydex`);
+    }
+  }
+  for (const name of POKE_MMO_ABILITIES) {
+    const key = toID(name);
+    if (seenAbilityIds.has(key)) continue;
+    const modern = curAbilities[key];
+    if (!modern) {
+      warn(`PokeMMO ability "${name}" not found in modern data`);
+      continue;
+    }
+    const esName = esAbilities[key]?.name;
+    abilities.push({
+      name: modern.name,
+      ...(esName && esName !== modern.name ? { nameEs: esName } : {}),
+    });
+    warn(`added PokeMMO ability "${modern.name}"`);
+  }
+  abilities.sort((a, b) => a.name.localeCompare(b.name));
+
+  // ── Items ──────────────────────────────────────────────────────────────────
+  const items = [];
+  const seenItemIds = new Set();
+  const seenItemNames = new Set();
+  let itemIdx = 0;
+  const pushItem = (item) => {
+    const lower = item.name.toLowerCase();
+    if (seenItemNames.has(lower)) return;
+    if (seenItemIds.has(item.id)) item.id = 10000 + itemIdx++; // national ids collide on some gen1 items
+    seenItemNames.add(lower);
+    seenItemIds.add(item.id);
+    items.push(item);
+  };
+
+  const buildItem = (id, name, key) => {
+    const esName = esItems[key]?.name;
+    const modern = curItems[key];
+    const desc = modern?.desc || modern?.shortDesc || itemdex[key]?.desc || itemdex[key]?.shortDesc;
+    return {
+      id,
+      name,
+      ...(esName && esName !== name ? { nameEs: esName } : {}),
+      ...(desc ? { description: desc } : {}),
+    };
+  };
+
+  for (const [key, e] of Object.entries(curItems)) {
+    if (!(e.gen != null && e.gen <= 5)) continue;
+    if (!e.name) continue;
+    pushItem(buildItem(e.num ?? 10000 + itemIdx++, e.name, key));
+  }
+  for (const name of POKE_MMO_ITEMS) {
+    const key = toID(name);
+    const e = curItems[key];
+    if (!e) {
+      warn(`PokeMMO item "${name}" not found in modern data`);
+      continue;
+    }
+    pushItem(buildItem(e.num ?? 10000 + itemIdx++, e.name, key));
+    warn(`added PokeMMO item "${e.name}"`);
+  }
+  items.sort((a, b) => a.name.localeCompare(b.name));
+
+  // ── Validate ───────────────────────────────────────────────────────────────
+  const VALID_TYPES = new Set([
+    'NORMAL', 'FIRE', 'WATER', 'GRASS', 'ELECTRIC', 'ICE', 'FIGHTING', 'POISON',
+    'GROUND', 'FLYING', 'PSYCHIC', 'BUG', 'ROCK', 'GHOST', 'DRAGON', 'DARK', 'STEEL',
+  ]);
+  for (const s of species) {
+    for (const t of s.types) {
+      if (!VALID_TYPES.has(t)) warn(`species ${s.name} has invalid type ${t}`);
+    }
+  }
+  for (const m of moves) {
+    if (!VALID_TYPES.has(m.type)) warn(`move ${m.name} has invalid type ${m.type}`);
+    if (!['physical', 'special', 'status'].includes(m.category)) {
+      warn(`move ${m.name} has invalid category ${m.category}`);
+    }
+  }
+
+  // ── Write ──────────────────────────────────────────────────────────────────
+  console.log('writing outputs...');
+  writeJson('src/data/raw/monsters.json', species);
+  writeJson('src/data/raw/moves.json', moves);
+  writeJson('src/data/raw/items.json', items);
+  writeJson('src/data/raw/abilities.json', abilities);
+  writeJson('src/i18n/moves-es.json', movesEs);
+
+  console.log(`\nspecies:   ${species.length} (${baseCount} base + ${species.length - baseCount} formes)`);
+  console.log(`moves:     ${moves.length} (${stars.length} star variants)`);
+  console.log(`items:     ${items.length}`);
+  console.log(`abilities: ${abilities.length}`);
+  console.log(`move i18n: ${Object.keys(movesEs).length} entries`);
+
+  if (warnings.length) {
+    console.log(`\n${warnings.length} note(s)/warning(s):`);
+    for (const w of warnings) console.log(`  - ${w}`);
+  } else {
+    console.log('\nno warnings');
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -289,7 +289,7 @@ describe('Generator output format', () => {
 
     const moves = [
       { moveId: 89 },  // Earthquake
-      { moveId: 156 }, // Outrage
+      { moveId: 200 }, // Outrage
     ];
 
     const output = generateSmogonPaste({ pokemon, moves });

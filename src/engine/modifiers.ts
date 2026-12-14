@@ -88,8 +88,7 @@ export function getItemMultiplier(
   if (itemUpper === 'EXPERT BELT' && effectiveness > 1) return 1.2;
   if (itemUpper === 'MUSCLE BAND' && isPhysical) return 1.1;
   if (itemUpper === 'WISE GLASSES' && isSpecial) return 1.1;
-  if (itemUpper === 'PURE AMULET') return 1.2;
-  if (itemUpper === 'PUNCHING GLOVES') return 1.2;
+  if (itemUpper === 'PUNCHING GLOVE') return 1.1;
 
   // Type-boosting items: 1.2x for matching type
   const typeBoostItems: Partial<Record<string, TypeName>> = {
@@ -116,6 +115,7 @@ export function getItemMultiplier(
 
   // GEM: same-type 1.5x (consumed on use)
   if (itemUpper === 'GEM') return 1.5;
+  if (itemUpper === `${moveType} GEM`) return 1.5;
 
   return 1;
 }

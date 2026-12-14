@@ -106,8 +106,10 @@ export interface DamageResult {
 export interface PokemonData {
   id: number;
   name: string;
+  nameEs?: string;
   types: TypeName[];
   baseStats: Record<StatName, number>;
+  abilities: string[]; // regular abilities first, hidden ability (if any) last
   learnset: number[]; // move IDs this Pokemon can learn
 }
 
@@ -128,6 +130,13 @@ export interface MoveData {
 export interface ItemData {
   id: number;
   name: string;
+  nameEs?: string;
+  description?: string;
+}
+
+export interface AbilityData {
+  name: string;
+  nameEs?: string;
   description?: string;
 }
 

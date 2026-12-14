@@ -11,6 +11,7 @@ const pokemonByName = new Map<string, PokemonData>();
 for (const raw of monsters as PokemonData[]) {
   pokemonById.set(raw.id, raw);
   pokemonByName.set(raw.name.toLowerCase(), raw);
+  if (raw.nameEs) pokemonByName.set(raw.nameEs.toLowerCase(), raw);
 }
 
 /**
@@ -28,7 +29,7 @@ export function lookupPokemonByName(name: string): PokemonData | undefined {
 }
 
 /**
- * Search Pokemon by partial name match.
+ * Search Pokemon by partial name match (English or Spanish).
  * Returns results sorted alphabetically, limited to 20.
  * Target: <200ms on reasonable dataset sizes.
  */
@@ -38,8 +39,11 @@ export function searchPokemon(query: string): PokemonData[] {
   const q = query.toLowerCase();
   const results: PokemonData[] = [];
 
-  for (const pokemon of pokemonByName.values()) {
-    if (pokemon.name.toLowerCase().includes(q)) {
+  for (const pokemon of pokemonById.values()) {
+    if (
+      pokemon.name.toLowerCase().includes(q) ||
+      (pokemon.nameEs && pokemon.nameEs.toLowerCase().includes(q))
+    ) {
       results.push(pokemon);
     }
   }

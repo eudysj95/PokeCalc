@@ -336,7 +336,7 @@ describe('calculate', () => {
     const result = calculate(
       { speciesId: 143, level: 50, nature: 'adamant', evs: { attack: 252 }, ivs: {} },
       { speciesId: 94, level: 50, nature: 'timid', evs: {}, ivs: {} },
-      { moveId: 63 }, // Body Slam (Normal)
+      { moveId: 34 }, // Body Slam (Normal)
     );
 
     expect(result.rolls[0]).toBe(0);
@@ -349,7 +349,7 @@ describe('calculate', () => {
     const stabResult = calculate(
       { speciesId: 6, level: 50, nature: 'modest', evs: { spattack: 252 }, ivs: {} },
       { speciesId: 376, level: 50, nature: 'adamant', evs: {}, ivs: {} },
-      { moveId: 182 }, // Flamethrower
+      { moveId: 53 }, // Flamethrower
     );
 
     // Charizard is Fire/Flying — Flamethrower is Fire — STAB applies
@@ -452,14 +452,14 @@ describe('Move data', () => {
   });
 
   it('falls back to base move when no star variant', () => {
-    const move = lookupMove(8); // Scratch — no star variant
+    const move = lookupMove(10); // Scratch — no star variant
     expect(move).toBeDefined();
     expect(move!.name).toBe('Scratch');
   });
 
   it('checks star variant existence', () => {
     expect(hasStarVariant(85)).toBe(true);  // Thunderbolt has star
-    expect(hasStarVariant(8)).toBe(false);  // Scratch has no star
+    expect(hasStarVariant(10)).toBe(false); // Scratch has no star
   });
 
   it('gets star moves for a base move', () => {

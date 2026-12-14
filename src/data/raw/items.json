@@ -1,52 +1,1588 @@
 [
-  { "id": 1, "name": "Leftovers", "description": "Restores 1/16 max HP each turn." },
-  { "id": 2, "name": "Life Orb", "description": "Boosts moves by 1.3x, costs 1/10 HP." },
-  { "id": 3, "name": "Choice Band", "description": "Boosts Attack by 1.5x, locks into one move." },
-  { "id": 4, "name": "Choice Specs", "description": "Boosts Sp. Atk by 1.5x, locks into one move." },
-  { "id": 5, "name": "Choice Scarf", "description": "Boosts Speed by 1.5x, locks into one move." },
-  { "id": 6, "name": "Expert Belt", "description": "Super effective moves deal 1.2x." },
-  { "id": 7, "name": "Muscle Band", "description": "Physical moves deal 1.1x." },
-  { "id": 8, "name": "Wise Glasses", "description": "Special moves deal 1.1x." },
-  { "id": 9, "name": "Mystic Water", "description": "Water moves deal 1.2x." },
-  { "id": 10, "name": "Charcoal", "description": "Fire moves deal 1.2x." },
-  { "id": 11, "name": "Miracle Seed", "description": "Grass moves deal 1.2x." },
-  { "id": 12, "name": "Magnet", "description": "Electric moves deal 1.2x." },
-  { "id": 13, "name": "Never-Melt Ice", "description": "Ice moves deal 1.2x." },
-  { "id": 14, "name": "Black Belt", "description": "Fighting moves deal 1.2x." },
-  { "id": 15, "name": "Poison Barb", "description": "Poison moves deal 1.2x." },
-  { "id": 16, "name": "Soft Sand", "description": "Ground moves deal 1.2x." },
-  { "id": 17, "name": "Sharp Beak", "description": "Flying moves deal 1.2x." },
-  { "id": 18, "name": "Twisted Spoon", "description": "Psychic moves deal 1.2x." },
-  { "id": 19, "name": "Silver Powder", "description": "Bug moves deal 1.2x." },
-  { "id": 20, "name": "Hard Rock", "description": "Rock moves deal 1.2x." },
-  { "id": 21, "name": "Spell Tag", "description": "Ghost moves deal 1.2x." },
-  { "id": 22, "name": "Dragon Fang", "description": "Dragon moves deal 1.2x." },
-  { "id": 23, "name": "Black Glasses", "description": "Dark moves deal 1.2x." },
-  { "id": 24, "name": "Metal Coat", "description": "Steel moves deal 1.2x." },
-  { "id": 25, "name": "GEM", "description": "Same-type moves deal 1.5x (consumed on use)." },
-  { "id": 26, "name": "Punching Gloves", "description": "Punching moves deal 1.2x." },
-  { "id": 27, "name": "Pure Amulet", "description": "PokeMMO exclusive. Boosts all damage by 1.2x." },
-  { "id": 28, "name": "Eviolite", "description": "Boosts Def and Sp. Def by 1.5x for NFE Pokemon." },
-  { "id": 29, "name": "Assault Vest", "description": "Boosts Sp. Def by 1.5x, prevents status moves." },
-  { "id": 30, "name": "Focus Sash", "description": "Survives one KO hit at full HP." },
-  { "id": 31, "name": "Focus Band", "description": "10% chance to survive KO hit." },
-  { "id": 32, "name": "Lum Berry", "description": "Cures one status condition." },
-  { "id": 33, "name": "Yache Berry", "description": "Halves super effective Ice damage." },
-  { "id": 34, "name": "Chople Berry", "description": "Halves super effective Fighting damage." },
-  { "id": 35, "name": "Kebia Berry", "description": "Halves super effective Poison damage." },
-  { "id": 36, "name": "Shuca Berry", "description": "Halves super effective Ground damage." },
-  { "id": 37, "name": "Coba Berry", "description": "Halves super effective Flying damage." },
-  { "id": 38, "name": "Payapa Berry", "description": "Halves super effective Psychic damage." },
-  { "id": 39, "name": "Tanga Berry", "description": "Halves super effective Bug damage." },
-  { "id": 40, "name": "Charti Berry", "description": "Halves super effective Rock damage." },
-  { "id": 41, "name": "Kasib Berry", "description": "Halves super effective Ghost damage." },
-  { "id": 42, "name": "Haban Berry", "description": "Halves super effective Dragon damage." },
-  { "id": 43, "name": "Colbur Berry", "description": "Halves super effective Dark damage." },
-  { "id": 44, "name": "Babiri Berry", "description": "Halves super effective Steel damage." },
-  { "id": 45, "name": "Chilan Berry", "description": "Halves super effective Normal damage." },
-  { "id": 46, "name": "Occa Berry", "description": "Halves super effective Fire damage." },
-  { "id": 47, "name": "Passho Berry", "description": "Halves super effective Water damage." },
-  { "id": 48, "name": "Rindo Berry", "description": "Halves super effective Grass damage." },
-  { "id": 49, "name": "Wacan Berry", "description": "Halves super effective Electric damage." },
-  { "id": 50, "name": "Rindo Berry", "description": "Halves super effective Grass damage." }
+  {
+    "id": 545,
+    "name": "Absorb Bulb",
+    "nameEs": "Tubérculo",
+    "description": "Raises Sp. Atk by 1 if hit by a Water-type attack. Single use."
+  },
+  {
+    "id": 135,
+    "name": "Adamant Orb",
+    "nameEs": "Diamansfera",
+    "description": "If holder is a Dialga, its Steel- and Dragon-type attacks have 1.2x power."
+  },
+  {
+    "id": 162,
+    "name": "Aguav Berry",
+    "nameEs": "Baya Guaya",
+    "description": "Restores 1/8 max HP when at 1/2 max HP or less. May confuse. Single use."
+  },
+  {
+    "id": 541,
+    "name": "Air Balloon",
+    "nameEs": "Globo Helio",
+    "description": "Holder is immune to Ground-type attacks. Pops when holder is hit."
+  },
+  {
+    "id": 205,
+    "name": "Apicot Berry",
+    "nameEs": "Baya Aricoc",
+    "description": "Raises Sp. Def by 1 when at 1/4 max HP or less. Single use."
+  },
+  {
+    "id": 104,
+    "name": "Armor Fossil",
+    "nameEs": "Fósil Coraza",
+    "description": "Can be revived into Shieldon."
+  },
+  {
+    "id": 153,
+    "name": "Aspear Berry",
+    "nameEs": "Baya Perasi",
+    "description": "Holder is cured if it is frozen. Single use."
+  },
+  {
+    "id": 640,
+    "name": "Assault Vest",
+    "nameEs": "Chaleco Asalto"
+  },
+  {
+    "id": 199,
+    "name": "Babiri Berry",
+    "nameEs": "Baya Baribá",
+    "description": "Halves damage taken from a super effective Steel-type attack. Single use."
+  },
+  {
+    "id": 183,
+    "name": "Belue Berry",
+    "nameEs": "Baya Andano",
+    "description": "No competitive use."
+  },
+  {
+    "id": 10000,
+    "name": "Berry"
+  },
+  {
+    "id": 43,
+    "name": "Berry Juice",
+    "nameEs": "Zumo de Baya",
+    "description": "Restores 20HP when at 1/2 max HP or less. Single use."
+  },
+  {
+    "id": 0,
+    "name": "Berserk Gene"
+  },
+  {
+    "id": 581,
+    "name": "Big Nugget",
+    "nameEs": "Maxipepita"
+  },
+  {
+    "id": 296,
+    "name": "Big Root",
+    "nameEs": "Raíz Grande",
+    "description": "Holder gains 1.3x HP from draining moves, Aqua Ring, Ingrain, and Leech Seed."
+  },
+  {
+    "id": 544,
+    "name": "Binding Band",
+    "nameEs": "Banda Atadura",
+    "description": "Holder's partial-trapping moves deal 1/8 max HP per turn instead of 1/16."
+  },
+  {
+    "id": 10001,
+    "name": "Bitter Berry"
+  },
+  {
+    "id": 241,
+    "name": "Black Belt",
+    "nameEs": "Cinturón Negro",
+    "description": "Holder's Fighting-type attacks have 1.2x power."
+  },
+  {
+    "id": 240,
+    "name": "Black Glasses",
+    "nameEs": "Gafas de Sol",
+    "description": "Holder's Dark-type attacks have 1.2x power."
+  },
+  {
+    "id": 281,
+    "name": "Black Sludge",
+    "nameEs": "Lodo Negro",
+    "description": "Each turn, if holder is a Poison-type, restores 1/16 max HP; loses 1/8 if not."
+  },
+  {
+    "id": 165,
+    "name": "Bluk Berry",
+    "nameEs": "Baya Oram",
+    "description": "No competitive use."
+  },
+  {
+    "id": 213,
+    "name": "Bright Powder",
+    "nameEs": "Polvo Brillo",
+    "description": "The accuracy of attacks against the holder is 0.9x."
+  },
+  {
+    "id": 558,
+    "name": "Bug Gem",
+    "nameEs": "Gema Bicho",
+    "description": "Holder's first successful Bug-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 118,
+    "name": "Burn Drive",
+    "nameEs": "PiroROM",
+    "description": "Holder's Techno Blast is Fire-type."
+  },
+  {
+    "id": 10002,
+    "name": "Burnt Berry"
+  },
+  {
+    "id": 546,
+    "name": "Cell Battery",
+    "nameEs": "Pila",
+    "description": "Raises Attack by 1 if hit by an Electric-type attack. Single use."
+  },
+  {
+    "id": 249,
+    "name": "Charcoal",
+    "nameEs": "Carbón",
+    "description": "Holder's Fire-type attacks have 1.2x power."
+  },
+  {
+    "id": 195,
+    "name": "Charti Berry",
+    "nameEs": "Baya Alcho",
+    "description": "Halves damage taken from a super effective Rock-type attack. Single use."
+  },
+  {
+    "id": 149,
+    "name": "Cheri Berry",
+    "nameEs": "Baya Zreza",
+    "description": "Holder cures itself if it is paralyzed. Single use."
+  },
+  {
+    "id": 16,
+    "name": "Cherish Ball",
+    "nameEs": "Gloria Ball",
+    "description": "A rare Poke Ball that has been crafted to commemorate an occasion."
+  },
+  {
+    "id": 150,
+    "name": "Chesto Berry",
+    "nameEs": "Baya Atania",
+    "description": "Holder wakes up if it is asleep. Single use."
+  },
+  {
+    "id": 200,
+    "name": "Chilan Berry",
+    "nameEs": "Baya Chilan",
+    "description": "Halves damage taken from a Normal-type attack. Single use."
+  },
+  {
+    "id": 119,
+    "name": "Chill Drive",
+    "nameEs": "CrioROM",
+    "description": "Holder's Techno Blast is Ice-type."
+  },
+  {
+    "id": 220,
+    "name": "Choice Band",
+    "nameEs": "Cinta Elección",
+    "description": "Holder's Attack is 1.5x, but it can only use the first move it selects."
+  },
+  {
+    "id": 287,
+    "name": "Choice Scarf",
+    "nameEs": "Pañuelo Elección",
+    "description": "Holder's Speed is 1.5x, but it can only use the first move it selects."
+  },
+  {
+    "id": 297,
+    "name": "Choice Specs",
+    "nameEs": "Gafas Elección",
+    "description": "Holder's Sp. Atk is 1.5x, but it can only use the first move it selects."
+  },
+  {
+    "id": 189,
+    "name": "Chople Berry",
+    "nameEs": "Baya Pomaro",
+    "description": "Halves damage taken from a super effective Fighting-type attack. Single use."
+  },
+  {
+    "id": 100,
+    "name": "Claw Fossil",
+    "nameEs": "Fósil Garra",
+    "description": "Can be revived into Anorith."
+  },
+  {
+    "id": 1882,
+    "name": "Clear Amulet",
+    "nameEs": "Amuleto Puro"
+  },
+  {
+    "id": 192,
+    "name": "Coba Berry",
+    "nameEs": "Baya Kouba",
+    "description": "Halves damage taken from a super effective Flying-type attack. Single use."
+  },
+  {
+    "id": 198,
+    "name": "Colbur Berry",
+    "nameEs": "Baya Dillo",
+    "description": "Halves damage taken from a super effective Dark-type attack. Single use."
+  },
+  {
+    "id": 175,
+    "name": "Cornn Berry",
+    "nameEs": "Baya Mais",
+    "description": "No competitive use."
+  },
+  {
+    "id": 572,
+    "name": "Cover Fossil",
+    "nameEs": "Fósil Tapa",
+    "description": "Can be revived into Tirtouga."
+  },
+  {
+    "id": 1885,
+    "name": "Covert Cloak",
+    "nameEs": "Capa Furtiva"
+  },
+  {
+    "id": 210,
+    "name": "Custap Berry",
+    "nameEs": "Baya Chiri",
+    "description": "Holder moves first in its priority bracket when at 1/4 max HP or less. Single use."
+  },
+  {
+    "id": 285,
+    "name": "Damp Rock",
+    "nameEs": "Roca Lluvia",
+    "description": "Holder's use of Rain Dance lasts 8 turns instead of 5."
+  },
+  {
+    "id": 562,
+    "name": "Dark Gem",
+    "nameEs": "Gema Siniestra",
+    "description": "Holder's first successful Dark-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 109,
+    "name": "Dawn Stone",
+    "nameEs": "Piedra Alba"
+  },
+  {
+    "id": 227,
+    "name": "Deep Sea Scale",
+    "nameEs": "Escama Marina",
+    "description": "If holder is a Clamperl, its Sp. Def is doubled."
+  },
+  {
+    "id": 226,
+    "name": "Deep Sea Tooth",
+    "nameEs": "Diente Marino",
+    "description": "If holder is a Clamperl, its Sp. Atk is doubled."
+  },
+  {
+    "id": 280,
+    "name": "Destiny Knot",
+    "nameEs": "Lazo Destino",
+    "description": "If holder becomes infatuated, the other Pokemon also becomes infatuated."
+  },
+  {
+    "id": 7,
+    "name": "Dive Ball",
+    "nameEs": "Buceo Ball",
+    "description": "A Poke Ball that works especially well on Pokemon that live underwater."
+  },
+  {
+    "id": 102,
+    "name": "Dome Fossil",
+    "nameEs": "Fósil Domo",
+    "description": "Can be revived into Kabuto."
+  },
+  {
+    "id": 116,
+    "name": "Douse Drive",
+    "nameEs": "HidroROM",
+    "description": "Holder's Techno Blast is Water-type."
+  },
+  {
+    "id": 311,
+    "name": "Draco Plate",
+    "nameEs": "Tabla Draco",
+    "description": "Holder's Dragon-type attacks have 1.2x power. Judgment is Dragon-type."
+  },
+  {
+    "id": 250,
+    "name": "Dragon Fang",
+    "nameEs": "Colmillo de Dragón",
+    "description": "Holder's Dragon-type attacks have 1.2x power."
+  },
+  {
+    "id": 561,
+    "name": "Dragon Gem",
+    "nameEs": "Gema Dragón",
+    "description": "Holder's first successful Dragon-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 235,
+    "name": "Dragon Scale",
+    "nameEs": "Escama Dragón"
+  },
+  {
+    "id": 312,
+    "name": "Dread Plate",
+    "nameEs": "Tabla Oscura",
+    "description": "Holder's Dark-type attacks have 1.2x power. Judgment is Dark-type."
+  },
+  {
+    "id": 576,
+    "name": "Dream Ball",
+    "nameEs": "Ensueño Ball",
+    "description": "A special Poke Ball that appears out of nowhere in a bag at the Entree Forest."
+  },
+  {
+    "id": 324,
+    "name": "Dubious Disc",
+    "nameEs": "Disco Extraño"
+  },
+  {
+    "id": 182,
+    "name": "Durin Berry",
+    "nameEs": "Baya Rudion",
+    "description": "No competitive use."
+  },
+  {
+    "id": 13,
+    "name": "Dusk Ball",
+    "nameEs": "Ocaso Ball",
+    "description": "A Poke Ball that makes it easier to catch wild Pokemon at night or in caves."
+  },
+  {
+    "id": 108,
+    "name": "Dusk Stone",
+    "nameEs": "Piedra Noche"
+  },
+  {
+    "id": 305,
+    "name": "Earth Plate",
+    "nameEs": "Tabla Terrax",
+    "description": "Holder's Ground-type attacks have 1.2x power. Judgment is Ground-type."
+  },
+  {
+    "id": 547,
+    "name": "Eject Button",
+    "nameEs": "Botón Escape",
+    "description": "If holder is hit, it immediately switches out with a chosen ally. Single use."
+  },
+  {
+    "id": 1119,
+    "name": "Eject Pack",
+    "nameEs": "Mochila Escape"
+  },
+  {
+    "id": 322,
+    "name": "Electirizer",
+    "nameEs": "Electrizador",
+    "description": "Evolves Electabuzz into Electivire when traded."
+  },
+  {
+    "id": 550,
+    "name": "Electric Gem",
+    "nameEs": "Gema Eléctrica",
+    "description": "Holder's first successful Electric-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 208,
+    "name": "Enigma Berry",
+    "nameEs": "Baya Enigma",
+    "description": "Restores 1/4 max HP when holder is hit by a super effective move. Single use."
+  },
+  {
+    "id": 538,
+    "name": "Eviolite",
+    "nameEs": "Mineral Evol",
+    "description": "If holder's species can evolve, its Defense and Sp. Def are 1.5x."
+  },
+  {
+    "id": 268,
+    "name": "Expert Belt",
+    "nameEs": "Cinta Experto",
+    "description": "Holder's super effective attacks against other Pokemon do 1.2x damage."
+  },
+  {
+    "id": 492,
+    "name": "Fast Ball",
+    "nameEs": "Rapid Ball",
+    "description": "A Poke Ball that makes it easier to catch Pokemon which are quick to run away."
+  },
+  {
+    "id": 553,
+    "name": "Fighting Gem",
+    "nameEs": "Gema Lucha",
+    "description": "Holder's first successful Fighting-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 159,
+    "name": "Figy Berry",
+    "nameEs": "Baya Higog",
+    "description": "Restores 1/8 max HP when at 1/2 max HP or less. May confuse. Single use."
+  },
+  {
+    "id": 548,
+    "name": "Fire Gem",
+    "nameEs": "Gema Fuego",
+    "description": "Holder's first successful Fire-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 82,
+    "name": "Fire Stone",
+    "nameEs": "Piedra Fuego"
+  },
+  {
+    "id": 303,
+    "name": "Fist Plate",
+    "nameEs": "Tabla Fuerte",
+    "description": "Holder's Fighting-type attacks have 1.2x power. Judgment is Fighting-type."
+  },
+  {
+    "id": 273,
+    "name": "Flame Orb",
+    "nameEs": "Llamasfera",
+    "description": "At the end of every turn, this item attempts to burn the holder."
+  },
+  {
+    "id": 298,
+    "name": "Flame Plate",
+    "nameEs": "Tabla Llama",
+    "description": "Holder's Fire-type attacks have 1.2x power. Judgment is Fire-type."
+  },
+  {
+    "id": 539,
+    "name": "Float Stone",
+    "nameEs": "Piedra Pómez",
+    "description": "Holder's weight is halved."
+  },
+  {
+    "id": 556,
+    "name": "Flying Gem",
+    "nameEs": "Gema Voladora",
+    "description": "Holder's first successful Flying-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 230,
+    "name": "Focus Band",
+    "nameEs": "Cinta Aguante",
+    "description": "Holder has a 10% chance to survive an attack that would KO it with 1HP."
+  },
+  {
+    "id": 275,
+    "name": "Focus Sash",
+    "nameEs": "Banda Aguante",
+    "description": "If holder's HP is full, will survive an attack that would KO it with 1HP. Single use."
+  },
+  {
+    "id": 497,
+    "name": "Friend Ball",
+    "nameEs": "Amigo Ball"
+  },
+  {
+    "id": 316,
+    "name": "Full Incense",
+    "nameEs": "Incienso Lento",
+    "description": "Holder moves last in its priority bracket."
+  },
+  {
+    "id": 202,
+    "name": "Ganlon Berry",
+    "nameEs": "Baya Gonlan",
+    "description": "Raises Defense by 1 when at 1/4 max HP or less. Single use."
+  },
+  {
+    "id": 560,
+    "name": "Ghost Gem",
+    "nameEs": "Gema Fantasma",
+    "description": "Holder's first successful Ghost-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 10003,
+    "name": "Gold Berry"
+  },
+  {
+    "id": 551,
+    "name": "Grass Gem",
+    "nameEs": "Gema Planta",
+    "description": "Holder's first successful Grass-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 3,
+    "name": "Great Ball",
+    "nameEs": "Super Ball",
+    "description": "A high-performance Ball that provides a higher catch rate than a Poke Ball."
+  },
+  {
+    "id": 173,
+    "name": "Grepa Berry",
+    "nameEs": "Baya Uvav",
+    "description": "No competitive use."
+  },
+  {
+    "id": 286,
+    "name": "Grip Claw",
+    "nameEs": "Garra Garfio",
+    "description": "Holder's partial-trapping moves always last 7 turns."
+  },
+  {
+    "id": 112,
+    "name": "Griseous Orb",
+    "nameEs": "Griseosfera",
+    "description": "If holder is a Giratina, its Ghost- and Dragon-type attacks have 1.2x power."
+  },
+  {
+    "id": 555,
+    "name": "Ground Gem",
+    "nameEs": "Gema Tierra",
+    "description": "Holder's first successful Ground-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 197,
+    "name": "Haban Berry",
+    "nameEs": "Baya Anjiro",
+    "description": "Halves damage taken from a super effective Dragon-type attack. Single use."
+  },
+  {
+    "id": 238,
+    "name": "Hard Stone",
+    "nameEs": "Piedra Dura",
+    "description": "Holder's Rock-type attacks have 1.2x power."
+  },
+  {
+    "id": 14,
+    "name": "Heal Ball",
+    "nameEs": "Sana Ball",
+    "description": "A remedial Poke Ball that restores the caught Pokemon's HP and status problem."
+  },
+  {
+    "id": 284,
+    "name": "Heat Rock",
+    "nameEs": "Roca Calor",
+    "description": "Holder's use of Sunny Day lasts 8 turns instead of 5."
+  },
+  {
+    "id": 495,
+    "name": "Heavy Ball",
+    "nameEs": "Peso Ball",
+    "description": "A Poke Ball for catching very heavy Pokemon."
+  },
+  {
+    "id": 1120,
+    "name": "Heavy-Duty Boots",
+    "nameEs": "Botas Gruesas"
+  },
+  {
+    "id": 101,
+    "name": "Helix Fossil",
+    "nameEs": "Fósil Hélix",
+    "description": "Can be revived into Omanyte."
+  },
+  {
+    "id": 172,
+    "name": "Hondew Berry",
+    "nameEs": "Baya Meluce",
+    "description": "No competitive use."
+  },
+  {
+    "id": 163,
+    "name": "Iapapa Berry",
+    "nameEs": "Baya Pabaya",
+    "description": "Restores 1/8 max HP when at 1/2 max HP or less. May confuse. Single use."
+  },
+  {
+    "id": 10004,
+    "name": "Ice Berry"
+  },
+  {
+    "id": 552,
+    "name": "Ice Gem",
+    "nameEs": "Gema Hielo",
+    "description": "Holder's first successful Ice-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 302,
+    "name": "Icicle Plate",
+    "nameEs": "Tabla Helada",
+    "description": "Holder's Ice-type attacks have 1.2x power. Judgment is Ice-type."
+  },
+  {
+    "id": 282,
+    "name": "Icy Rock",
+    "nameEs": "Roca Helada",
+    "description": "Holder's use of Hail lasts 8 turns instead of 5."
+  },
+  {
+    "id": 308,
+    "name": "Insect Plate",
+    "nameEs": "Tabla Bicho",
+    "description": "Holder's Bug-type attacks have 1.2x power. Judgment is Bug-type."
+  },
+  {
+    "id": 278,
+    "name": "Iron Ball",
+    "nameEs": "Bola Férrea",
+    "description": "Holder's Speed is halved and it becomes grounded."
+  },
+  {
+    "id": 313,
+    "name": "Iron Plate",
+    "nameEs": "Tabla Acero",
+    "description": "Holder's Steel-type attacks have 1.2x power. Judgment is Steel-type."
+  },
+  {
+    "id": 211,
+    "name": "Jaboca Berry",
+    "nameEs": "Baya Jaboca",
+    "description": "If holder is hit by a physical move, attacker loses 1/8 of its max HP. Single use."
+  },
+  {
+    "id": 196,
+    "name": "Kasib Berry",
+    "nameEs": "Baya Drasi",
+    "description": "Halves damage taken from a super effective Ghost-type attack. Single use."
+  },
+  {
+    "id": 190,
+    "name": "Kebia Berry",
+    "nameEs": "Baya Kebia",
+    "description": "Halves damage taken from a super effective Poison-type attack. Single use."
+  },
+  {
+    "id": 170,
+    "name": "Kelpsy Berry",
+    "nameEs": "Baya Algama",
+    "description": "No competitive use."
+  },
+  {
+    "id": 221,
+    "name": "King's Rock",
+    "nameEs": "Roca del Rey",
+    "description": "Holder's attacks without a chance to flinch gain a 10% chance to flinch."
+  },
+  {
+    "id": 279,
+    "name": "Lagging Tail",
+    "nameEs": "Cola Plúmbea",
+    "description": "Holder moves last in its priority bracket."
+  },
+  {
+    "id": 206,
+    "name": "Lansat Berry",
+    "nameEs": "Baya Zonlan",
+    "description": "Holder gains the Focus Energy effect when at 1/4 max HP or less. Single use."
+  },
+  {
+    "id": 255,
+    "name": "Lax Incense",
+    "nameEs": "Incienso Suave",
+    "description": "The accuracy of attacks against the holder is 0.9x."
+  },
+  {
+    "id": 85,
+    "name": "Leaf Stone",
+    "nameEs": "Piedra Hoja"
+  },
+  {
+    "id": 234,
+    "name": "Leftovers",
+    "nameEs": "Restos",
+    "description": "At the end of every turn, holder restores 1/16 of its max HP."
+  },
+  {
+    "id": 154,
+    "name": "Leppa Berry",
+    "nameEs": "Baya Zanama",
+    "description": "Restores 10PP to the first of the holder's moves to reach 0PP. Single use."
+  },
+  {
+    "id": 493,
+    "name": "Level Ball",
+    "nameEs": "Nivel Ball",
+    "description": "A Poke Ball for catching Pokemon that are a lower level than your own."
+  },
+  {
+    "id": 201,
+    "name": "Liechi Berry",
+    "nameEs": "Baya Lichi",
+    "description": "Raises Attack by 1 when at 1/4 max HP or less. Single use."
+  },
+  {
+    "id": 270,
+    "name": "Life Orb",
+    "nameEs": "Vidasfera",
+    "description": "Holder's damaging moves do 1.3x damage; loses 1/10 max HP after the attack."
+  },
+  {
+    "id": 236,
+    "name": "Light Ball",
+    "nameEs": "Bola Luminosa",
+    "description": "If holder is a Pikachu, its Attack and Sp. Atk are doubled."
+  },
+  {
+    "id": 269,
+    "name": "Light Clay",
+    "nameEs": "Refleluz",
+    "description": "Holder's use of Light Screen or Reflect lasts 8 turns instead of 5."
+  },
+  {
+    "id": 1886,
+    "name": "Loaded Dice",
+    "nameEs": "Dado Trucado"
+  },
+  {
+    "id": 496,
+    "name": "Love Ball",
+    "nameEs": "Amor Ball",
+    "description": "Poke Ball for catching Pokemon that are the opposite gender of your Pokemon."
+  },
+  {
+    "id": 256,
+    "name": "Lucky Punch",
+    "nameEs": "Puño Suerte",
+    "description": "If holder is a Chansey, its critical hit ratio is boosted by 2."
+  },
+  {
+    "id": 157,
+    "name": "Lum Berry",
+    "nameEs": "Baya Ziuela",
+    "description": "Holder cures itself if it is confused or has a major status problem. Single use."
+  },
+  {
+    "id": 648,
+    "name": "Luminous Moss",
+    "nameEs": "Musgo Brillante"
+  },
+  {
+    "id": 494,
+    "name": "Lure Ball",
+    "nameEs": "Cebo Ball",
+    "description": "A Poke Ball for catching Pokemon hooked by a Rod when fishing."
+  },
+  {
+    "id": 136,
+    "name": "Lustrous Orb",
+    "nameEs": "Lustresfera",
+    "description": "If holder is a Palkia, its Water- and Dragon-type attacks have 1.2x power."
+  },
+  {
+    "id": 11,
+    "name": "Luxury Ball",
+    "nameEs": "Lujo Ball",
+    "description": "A comfortable Poke Ball that makes a caught wild Pokemon quickly grow friendly."
+  },
+  {
+    "id": 215,
+    "name": "Macho Brace",
+    "nameEs": "Brazal Firme",
+    "description": "Holder's Speed is halved."
+  },
+  {
+    "id": 323,
+    "name": "Magmarizer",
+    "nameEs": "Magmatizador"
+  },
+  {
+    "id": 242,
+    "name": "Magnet",
+    "nameEs": "Imán",
+    "description": "Holder's Electric-type attacks have 1.2x power."
+  },
+  {
+    "id": 161,
+    "name": "Mago Berry",
+    "nameEs": "Baya Ango",
+    "description": "Restores 1/8 max HP when at 1/2 max HP or less. May confuse. Single use."
+  },
+  {
+    "id": 176,
+    "name": "Magost Berry",
+    "nameEs": "Baya Aostan",
+    "description": "No competitive use."
+  },
+  {
+    "id": 137,
+    "name": "Mail",
+    "description": "This item cannot be given to or taken from a Pokemon, except by Knock Off."
+  },
+  {
+    "id": 1,
+    "name": "Master Ball",
+    "description": "The best Ball with the ultimate performance. It will catch any wild Pokemon."
+  },
+  {
+    "id": 301,
+    "name": "Meadow Plate",
+    "nameEs": "Tabla Pradal",
+    "description": "Holder's Grass-type attacks have 1.2x power. Judgment is Grass-type."
+  },
+  {
+    "id": 219,
+    "name": "Mental Herb",
+    "nameEs": "Hierba Mental",
+    "description": "Cures holder if affected by Attract, Disable, Encore, Taunt, Torment. Single use."
+  },
+  {
+    "id": 233,
+    "name": "Metal Coat",
+    "nameEs": "Revest. Metálico",
+    "description": "Holder's Steel-type attacks have 1.2x power."
+  },
+  {
+    "id": 257,
+    "name": "Metal Powder",
+    "nameEs": "Polvo Metálico",
+    "description": "If holder is a Ditto that hasn't Transformed, its Defense is doubled."
+  },
+  {
+    "id": 277,
+    "name": "Metronome",
+    "nameEs": "Metrónomo",
+    "description": "Damage of moves used on consecutive turns is increased. Max 2x after 5 turns."
+  },
+  {
+    "id": 209,
+    "name": "Micle Berry",
+    "nameEs": "Baya Lagro",
+    "description": "Holder's next move has 1.2x accuracy when at 1/4 max HP or less. Single use."
+  },
+  {
+    "id": 307,
+    "name": "Mind Plate",
+    "nameEs": "Tabla Mental",
+    "description": "Holder's Psychic-type attacks have 1.2x power. Judgment is Psychic-type."
+  },
+  {
+    "id": 10005,
+    "name": "Mint Berry"
+  },
+  {
+    "id": 10006,
+    "name": "Miracle Berry"
+  },
+  {
+    "id": 239,
+    "name": "Miracle Seed",
+    "nameEs": "Semilla Milagro",
+    "description": "Holder's Grass-type attacks have 1.2x power."
+  },
+  {
+    "id": 498,
+    "name": "Moon Ball",
+    "nameEs": "Luna Ball",
+    "description": "A Poke Ball for catching Pokemon that evolve using the Moon Stone."
+  },
+  {
+    "id": 81,
+    "name": "Moon Stone",
+    "nameEs": "Piedra Lunar"
+  },
+  {
+    "id": 266,
+    "name": "Muscle Band",
+    "nameEs": "Cinta Fuerte",
+    "description": "Holder's physical attacks have 1.1x power."
+  },
+  {
+    "id": 10007,
+    "name": "Mystery Berry"
+  },
+  {
+    "id": 243,
+    "name": "Mystic Water",
+    "nameEs": "Agua Mística",
+    "description": "Holder's Water-type attacks have 1.2x power."
+  },
+  {
+    "id": 166,
+    "name": "Nanab Berry",
+    "nameEs": "Baya Latano",
+    "description": "No competitive use."
+  },
+  {
+    "id": 8,
+    "name": "Nest Ball",
+    "nameEs": "Nido Ball",
+    "description": "A Poke Ball that works especially well on weaker Pokemon in the wild."
+  },
+  {
+    "id": 6,
+    "name": "Net Ball",
+    "nameEs": "Malla Ball",
+    "description": "A Poke Ball that works especially well on Water- and Bug-type Pokemon."
+  },
+  {
+    "id": 246,
+    "name": "Never-Melt Ice",
+    "nameEs": "Hielo Perpetuo",
+    "description": "Holder's Ice-type attacks have 1.2x power."
+  },
+  {
+    "id": 178,
+    "name": "Nomel Berry",
+    "nameEs": "Baya Monli",
+    "description": "No competitive use."
+  },
+  {
+    "id": 564,
+    "name": "Normal Gem",
+    "nameEs": "Gema Normal",
+    "description": "Holder's first successful Normal-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 184,
+    "name": "Occa Berry",
+    "nameEs": "Baya Caoca",
+    "description": "Halves damage taken from a super effective Fire-type attack. Single use."
+  },
+  {
+    "id": 314,
+    "name": "Odd Incense",
+    "nameEs": "Incienso Raro",
+    "description": "Holder's Psychic-type attacks have 1.2x power."
+  },
+  {
+    "id": 103,
+    "name": "Old Amber",
+    "nameEs": "Ámbar Viejo",
+    "description": "Can be revived into Aerodactyl."
+  },
+  {
+    "id": 155,
+    "name": "Oran Berry",
+    "nameEs": "Baya Aranja",
+    "description": "Restores 10HP when at 1/2 max HP or less. Single use."
+  },
+  {
+    "id": 110,
+    "name": "Oval Stone",
+    "nameEs": "Piedra Oval"
+  },
+  {
+    "id": 180,
+    "name": "Pamtre Berry",
+    "nameEs": "Baya Plama",
+    "description": "No competitive use."
+  },
+  {
+    "id": 500,
+    "name": "Park Ball",
+    "nameEs": "Parque Ball",
+    "description": "A special Poke Ball for the Pal Park."
+  },
+  {
+    "id": 185,
+    "name": "Passho Berry",
+    "nameEs": "Baya Pasio",
+    "description": "Halves damage taken from a super effective Water-type attack. Single use."
+  },
+  {
+    "id": 193,
+    "name": "Payapa Berry",
+    "nameEs": "Baya Payapa",
+    "description": "Halves damage taken from a super effective Psychic-type attack. Single use."
+  },
+  {
+    "id": 151,
+    "name": "Pecha Berry",
+    "nameEs": "Baya Meloc",
+    "description": "Holder is cured if it is poisoned. Single use."
+  },
+  {
+    "id": 156,
+    "name": "Persim Berry",
+    "nameEs": "Baya Caquic",
+    "description": "Holder is cured if it is confused. Single use."
+  },
+  {
+    "id": 204,
+    "name": "Petaya Berry",
+    "nameEs": "Baya Yapati",
+    "description": "Raises Sp. Atk by 1 when at 1/4 max HP or less. Single use."
+  },
+  {
+    "id": 168,
+    "name": "Pinap Berry",
+    "nameEs": "Baya Pinia",
+    "description": "No competitive use."
+  },
+  {
+    "id": 10008,
+    "name": "Pink Bow"
+  },
+  {
+    "id": 573,
+    "name": "Plume Fossil",
+    "nameEs": "Fósil Pluma",
+    "description": "Can be revived into Archen."
+  },
+  {
+    "id": 245,
+    "name": "Poison Barb",
+    "nameEs": "Flecha Venenosa",
+    "description": "Holder's Poison-type attacks have 1.2x power."
+  },
+  {
+    "id": 554,
+    "name": "Poison Gem",
+    "nameEs": "Gema Veneno",
+    "description": "Holder's first successful Poison-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 4,
+    "name": "Poke Ball",
+    "nameEs": "Poké Ball",
+    "description": "A device for catching wild Pokemon. It is designed as a capsule system."
+  },
+  {
+    "id": 10009,
+    "name": "Polkadot Bow"
+  },
+  {
+    "id": 169,
+    "name": "Pomeg Berry",
+    "nameEs": "Baya Grana",
+    "description": "No competitive use."
+  },
+  {
+    "id": 293,
+    "name": "Power Anklet",
+    "nameEs": "Franja Recia"
+  },
+  {
+    "id": 292,
+    "name": "Power Band",
+    "nameEs": "Banda Recia"
+  },
+  {
+    "id": 290,
+    "name": "Power Belt",
+    "nameEs": "Cinto Recio"
+  },
+  {
+    "id": 289,
+    "name": "Power Bracer",
+    "nameEs": "Brazal Recio"
+  },
+  {
+    "id": 271,
+    "name": "Power Herb",
+    "nameEs": "Hierba Única",
+    "description": "Holder's two-turn moves complete in one turn (except Sky Drop). Single use."
+  },
+  {
+    "id": 291,
+    "name": "Power Lens",
+    "nameEs": "Lente Recia"
+  },
+  {
+    "id": 294,
+    "name": "Power Weight",
+    "nameEs": "Pesa Recia"
+  },
+  {
+    "id": 12,
+    "name": "Premier Ball",
+    "nameEs": "Honor Ball",
+    "description": "A rare Poke Ball that has been crafted to commemorate an event."
+  },
+  {
+    "id": 571,
+    "name": "Pretty Feather",
+    "nameEs": "Pluma Bella"
+  },
+  {
+    "id": 537,
+    "name": "Prism Scale",
+    "nameEs": "Escama Bella"
+  },
+  {
+    "id": 321,
+    "name": "Protector"
+  },
+  {
+    "id": 10010,
+    "name": "PRZ Cure Berry"
+  },
+  {
+    "id": 10011,
+    "name": "PSN Cure Berry"
+  },
+  {
+    "id": 557,
+    "name": "Psychic Gem",
+    "nameEs": "Gema Psíquica",
+    "description": "Holder's first successful Psychic-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 1884,
+    "name": "Punching Glove",
+    "nameEs": "Guante de Boxeo"
+  },
+  {
+    "id": 171,
+    "name": "Qualot Berry",
+    "nameEs": "Baya Ispero",
+    "description": "No competitive use."
+  },
+  {
+    "id": 15,
+    "name": "Quick Ball",
+    "nameEs": "Veloz Ball",
+    "description": "A Poke Ball that provides a better catch rate at the start of a wild encounter."
+  },
+  {
+    "id": 217,
+    "name": "Quick Claw",
+    "nameEs": "Garra Rápida",
+    "description": "Each turn, holder has a 20% chance to move first in its priority bracket."
+  },
+  {
+    "id": 274,
+    "name": "Quick Powder",
+    "nameEs": "Polvo Veloz",
+    "description": "If holder is a Ditto that hasn't Transformed, its Speed is doubled."
+  },
+  {
+    "id": 177,
+    "name": "Rabuta Berry",
+    "nameEs": "Baya Rautan",
+    "description": "No competitive use."
+  },
+  {
+    "id": 106,
+    "name": "Rare Bone",
+    "nameEs": "Hueso Raro",
+    "description": "No competitive use."
+  },
+  {
+    "id": 152,
+    "name": "Rawst Berry",
+    "nameEs": "Baya Safre",
+    "description": "Holder is cured if it is burned. Single use."
+  },
+  {
+    "id": 326,
+    "name": "Razor Claw",
+    "nameEs": "Garra Afilada",
+    "description": "Holder's critical hit ratio is boosted by 1."
+  },
+  {
+    "id": 327,
+    "name": "Razor Fang",
+    "nameEs": "Colmillo Agudo",
+    "description": "Holder's attacks without a chance to flinch gain a 10% chance to flinch."
+  },
+  {
+    "id": 164,
+    "name": "Razz Berry",
+    "nameEs": "Baya Frambu",
+    "description": "No competitive use."
+  },
+  {
+    "id": 325,
+    "name": "Reaper Cloth",
+    "nameEs": "Tela Terrible"
+  },
+  {
+    "id": 542,
+    "name": "Red Card",
+    "nameEs": "Tarjeta Roja",
+    "description": "If holder is hit, it forces the attacker to switch to a random ally. Single use."
+  },
+  {
+    "id": 9,
+    "name": "Repeat Ball",
+    "nameEs": "Acopio Ball",
+    "description": "A Poke Ball that works well on Pokemon species that were previously caught."
+  },
+  {
+    "id": 187,
+    "name": "Rindo Berry",
+    "nameEs": "Baya Tamar",
+    "description": "Halves damage taken from a super effective Grass-type attack. Single use."
+  },
+  {
+    "id": 543,
+    "name": "Ring Target",
+    "nameEs": "Blanco",
+    "description": "Holder's type immunities granted by its own typing are negated."
+  },
+  {
+    "id": 559,
+    "name": "Rock Gem",
+    "nameEs": "Gema Roca",
+    "description": "Holder's first successful Rock-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 315,
+    "name": "Rock Incense",
+    "nameEs": "Incienso Roca",
+    "description": "Holder's Rock-type attacks have 1.2x power."
+  },
+  {
+    "id": 540,
+    "name": "Rocky Helmet",
+    "nameEs": "Casco Dentado",
+    "description": "If holder is hit by a contact move, the attacker loses 1/6 of its max HP."
+  },
+  {
+    "id": 1122,
+    "name": "Room Service",
+    "nameEs": "Servicio Raro"
+  },
+  {
+    "id": 99,
+    "name": "Root Fossil",
+    "nameEs": "Fósil Raíz",
+    "description": "Can be revived into Lileep."
+  },
+  {
+    "id": 318,
+    "name": "Rose Incense",
+    "nameEs": "Incienso Floral",
+    "description": "Holder's Grass-type attacks have 1.2x power."
+  },
+  {
+    "id": 212,
+    "name": "Rowap Berry",
+    "nameEs": "Baya Magua",
+    "description": "If holder is hit by a special move, attacker loses 1/8 of its max HP. Single use."
+  },
+  {
+    "id": 5,
+    "name": "Safari Ball",
+    "description": "A special Poke Ball that is used only in the Safari Zone and Great Marsh."
+  },
+  {
+    "id": 650,
+    "name": "Safety Goggles",
+    "nameEs": "Gafa Protectora"
+  },
+  {
+    "id": 203,
+    "name": "Salac Berry",
+    "nameEs": "Baya Aslac",
+    "description": "Raises Speed by 1 when at 1/4 max HP or less. Single use."
+  },
+  {
+    "id": 232,
+    "name": "Scope Lens",
+    "nameEs": "Periscopio",
+    "description": "Holder's critical hit ratio is boosted by 1."
+  },
+  {
+    "id": 254,
+    "name": "Sea Incense",
+    "nameEs": "Incienso Marino",
+    "description": "Holder's Water-type attacks have 1.2x power."
+  },
+  {
+    "id": 244,
+    "name": "Sharp Beak",
+    "nameEs": "Pico Afilado",
+    "description": "Holder's Flying-type attacks have 1.2x power."
+  },
+  {
+    "id": 295,
+    "name": "Shed Shell",
+    "nameEs": "Muda Concha",
+    "description": "Holder may switch out even when trapped by another Pokemon."
+  },
+  {
+    "id": 253,
+    "name": "Shell Bell",
+    "nameEs": "Cascabel Concha",
+    "description": "After an attack, holder gains 1/8 of the damage in HP dealt to other Pokemon."
+  },
+  {
+    "id": 107,
+    "name": "Shiny Stone",
+    "nameEs": "Piedra Día"
+  },
+  {
+    "id": 117,
+    "name": "Shock Drive",
+    "nameEs": "FulgoROM",
+    "description": "Holder's Techno Blast is Electric-type."
+  },
+  {
+    "id": 191,
+    "name": "Shuca Berry",
+    "nameEs": "Baya Acardo",
+    "description": "Halves damage taken from a super effective Ground-type attack. Single use."
+  },
+  {
+    "id": 251,
+    "name": "Silk Scarf",
+    "nameEs": "Pañuelo de Seda",
+    "description": "Holder's Normal-type attacks have 1.2x power."
+  },
+  {
+    "id": 222,
+    "name": "Silver Powder",
+    "nameEs": "Polvo Plata",
+    "description": "Holder's Bug-type attacks have 1.2x power."
+  },
+  {
+    "id": 158,
+    "name": "Sitrus Berry",
+    "nameEs": "Baya Zidra",
+    "description": "Restores 1/4 max HP when at 1/2 max HP or less. Single use."
+  },
+  {
+    "id": 105,
+    "name": "Skull Fossil",
+    "nameEs": "Fósil Cráneo",
+    "description": "Can be revived into Cranidos."
+  },
+  {
+    "id": 306,
+    "name": "Sky Plate",
+    "nameEs": "Tabla Cielo",
+    "description": "Holder's Flying-type attacks have 1.2x power. Judgment is Flying-type."
+  },
+  {
+    "id": 283,
+    "name": "Smooth Rock",
+    "nameEs": "Roca Suave",
+    "description": "Holder's use of Sandstorm lasts 8 turns instead of 5."
+  },
+  {
+    "id": 649,
+    "name": "Snowball",
+    "nameEs": "Bola de Nieve"
+  },
+  {
+    "id": 237,
+    "name": "Soft Sand",
+    "nameEs": "Arena Fina",
+    "description": "Holder's Ground-type attacks have 1.2x power."
+  },
+  {
+    "id": 225,
+    "name": "Soul Dew",
+    "nameEs": "Rocío Bondad",
+    "description": "If holder is a Latias or a Latios, its Sp. Atk and Sp. Def are 1.5x."
+  },
+  {
+    "id": 247,
+    "name": "Spell Tag",
+    "nameEs": "Hechizo",
+    "description": "Holder's Ghost-type attacks have 1.2x power."
+  },
+  {
+    "id": 179,
+    "name": "Spelon Berry",
+    "nameEs": "Baya Wikano",
+    "description": "No competitive use."
+  },
+  {
+    "id": 299,
+    "name": "Splash Plate",
+    "nameEs": "Tabla Linfa",
+    "description": "Holder's Water-type attacks have 1.2x power. Judgment is Water-type."
+  },
+  {
+    "id": 310,
+    "name": "Spooky Plate",
+    "nameEs": "Tabla Terror",
+    "description": "Holder's Ghost-type attacks have 1.2x power. Judgment is Ghost-type."
+  },
+  {
+    "id": 499,
+    "name": "Sport Ball",
+    "nameEs": "Competi Ball",
+    "description": "A special Poke Ball for the Bug-Catching Contest."
+  },
+  {
+    "id": 207,
+    "name": "Starf Berry",
+    "nameEs": "Baya Arabol",
+    "description": "Raises a random stat by 2 when at 1/4 max HP or less (not acc/eva). Single use."
+  },
+  {
+    "id": 563,
+    "name": "Steel Gem",
+    "nameEs": "Gema Acero",
+    "description": "Holder's first successful Steel-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 259,
+    "name": "Stick",
+    "nameEs": "Puerro",
+    "description": "If holder is a Farfetch'd, its critical hit ratio is boosted by 2."
+  },
+  {
+    "id": 288,
+    "name": "Sticky Barb",
+    "nameEs": "Toxiestrella",
+    "description": "Each turn, holder loses 1/8 max HP. An attacker making contact can receive it."
+  },
+  {
+    "id": 309,
+    "name": "Stone Plate",
+    "nameEs": "Tabla Pétrea",
+    "description": "Holder's Rock-type attacks have 1.2x power. Judgment is Rock-type."
+  },
+  {
+    "id": 80,
+    "name": "Sun Stone",
+    "nameEs": "Piedra Solar"
+  },
+  {
+    "id": 174,
+    "name": "Tamato Berry",
+    "nameEs": "Baya Tamate",
+    "description": "No competitive use."
+  },
+  {
+    "id": 194,
+    "name": "Tanga Berry",
+    "nameEs": "Baya Yecana",
+    "description": "Halves damage taken from a super effective Bug-type attack. Single use."
+  },
+  {
+    "id": 258,
+    "name": "Thick Club",
+    "nameEs": "Hueso Grueso",
+    "description": "If holder is a Cubone or a Marowak, its Attack is doubled."
+  },
+  {
+    "id": 1118,
+    "name": "Throat Spray",
+    "nameEs": "Espray Bucal"
+  },
+  {
+    "id": 83,
+    "name": "Thunder Stone",
+    "nameEs": "Piedra Trueno"
+  },
+  {
+    "id": 10,
+    "name": "Timer Ball",
+    "nameEs": "Turno Ball",
+    "description": "A Poke Ball that becomes better the more turns there are in a battle."
+  },
+  {
+    "id": 272,
+    "name": "Toxic Orb",
+    "nameEs": "Toxisfera",
+    "description": "At the end of every turn, this item attempts to badly poison the holder."
+  },
+  {
+    "id": 304,
+    "name": "Toxic Plate",
+    "nameEs": "Tabla Tóxica",
+    "description": "Holder's Poison-type attacks have 1.2x power. Judgment is Poison-type."
+  },
+  {
+    "id": 248,
+    "name": "Twisted Spoon",
+    "nameEs": "Cuchara Torcida",
+    "description": "Holder's Psychic-type attacks have 1.2x power."
+  },
+  {
+    "id": 2,
+    "name": "Ultra Ball",
+    "description": "An ultra-performance Ball that provides a higher catch rate than a Great Ball."
+  },
+  {
+    "id": 252,
+    "name": "Up-Grade",
+    "nameEs": "Mejora"
+  },
+  {
+    "id": 186,
+    "name": "Wacan Berry",
+    "nameEs": "Baya Gualot",
+    "description": "Halves damage taken from a super effective Electric-type attack. Single use."
+  },
+  {
+    "id": 549,
+    "name": "Water Gem",
+    "nameEs": "Gema Agua",
+    "description": "Holder's first successful Water-type attack will have 1.5x power. Single use."
+  },
+  {
+    "id": 84,
+    "name": "Water Stone",
+    "nameEs": "Piedra Agua"
+  },
+  {
+    "id": 181,
+    "name": "Watmel Berry",
+    "nameEs": "Baya Sambia",
+    "description": "No competitive use."
+  },
+  {
+    "id": 317,
+    "name": "Wave Incense",
+    "nameEs": "Incienso Acua",
+    "description": "Holder's Water-type attacks have 1.2x power."
+  },
+  {
+    "id": 639,
+    "name": "Weakness Policy",
+    "nameEs": "Seguro Debilidad"
+  },
+  {
+    "id": 167,
+    "name": "Wepear Berry",
+    "nameEs": "Baya Peragu",
+    "description": "No competitive use."
+  },
+  {
+    "id": 214,
+    "name": "White Herb",
+    "nameEs": "Hierba Blanca",
+    "description": "Restores all lowered stat stages to 0 when one is less than 0. Single use."
+  },
+  {
+    "id": 265,
+    "name": "Wide Lens",
+    "nameEs": "Lupa",
+    "description": "The accuracy of attacks by the holder is 1.1x."
+  },
+  {
+    "id": 160,
+    "name": "Wiki Berry",
+    "nameEs": "Baya Wiki",
+    "description": "Restores 1/8 max HP when at 1/2 max HP or less. May confuse. Single use."
+  },
+  {
+    "id": 267,
+    "name": "Wise Glasses",
+    "nameEs": "Gafas Especiales",
+    "description": "Holder's special attacks have 1.1x power."
+  },
+  {
+    "id": 188,
+    "name": "Yache Berry",
+    "nameEs": "Baya Rimoya",
+    "description": "Halves damage taken from a super effective Ice-type attack. Single use."
+  },
+  {
+    "id": 300,
+    "name": "Zap Plate",
+    "nameEs": "Tabla Trueno",
+    "description": "Holder's Electric-type attacks have 1.2x power. Judgment is Electric-type."
+  },
+  {
+    "id": 276,
+    "name": "Zoom Lens",
+    "nameEs": "Telescopio",
+    "description": "The accuracy of attacks by the holder is 1.2x if it moves after the target."
+  }
 ]

@@ -79,7 +79,7 @@ describe('Calculator context flow', () => {
       ivs: {},
     };
 
-    const move: MoveInput = { moveId: 182 }; // Flamethrower
+    const move: MoveInput = { moveId: 53 }; // Flamethrower
 
     // First attacker: Charizard
     const result1 = calculate(
@@ -215,7 +215,7 @@ describe('KO% calculation', () => {
     const result = calculate(
       { speciesId: 6, level: 50, nature: 'modest', evs: { spattack: 252 }, ivs: {} },
       { speciesId: 376, level: 50, nature: 'adamant', evs: {}, ivs: {} },
-      { moveId: 182 }, // Flamethrower
+      { moveId: 53 }, // Flamethrower
     );
 
     expect(result.koPct).toBeGreaterThanOrEqual(0);
@@ -234,13 +234,13 @@ describe('KO% calculation', () => {
     const resultLow = calculate(
       { speciesId: 6, level: 50, nature: 'modest', evs: { spattack: 0 }, ivs: {} },
       defender,
-      { moveId: 182 },
+      { moveId: 53 },
     );
 
     const resultHigh = calculate(
       { speciesId: 6, level: 50, nature: 'modest', evs: { spattack: 252 }, ivs: {} },
       defender,
-      { moveId: 182 },
+      { moveId: 53 },
     );
 
     expect(resultHigh.max).toBeGreaterThanOrEqual(resultLow.max);
@@ -371,8 +371,8 @@ describe('Type effectiveness in full calculation', () => {
       ivs: {},
     };
 
-    const resultNeutral = calculate(attacker, defenderNeutral, { moveId: 182 });
-    const resultWeak = calculate(attacker, defenderWeak, { moveId: 182 });
+    const resultNeutral = calculate(attacker, defenderNeutral, { moveId: 53 });
+    const resultWeak = calculate(attacker, defenderWeak, { moveId: 53 });
 
     expect(resultWeak.max).toBeGreaterThan(resultNeutral.max);
   });
