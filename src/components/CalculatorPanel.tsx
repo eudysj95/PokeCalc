@@ -113,6 +113,18 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     [setDefenderIVs],
   );
 
+  const handleAttackerStageChange = useCallback(
+    (stat: StatName, value: number) =>
+      setAttacker({ stages: { ...(state.attacker.stages ?? {}), [stat]: value } }),
+    [setAttacker, state.attacker.stages],
+  );
+
+  const handleDefenderStageChange = useCallback(
+    (stat: StatName, value: number) =>
+      setDefender({ stages: { ...(state.defender.stages ?? {}), [stat]: value } }),
+    [setDefender, state.defender.stages],
+  );
+
   const attackerData =
     state.attacker.speciesId > 0 ? lookupPokemon(state.attacker.speciesId) : undefined;
   const defenderData =
@@ -151,12 +163,14 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             item={state.attacker.item}
             ability={state.attacker.ability}
             abilities={attackerData?.abilities}
+            stages={state.attacker.stages}
             onLevelChange={(level) => setAttacker({ level })}
             onNatureChange={handleAttackerNatureChange}
             onEVChange={handleAttackerEVChange}
             onIVChange={handleAttackerIVChange}
             onItemChange={(item) => setAttacker({ item })}
             onAbilityChange={(ability) => setAttacker({ ability })}
+            onStageChange={handleAttackerStageChange}
           />
         )}
       </View>
@@ -196,12 +210,14 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             item={state.defender.item}
             ability={state.defender.ability}
             abilities={defenderData?.abilities}
+            stages={state.defender.stages}
             onLevelChange={(level) => setDefender({ level })}
             onNatureChange={handleDefenderNatureChange}
             onEVChange={handleDefenderEVChange}
             onIVChange={handleDefenderIVChange}
             onItemChange={(item) => setDefender({ item })}
             onAbilityChange={(ability) => setDefender({ ability })}
+            onStageChange={handleDefenderStageChange}
           />
         )}
       </View>

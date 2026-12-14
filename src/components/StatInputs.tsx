@@ -7,6 +7,7 @@ import {
   Text,
   TextInput,
   ScrollView,
+  TouchableOpacity,
   StyleSheet,
 } from 'react-native';
 import { StatName, NatureName, AbilityData, NATURE_CHART } from '../engine/types';
@@ -27,12 +28,15 @@ interface StatInputsProps {
   ability?: string;
   /** English names of the selected Pokemon's abilities (filters the picker). */
   abilities?: string[];
+  /** Combat stat stages (-6..+6). */
+  stages?: Partial<Record<StatName, number>>;
   onLevelChange: (level: number) => void;
   onNatureChange: (nature: NatureName) => void;
   onEVChange: (stat: StatName, value: number) => void;
   onIVChange: (stat: StatName, value: number) => void;
   onItemChange: (item: string) => void;
   onAbilityChange: (ability: string) => void;
+  onStageChange?: (stat: StatName, value: number) => void;
 }
 
 const STAT_LABELS: Record<StatName, string> = {
@@ -45,6 +49,9 @@ const STAT_LABELS: Record<StatName, string> = {
 };
 
 const STAT_ORDER: StatName[] = ['hp', 'attack', 'defense', 'spattack', 'spdefense', 'speed'];
+
+// Stats that get combat stage steppers (the ones that affect damage)
+const STAGE_STATS: StatName[] = ['attack', 'defense', 'spattack', 'spdefense'];
 
 const NATURE_NAMES: NatureName[] = [
   'hardy', 'lonely', 'adamant', 'naughty', 'bold', 'docile', 'impish', 'lax',
@@ -76,12 +83,14 @@ export default function StatInputs({
   item = '',
   ability = '',
   abilities,
+  stages,
   onLevelChange,
   onNatureChange,
   onEVChange,
   onIVChange,
   onItemChange,
   onAbilityChange,
+  onStageChange,
 }: StatInputsProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
@@ -136,6 +145,16 @@ export default function StatInputs({
 
   // Show nature increment/decrement hints
   const currentNatureChart = NATURE_CHART[nature];
+
+  const handleStageChange = useCallback(
+    (stat: StatName, delta: number) => {
+      if (!onStageChange) return;
+      const current = stages?.[stat] ?? 0;
+      const next = Math.max(-6, Math.min(6, current + delta));
+      if (next !== current) onStageChange(stat, next);
+    },
+    [onStageChange, stages],
+  );
 
   return (
     <View style={styles.container}>
@@ -228,6 +247,65 @@ export default function StatInputs({
               />
             </View>
           ))}
+        </View>
+      </View>
+
+      {/* Combat stages */}
+      <View style={styles.statSection}>
+        <Text style={[styles.statSectionTitle, { color: colors.text }]}>{UI.stats.stages}</Text>
+        <View style={styles.statGrid}>
+          {STAGE_STATS.map((stat) => {
+            const value = stages?.[stat] ?? 0;
+            return (
+              <View key={stat} style={styles.stageCell}>
+                <Text style={[styles.statLabel, { color: colors.tabIconDefault }]}>
+                  {STAT_LABELS[stat]}
+                </Text>
+                <View style={styles.stageRow}>
+                  <TouchableOpacity
+                    style={[styles.stageButton, { borderColor: colors.tabIconDefault + '60' }]}
+                    onPress={() => handleStageChange(stat, -1)}
+                    disabled={!onStageChange || value <= -6}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                    accessibilityLabel={`-1 ${STAT_LABELS[stat]}`}
+                  >
+                    <Text
+                      style={[
+                        styles.stageButtonText,
+                        { color: value <= -6 ? colors.tabIconDefault + '60' : colors.text },
+                      ]}
+                    >
+                      −
+                    </Text>
+                  </TouchableOpacity>
+                  <Text
+                    style={[
+                      styles.stageValue,
+                      { color: value === 0 ? colors.tabIconDefault : value > 0 ? '#44BB44' : '#FF4444' },
+                    ]}
+                  >
+                    {value > 0 ? `+${value}` : value}
+                  </Text>
+                  <TouchableOpacity
+                    style={[styles.stageButton, { borderColor: colors.tabIconDefault + '60' }]}
+                    onPress={() => handleStageChange(stat, 1)}
+                    disabled={!onStageChange || value >= 6}
+                    hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                    accessibilityLabel={`+1 ${STAT_LABELS[stat]}`}
+                  >
+                    <Text
+                      style={[
+                        styles.stageButtonText,
+                        { color: value >= 6 ? colors.tabIconDefault + '60' : colors.text },
+                      ]}
+                    >
+                      +
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          })}
         </View>
       </View>
 
@@ -345,6 +423,35 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     fontSize: 14,
     width: 48,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
+  stageCell: {
+    alignItems: 'center',
+    width: 72,
+  },
+  stageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  stageButton: {
+    borderWidth: 1,
+    borderRadius: 6,
+    width: 26,
+    height: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stageButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+    lineHeight: 18,
+  },
+  stageValue: {
+    fontSize: 14,
+    fontWeight: '700',
+    width: 28,
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
   },

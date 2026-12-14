@@ -251,6 +251,55 @@ describe('KO% calculation', () => {
   });
 });
 
+// ─── Stat Stages ────────────────────────────────────────────────
+
+describe('Stat stages', () => {
+  const attacker = (stages?: PokemonInput['stages']): PokemonInput => ({
+    speciesId: 445, // Garchomp
+    level: 50,
+    nature: 'adamant',
+    evs: { attack: 252 },
+    ivs: { attack: 31 },
+    stages,
+  });
+  const defender: PokemonInput = {
+    speciesId: 376, // Metagross
+    level: 50,
+    nature: 'adamant',
+    evs: {},
+    ivs: {},
+  };
+  const move: MoveInput = { moveId: 89 }; // Earthquake
+
+  it('attack stages scale damage by ~1.5x per step', () => {
+    const base = calculate(attacker(), defender, move);
+    const plus1 = calculate(attacker({ attack: 1 }), defender, move);
+    const minus1 = calculate(attacker({ attack: -1 }), defender, move);
+
+    const upRatio = plus1.max / base.max;
+    expect(upRatio).toBeGreaterThan(1.4);
+    expect(upRatio).toBeLessThan(1.6);
+
+    const downRatio = minus1.max / base.max;
+    expect(downRatio).toBeGreaterThan(0.6);
+    expect(downRatio).toBeLessThan(0.75);
+  });
+
+  it('defense stages cut incoming damage by ~4x at +6', () => {
+    const base = calculate(attacker(), defender, move);
+    const defended = calculate(attacker(), { ...defender, stages: { defense: 6 } }, move);
+
+    expect(defended.max).toBeLessThan(base.max * 0.3);
+    expect(defended.max).toBeGreaterThan(base.max * 0.2);
+  });
+
+  it('missing stages behave as 0 (backward compatible with old sets)', () => {
+    const withZero = calculate(attacker({}), defender, move);
+    const without = calculate(attacker(), defender, move);
+    expect(withZero.max).toBe(without.max);
+  });
+});
+
 // ─── Search Performance ───────────────────────────────────────
 
 describe('Search performance', () => {

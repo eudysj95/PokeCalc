@@ -11,7 +11,7 @@ import {
   StatName,
   DEFAULT_FIELD,
 } from './types';
-import { calcBaseDamage, calcStat, getNatureMultiplier, getRandomRolls } from './formulas';
+import { calcBaseDamage, calcStat, getNatureMultiplier, getRandomRolls, getStageMultiplier } from './formulas';
 import {
   calcCombinedModifier,
   ModifierContext,
@@ -100,6 +100,10 @@ export function calculate(
 
   let attack = resolveStat(atkStatName, attackerData, attackerInput);
   let defense = resolveStat(defStatName, defenderData, defenderInput);
+
+  // Combat stat stages (-6..+6) applied to the relevant stat
+  attack = Math.floor(attack * getStageMultiplier(attackerInput.stages?.[atkStatName] ?? 0));
+  defense = Math.floor(defense * getStageMultiplier(defenderInput.stages?.[defStatName] ?? 0));
 
   // Critical hit: swap to better offensive stat / worse defensive stat
   const isCritical = attackerInput.isCritical ?? false;

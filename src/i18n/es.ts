@@ -109,6 +109,7 @@ export const UI = {
     abilityPlaceholder: 'Buscar habilidad...',
     level: 'Nv',
     tapToClear: 'Quitar',
+    stages: 'Estados',
   },
   sets: {
     empty: 'Aún no hay sets guardados',

@@ -63,6 +63,17 @@ export function getNatureMultiplier(
 }
 
 /**
+ * Stat stage multiplier (Gen 5 formula):
+ *   +n → (2 + n) / 2   (e.g. +1 → 1.5, +6 → 4)
+ *   -n → 2 / (2 - n)   (e.g. -1 → 2/3, -6 → 0.25)
+ * Stages are clamped to the legal -6..+6 range.
+ */
+export function getStageMultiplier(stage: number): number {
+  const s = Math.max(-6, Math.min(6, Math.round(stage)));
+  return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
+}
+
+/**
  * Apply the random factor for Gen 5.
  * Each damage roll is multiplied by a random integer in [85, 100] / 100.
  * Returns all 16 possible rolls (85 through 100).

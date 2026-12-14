@@ -74,6 +74,8 @@ export interface PokemonInput {
   item?: string;
   ability?: string;
   isCritical?: boolean;
+  /** Combat stat stages (-6..+6); omitted means 0. */
+  stages?: Partial<Record<StatName, number>>;
 }
 
 export interface MoveInput {

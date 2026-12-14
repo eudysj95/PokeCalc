@@ -1,7 +1,7 @@
 // PokeCalc — Engine tests
 // Verifies Gen 5 damage formula, modifiers, and data layer
 
-import { calcBaseDamage, calcStat, getRandomRolls } from '../engine/formulas';
+import { calcBaseDamage, calcStat, getRandomRolls, getStageMultiplier } from '../engine/formulas';
 import {
   getSTABMultiplier,
   getTypeEffectivenessMultiplier,
@@ -175,6 +175,27 @@ describe('Critical multiplier', () => {
 
   it('returns 1 for no critical', () => {
     expect(getCriticalMultiplier(false)).toBe(1);
+  });
+});
+
+describe('Stat stage multiplier', () => {
+  it('boosts by 1.5x per positive stage', () => {
+    expect(getStageMultiplier(1)).toBe(1.5);
+    expect(getStageMultiplier(2)).toBe(2);
+    expect(getStageMultiplier(6)).toBe(4);
+  });
+
+  it('halves per negative stage step', () => {
+    expect(getStageMultiplier(-1)).toBeCloseTo(2 / 3, 10);
+    expect(getStageMultiplier(-2)).toBe(0.5);
+    expect(getStageMultiplier(-6)).toBe(0.25);
+  });
+
+  it('is neutral at 0 and clamps outside -6..+6', () => {
+    expect(getStageMultiplier(0)).toBe(1);
+    expect(getStageMultiplier(9)).toBe(4);
+    expect(getStageMultiplier(-9)).toBe(0.25);
+    expect(getStageMultiplier(1.4)).toBe(1.5); // rounds to nearest stage
   });
 });
 
