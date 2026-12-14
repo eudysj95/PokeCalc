@@ -1,7 +1,7 @@
 // PokeCalc — Move selector with type/power display
 // Uses the data layer's searchMoves for lookup
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   TextInput,
@@ -13,6 +13,7 @@ import {
 import { searchMoves, getAllMoves, hasStarVariant, getStarMoves } from '../data/moves';
 import { MoveData, TypeName } from '../engine/types';
 import { trMove, trType, trCategory, UI } from '../i18n/es';
+import { useDropdownPosition } from '../hooks/useDropdownPosition';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -25,6 +26,8 @@ interface MovePickerProps {
   onSelect: (move: MoveData, isStar: boolean) => void;
   /** Placeholder text */
   placeholder?: string;
+  /** When set, only these move IDs are offered (the attacker's learnset). */
+  learnset?: ReadonlySet<number>;
 }
 
 /** Map type names to display colors */
@@ -57,13 +60,14 @@ export default function MovePicker({
   isStar,
   onSelect,
   placeholder = UI.calculator.searchMove,
+  learnset,
 }: MovePickerProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MoveData[]>([]);
   const [isFocused, setIsFocused] = useState(false);
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
-  const inputRef = useRef<TextInput>(null);
+  const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
 
   const selectedMove = selectedId > 0 ? getAllMoves().find((m) => m.id === selectedId) : null;
   const effectiveMove = selectedMove
@@ -75,11 +79,11 @@ export default function MovePicker({
   const handleChangeText = useCallback((text: string) => {
     setQuery(text);
     if (text.length > 0) {
-      setResults(searchMoves(text));
+      setResults(searchMoves(text, learnset));
     } else {
       setResults([]);
     }
-  }, []);
+  }, [learnset]);
 
   const handleSelect = useCallback(
     (move: MoveData) => {
@@ -95,10 +99,11 @@ export default function MovePicker({
 
   const handleFocus = useCallback(() => {
     setIsFocused(true);
+    onDropdownFocus();
     if (query.length > 0) {
-      setResults(searchMoves(query));
+      setResults(searchMoves(query, learnset));
     }
-  }, [query]);
+  }, [query, onDropdownFocus, learnset]);
 
   const handleBlur = useCallback(() => {
     setTimeout(() => setIsFocused(false), 150);
@@ -163,7 +168,13 @@ export default function MovePicker({
 
       {/* Autocomplete dropdown */}
       {showDropdown && (
-        <View style={[styles.dropdown, { backgroundColor: colors.background, borderColor: colors.tabIconDefault }]}>
+        <View
+          style={[
+            styles.dropdown,
+            dropUp ? styles.dropdownUp : styles.dropdownDown,
+            { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
+          ]}
+        >
           {results.map((item) => (
             <TouchableOpacity
               key={item.isStar ? `star-${item.id}` : item.id.toString()}
@@ -240,14 +251,21 @@ const styles = StyleSheet.create({
   },
   dropdown: {
     position: 'absolute',
-    top: '100%',
     left: 0,
     right: 0,
     borderWidth: 1,
     borderRadius: 8,
     maxHeight: 200,
-    marginTop: 4,
     overflow: 'hidden',
+    zIndex: 10,
+  },
+  dropdownDown: {
+    top: '100%',
+    marginTop: 4,
+  },
+  dropdownUp: {
+    bottom: '100%',
+    marginBottom: 4,
   },
   resultItem: {
     paddingHorizontal: 12,

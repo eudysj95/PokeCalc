@@ -3,10 +3,11 @@
 // Calculator tab and the Android floating overlay. Assumes it is rendered
 // inside a CalculatorProvider.
 
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, Text } from 'react-native';
 import { useCalculatorActions } from '../context/CalculatorContext';
 import { PokemonData, NatureName, StatName } from '../engine/types';
+import { lookupPokemon } from '../data/pokemon';
 import PokemonSelector from './PokemonSelector';
 import MovePicker from './MovePicker';
 import StatInputs from './StatInputs';
@@ -112,6 +113,20 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     [setDefenderIVs],
   );
 
+  const attackerData =
+    state.attacker.speciesId > 0 ? lookupPokemon(state.attacker.speciesId) : undefined;
+  const defenderData =
+    state.defender.speciesId > 0 ? lookupPokemon(state.defender.speciesId) : undefined;
+
+  // Moves are offered from the attacker's learnset (the Pokemon using them).
+  const attackerLearnset = useMemo(
+    () =>
+      attackerData && attackerData.learnset.length > 0
+        ? new Set(attackerData.learnset)
+        : undefined,
+    [attackerData],
+  );
+
   return (
     <ScrollView
       style={styles.scroll}
@@ -135,6 +150,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             ivs={state.attacker.ivs}
             item={state.attacker.item}
             ability={state.attacker.ability}
+            abilities={attackerData?.abilities}
             onLevelChange={(level) => setAttacker({ level })}
             onNatureChange={handleAttackerNatureChange}
             onEVChange={handleAttackerEVChange}
@@ -153,6 +169,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
           isStar={state.move.isStar ?? false}
           onSelect={handleMoveSelect}
           placeholder={UI.calculator.searchMove}
+          learnset={attackerLearnset}
         />
       </View>
 
@@ -178,6 +195,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             ivs={state.defender.ivs}
             item={state.defender.item}
             ability={state.defender.ability}
+            abilities={defenderData?.abilities}
             onLevelChange={(level) => setDefender({ level })}
             onNatureChange={handleDefenderNatureChange}
             onEVChange={handleDefenderEVChange}
@@ -198,7 +216,7 @@ const styles = StyleSheet.create({
   content: {
     padding: 16,
     gap: 20,
-    paddingBottom: 32,
+    paddingBottom: 160,
   },
   section: {
     gap: 10,

@@ -70,9 +70,11 @@ export function hasStarVariant(moveId: number): boolean {
 
 /**
  * Search moves by partial name match, in English or Spanish.
+ * When `restrictTo` is given, only moves whose ID is in the set are
+ * considered (used to filter by a Pokemon's learnset).
  * Returns results sorted alphabetically, limited to 20.
  */
-export function searchMoves(query: string): MoveData[] {
+export function searchMoves(query: string, restrictTo?: ReadonlySet<number>): MoveData[] {
   if (!query || query.length === 0) return [];
 
   const q = query.toLowerCase();
@@ -81,6 +83,7 @@ export function searchMoves(query: string): MoveData[] {
   const results: MoveData[] = [];
 
   for (const move of movesByName.values()) {
+    if (restrictTo && !restrictTo.has(move.id)) continue;
     const esName = MOVES_ES[move.name]?.toLowerCase() ?? '';
     if (move.name.toLowerCase().includes(q) || move.name.toLowerCase().includes(englishQuery) || (esName && esName.includes(q))) {
       results.push(move);

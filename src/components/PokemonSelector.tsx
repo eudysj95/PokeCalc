@@ -1,7 +1,7 @@
 // PokeCalc — Searchable Pokemon picker with autocomplete
 // Uses the data layer's searchPokemon for <200ms lookup
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   TextInput,
@@ -13,6 +13,7 @@ import {
 import { searchPokemon, getAllPokemon } from '../data/pokemon';
 import { PokemonData } from '../engine/types';
 import { trType, UI } from '../i18n/es';
+import { useDropdownPosition } from '../hooks/useDropdownPosition';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -40,7 +41,7 @@ export default function PokemonSelector({
   const [isFocused, setIsFocused] = useState(false);
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
-  const inputRef = useRef<TextInput>(null);
+  const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
 
   // Selected Pokemon name for display
   const selectedPokemon = selectedId > 0 ? getAllPokemon().find((p) => p.id === selectedId) : null;
@@ -68,10 +69,11 @@ export default function PokemonSelector({
 
   const handleFocus = useCallback(() => {
     setIsFocused(true);
+    onDropdownFocus();
     if (query.length > 0) {
       setResults(searchPokemon(query));
     }
-  }, [query]);
+  }, [query, onDropdownFocus]);
 
   const handleBlur = useCallback(() => {
     // Delay to allow tap on list item to register
@@ -94,7 +96,7 @@ export default function PokemonSelector({
           activeOpacity={0.7}
         >
           <Text style={[styles.selectedText, { color: colors.tint }]}>
-            {selectedPokemon.name}
+            {selectedPokemon.nameEs ?? selectedPokemon.name}
           </Text>
           <Text style={[styles.typesText, { color: colors.text }]}>
             {selectedPokemon.types.map(trType).join(' / ')}
@@ -127,7 +129,13 @@ export default function PokemonSelector({
 
       {/* Autocomplete dropdown */}
       {showDropdown && (
-        <View style={[styles.dropdown, { backgroundColor: colors.background, borderColor: colors.tabIconDefault }]}>
+        <View
+          style={[
+            styles.dropdown,
+            dropUp ? styles.dropdownUp : styles.dropdownDown,
+            { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
+          ]}
+        >
           {results.map((item) => (
             <TouchableOpacity
               key={item.id.toString()}
@@ -135,7 +143,7 @@ export default function PokemonSelector({
               onPress={() => handleSelect(item)}
               activeOpacity={0.6}
             >
-              <Text style={[styles.resultName, { color: colors.text }]}>{item.name}</Text>
+              <Text style={[styles.resultName, { color: colors.text }]}>{item.nameEs ?? item.name}</Text>
               <Text style={[styles.resultTypes, { color: colors.tabIconDefault }]}>
                 {item.types.map(trType).join(' / ')}
               </Text>
@@ -179,14 +187,21 @@ const styles = StyleSheet.create({
   },
   dropdown: {
     position: 'absolute',
-    top: '100%',
     left: 0,
     right: 0,
     borderWidth: 1,
     borderRadius: 8,
     maxHeight: 200,
-    marginTop: 4,
     overflow: 'hidden',
+    zIndex: 10,
+  },
+  dropdownDown: {
+    top: '100%',
+    marginTop: 4,
+  },
+  dropdownUp: {
+    bottom: '100%',
+    marginBottom: 4,
   },
   resultItem: {
     paddingHorizontal: 12,
