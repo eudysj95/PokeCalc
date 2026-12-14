@@ -101,15 +101,48 @@ export function calculate(
   let attack = resolveStat(atkStatName, attackerData, attackerInput);
   let defense = resolveStat(defStatName, defenderData, defenderInput);
 
+  // Soul Dew: Latios/Latias get 1.5x SpA on special moves
+  if (
+    !isPhysical &&
+    (attackerData.name === 'Latios' || attackerData.name === 'Latias') &&
+    (attackerInput.item ?? '').toUpperCase() === 'SOUL DEW'
+  ) {
+    attack = Math.floor(attack * 1.5);
+  }
+
   // Combat stat stages (-6..+6) applied to the relevant stat
   attack = Math.floor(attack * getStageMultiplier(attackerInput.stages?.[atkStatName] ?? 0));
   defense = Math.floor(defense * getStageMultiplier(defenderInput.stages?.[defStatName] ?? 0));
+
+  // Mold Breaker family ignores the defender's ability for defensive effects
+  // (gen56 clears every ability the reference calc lists as ignorable).
+  const ignoreDefenderAbility = ['MOLD BREAKER', 'TERAVOLT', 'TURBOBLAZE'].includes(
+    (attackerInput.ability ?? '').toUpperCase(),
+  );
+  const effectiveDefenderAbility = ignoreDefenderAbility ? undefined : defenderInput.ability;
 
   // Marvel Scale: defender's Defense ×1.5 while statused (physical hits only)
   if (
     isPhysical &&
     defenderInput.status &&
-    (defenderInput.ability ?? '').toUpperCase() === 'MARVEL SCALE'
+    (effectiveDefenderAbility ?? '').toUpperCase() === 'MARVEL SCALE'
+  ) {
+    defense = Math.floor(defense * 1.5);
+  }
+
+  // Defender item defense boosts (gen56 dfMods; one item at a time):
+  // - Eviolite: 1.5x Def/SpD while the defender can still evolve
+  // - Assault Vest: 1.5x SpD on special hits
+  // - Soul Dew: Latios/Latias 1.5x SpD on special hits
+  const defenderItemUpper = (defenderInput.item ?? '').toUpperCase();
+  if (defenderItemUpper === 'EVIOLITE' && defenderData.nfe) {
+    defense = Math.floor(defense * 1.5);
+  } else if (defenderItemUpper === 'ASSAULT VEST' && !isPhysical) {
+    defense = Math.floor(defense * 1.5);
+  } else if (
+    defenderItemUpper === 'SOUL DEW' &&
+    (defenderData.name === 'Latios' || defenderData.name === 'Latias') &&
+    !isPhysical
   ) {
     defense = Math.floor(defense * 1.5);
   }
@@ -155,7 +188,7 @@ export function calculate(
     attackerAbility: attackerInput.ability,
     attackerStatus: attackerInput.status,
     defenderItem: defenderInput.item,
-    defenderAbility: defenderInput.ability,
+    defenderAbility: effectiveDefenderAbility,
     defenderStatus: defenderInput.status,
     moveName: moveData.name,
     moveFlags: moveData.flags,

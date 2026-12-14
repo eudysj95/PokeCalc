@@ -231,6 +231,58 @@ export function getBpModifier(ctx: {
 }
 
 /**
+ * Ability/item immunities (gen56 line ~238): the move deals no damage.
+ * Note: the defenderAbility in ctx must already account for the Mold Breaker
+ * family (see index.ts) — those attackers ignore every ability checked here.
+ */
+export function isMoveImmune(ctx: ModifierContext, effectiveness: number): boolean {
+  const abil = (ctx.defenderAbility ?? '').toUpperCase();
+  const item = (ctx.defenderItem ?? '').toUpperCase();
+  const type = ctx.moveType;
+
+  if (effectiveness <= 1 && abil === 'WONDER GUARD') return true;
+  if (type === 'GRASS' && abil === 'SAP SIPPER') return true;
+  if (type === 'FIRE' && abil === 'FLASH FIRE') return true;
+  if (
+    type === 'WATER' &&
+    (abil === 'DRY SKIN' || abil === 'STORM DRAIN' || abil === 'WATER ABSORB')
+  ) {
+    return true;
+  }
+  if (
+    type === 'ELECTRIC' &&
+    (abil === 'LIGHTNING ROD' || abil === 'MOTOR DRIVE' || abil === 'VOLT ABSORB')
+  ) {
+    return true;
+  }
+  if (type === 'GROUND' && abil === 'LEVITATE') return true;
+  if (type === 'GROUND' && item === 'AIR BALLOON') return true;
+  if (ctx.moveFlags?.sound && abil === 'SOUNDPROOF') return true;
+  return false;
+}
+
+/**
+ * Defender-side damage multipliers (gen56 dfMods/finalMods):
+ * - Solid Rock/Filter: 0.75x from super-effective moves
+ * - Thick Fat: 0.5x from Fire/Ice
+ * - Heatproof: 0.5x from Fire; Dry Skin: 1.25x from Fire
+ * - Multiscale: 0.5x while at full HP (the calc assumes full HP — there is
+ *   no current-HP input yet)
+ */
+export function getDefenderMultiplier(ctx: ModifierContext, effectiveness: number): number {
+  const abil = (ctx.defenderAbility ?? '').toUpperCase();
+  let mod = 1;
+
+  if ((abil === 'SOLID ROCK' || abil === 'FILTER') && effectiveness > 1) mod *= 0.75;
+  if (abil === 'THICK FAT' && (ctx.moveType === 'FIRE' || ctx.moveType === 'ICE')) mod *= 0.5;
+  if (abil === 'HEATPROOF' && ctx.moveType === 'FIRE') mod *= 0.5;
+  if (abil === 'DRY SKIN' && ctx.moveType === 'FIRE') mod *= 1.25;
+  if (abil === 'MULTISCALE') mod *= 0.5;
+
+  return mod;
+}
+
+/**
  * Screen multipliers: 0.5x if Reflect (physical) or Light Screen (special)
  * is active on defender's side.
  */
@@ -272,12 +324,16 @@ export function calcCombinedModifier(ctx: ModifierContext): number {
   // If type immune, no damage
   if (effectiveness === 0) return 0;
 
+  // Ability/item immunity (Levitate, Volt Absorb, Wonder Guard, Air Balloon, ...)
+  if (isMoveImmune(ctx, effectiveness)) return 0;
+
   let mod = 1;
   mod *= getSTABMultiplier(ctx.isSTAB);
   mod *= effectiveness;
   mod *= getCriticalMultiplier(ctx.isCritical);
   mod *= getWeatherMultiplier(ctx.weather, ctx.moveType);
   mod *= getTerrainMultiplier(ctx.terrain, ctx.moveType);
+  mod *= getDefenderMultiplier(ctx, effectiveness);
   mod *= getItemMultiplier(
     ctx.attackerItem,
     ctx.moveType,

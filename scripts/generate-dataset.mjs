@@ -215,6 +215,8 @@ async function main() {
         spdefense: e.baseStats.spd,
         speed: e.baseStats.spe,
       },
+      // Not-fully-evolved marker (Eviolite): the species can still evolve.
+      ...(e.evos && e.evos.length > 0 ? { nfe: true } : {}),
       abilities,
       learnset: [...learnsetNums].sort((a, b) => a - b),
     };

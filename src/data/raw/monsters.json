@@ -14,6 +14,7 @@
       "spdefense": 65,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Chlorophyll"
@@ -110,6 +111,7 @@
       "spdefense": 80,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Chlorophyll"
@@ -279,6 +281,7 @@
       "spdefense": 50,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Solar Power"
@@ -387,6 +390,7 @@
       "spdefense": 65,
       "speed": 80
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Solar Power"
@@ -596,6 +600,7 @@
       "spdefense": 64,
       "speed": 43
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Rain Dish"
@@ -699,6 +704,7 @@
       "spdefense": 80,
       "speed": 58
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Rain Dish"
@@ -886,6 +892,7 @@
       "spdefense": 20,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Shield Dust",
       "Run Away"
@@ -912,6 +919,7 @@
       "spdefense": 25,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin"
     ],
@@ -1025,6 +1033,7 @@
       "spdefense": 20,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Shield Dust",
       "Run Away"
@@ -1051,6 +1060,7 @@
       "spdefense": 25,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin"
     ],
@@ -1164,6 +1174,7 @@
       "spdefense": 35,
       "speed": 56
     },
+    "nfe": true,
     "abilities": [
       "Keen Eye",
       "Tangled Feet",
@@ -1242,6 +1253,7 @@
       "spdefense": 50,
       "speed": 71
     },
+    "nfe": true,
     "abilities": [
       "Keen Eye",
       "Tangled Feet",
@@ -1392,6 +1404,7 @@
       "spdefense": 35,
       "speed": 72
     },
+    "nfe": true,
     "abilities": [
       "Run Away",
       "Guts",
@@ -1581,6 +1594,7 @@
       "spdefense": 31,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Keen Eye",
       "Sniper"
@@ -1739,6 +1753,7 @@
       "spdefense": 54,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Intimidate",
       "Shed Skin",
@@ -1922,6 +1937,7 @@
       "spdefense": 50,
       "speed": 90
     },
+    "nfe": true,
     "abilities": [
       "Static",
       "Lightningrod"
@@ -2102,6 +2118,7 @@
       "spdefense": 30,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Sand Veil",
       "Sand Rush"
@@ -2290,6 +2307,7 @@
       "spdefense": 40,
       "speed": 41
     },
+    "nfe": true,
     "abilities": [
       "Poison Point",
       "Rivalry",
@@ -2381,6 +2399,7 @@
       "spdefense": 55,
       "speed": 56
     },
+    "nfe": true,
     "abilities": [
       "Poison Point",
       "Rivalry",
@@ -2582,6 +2601,7 @@
       "spdefense": 40,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Poison Point",
       "Rivalry",
@@ -2672,6 +2692,7 @@
       "spdefense": 55,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Poison Point",
       "Rivalry",
@@ -2875,6 +2896,7 @@
       "spdefense": 65,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Cute Charm",
       "Magic Guard",
@@ -3126,6 +3148,7 @@
       "spdefense": 65,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Flash Fire",
       "Drought"
@@ -3291,6 +3314,7 @@
       "spdefense": 25,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Cute Charm",
       "Friend Guard"
@@ -3514,6 +3538,7 @@
       "spdefense": 40,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Inner Focus",
       "Infiltrator"
@@ -3603,6 +3628,7 @@
       "spdefense": 75,
       "speed": 90
     },
+    "nfe": true,
     "abilities": [
       "Inner Focus",
       "Infiltrator"
@@ -3686,6 +3712,7 @@
       "spdefense": 65,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Run Away"
@@ -3762,6 +3789,7 @@
       "spdefense": 75,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Stench"
@@ -3901,6 +3929,7 @@
       "spdefense": 55,
       "speed": 25
     },
+    "nfe": true,
     "abilities": [
       "Effect Spore",
       "Dry Skin",
@@ -4080,6 +4109,7 @@
       "spdefense": 55,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Compoundeyes",
       "Tinted Lens",
@@ -4240,6 +4270,7 @@
       "spdefense": 45,
       "speed": 95
     },
+    "nfe": true,
     "abilities": [
       "Sand Veil",
       "Arena Trap",
@@ -4401,6 +4432,7 @@
       "spdefense": 40,
       "speed": 90
     },
+    "nfe": true,
     "abilities": [
       "Pickup",
       "Technician",
@@ -4611,6 +4643,7 @@
       "spdefense": 50,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Damp",
       "Cloud Nine",
@@ -4828,6 +4861,7 @@
       "spdefense": 45,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Vital Spirit",
       "Anger Point",
@@ -5063,6 +5097,7 @@
       "spdefense": 50,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Intimidate",
       "Flash Fire",
@@ -5231,6 +5266,7 @@
       "spdefense": 40,
       "speed": 90
     },
+    "nfe": true,
     "abilities": [
       "Water Absorb",
       "Damp",
@@ -5311,6 +5347,7 @@
       "spdefense": 50,
       "speed": 90
     },
+    "nfe": true,
     "abilities": [
       "Water Absorb",
       "Damp",
@@ -5494,6 +5531,7 @@
       "spdefense": 55,
       "speed": 90
     },
+    "nfe": true,
     "abilities": [
       "Synchronize",
       "Inner Focus",
@@ -5595,6 +5633,7 @@
       "spdefense": 70,
       "speed": 105
     },
+    "nfe": true,
     "abilities": [
       "Synchronize",
       "Inner Focus",
@@ -5806,6 +5845,7 @@
       "spdefense": 35,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Guts",
       "No Guard",
@@ -5912,6 +5952,7 @@
       "spdefense": 60,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Guts",
       "No Guard",
@@ -6112,6 +6153,7 @@
       "spdefense": 30,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Gluttony"
@@ -6194,6 +6236,7 @@
       "spdefense": 45,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Gluttony"
@@ -6346,6 +6389,7 @@
       "spdefense": 100,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Clear Body",
       "Liquid Ooze",
@@ -6520,6 +6564,7 @@
       "spdefense": 30,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Rock Head",
       "Sturdy",
@@ -6613,6 +6658,7 @@
       "spdefense": 45,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Rock Head",
       "Sturdy",
@@ -6799,6 +6845,7 @@
       "spdefense": 65,
       "speed": 90
     },
+    "nfe": true,
     "abilities": [
       "Run Away",
       "Flash Fire",
@@ -6957,6 +7004,7 @@
       "spdefense": 40,
       "speed": 15
     },
+    "nfe": true,
     "abilities": [
       "Oblivious",
       "Own Tempo",
@@ -7186,6 +7234,7 @@
       "spdefense": 55,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Magnet Pull",
       "Sturdy",
@@ -7265,6 +7314,7 @@
       "spdefense": 70,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Magnet Pull",
       "Sturdy",
@@ -7449,6 +7499,7 @@
       "spdefense": 35,
       "speed": 75
     },
+    "nfe": true,
     "abilities": [
       "Run Away",
       "Early Bird",
@@ -7604,6 +7655,7 @@
       "spdefense": 70,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Thick Fat",
       "Hydration",
@@ -7762,6 +7814,7 @@
       "spdefense": 50,
       "speed": 25
     },
+    "nfe": true,
     "abilities": [
       "Stench",
       "Sticky Hold",
@@ -7951,6 +8004,7 @@
       "spdefense": 25,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Shell Armor",
       "Skill Link",
@@ -8107,6 +8161,7 @@
       "spdefense": 35,
       "speed": 80
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -8203,6 +8258,7 @@
       "spdefense": 55,
       "speed": 95
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -8402,6 +8458,7 @@
       "spdefense": 45,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Rock Head",
       "Sturdy",
@@ -8494,6 +8551,7 @@
       "spdefense": 90,
       "speed": 42
     },
+    "nfe": true,
     "abilities": [
       "Insomnia",
       "Forewarn",
@@ -8704,6 +8762,7 @@
       "spdefense": 25,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Hyper Cutter",
       "Shell Armor",
@@ -8886,6 +8945,7 @@
       "spdefense": 55,
       "speed": 100
     },
+    "nfe": true,
     "abilities": [
       "Soundproof",
       "Static",
@@ -9030,6 +9090,7 @@
       "spdefense": 45,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Harvest"
@@ -9204,6 +9265,7 @@
       "spdefense": 50,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Rock Head",
       "Lightningrod",
@@ -9600,6 +9662,7 @@
       "spdefense": 75,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Own Tempo",
       "Oblivious",
@@ -9721,6 +9784,7 @@
       "spdefense": 45,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -9883,6 +9947,7 @@
       "spdefense": 30,
       "speed": 25
     },
+    "nfe": true,
     "abilities": [
       "Lightningrod",
       "Rock Head",
@@ -9989,6 +10054,7 @@
       "spdefense": 45,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Lightningrod",
       "Rock Head",
@@ -10109,6 +10175,7 @@
       "spdefense": 105,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Natural Cure",
       "Serene Grace",
@@ -10240,6 +10307,7 @@
       "spdefense": 40,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Leaf Guard",
@@ -10460,6 +10528,7 @@
       "spdefense": 25,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Sniper",
@@ -10541,6 +10610,7 @@
       "spdefense": 45,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Poison Point",
       "Sniper",
@@ -10614,6 +10684,7 @@
       "spdefense": 50,
       "speed": 63
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Water Veil",
@@ -10771,6 +10842,7 @@
       "spdefense": 55,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Illuminate",
       "Natural Cure",
@@ -11068,6 +11140,7 @@
       "spdefense": 80,
       "speed": 105
     },
+    "nfe": true,
     "abilities": [
       "Swarm",
       "Technician",
@@ -11265,6 +11338,7 @@
       "spdefense": 85,
       "speed": 105
     },
+    "nfe": true,
     "abilities": [
       "Static",
       "Vital Spirit"
@@ -11356,6 +11430,7 @@
       "spdefense": 85,
       "speed": 93
     },
+    "nfe": true,
     "abilities": [
       "Flame Body",
       "Vital Spirit"
@@ -11631,6 +11706,7 @@
       "spdefense": 20,
       "speed": 80
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Rattled"
@@ -11873,6 +11949,7 @@
       "spdefense": 65,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Run Away",
       "Adaptability",
@@ -12207,6 +12284,7 @@
       "spdefense": 75,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Trace",
       "Download",
@@ -12296,6 +12374,7 @@
       "spdefense": 55,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Shell Armor",
@@ -12477,6 +12556,7 @@
       "spdefense": 45,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Battle Armor",
@@ -13139,6 +13219,7 @@
       "spdefense": 50,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin",
       "Marvel Scale"
@@ -13224,6 +13305,7 @@
       "spdefense": 70,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin",
       "Marvel Scale"
@@ -13800,6 +13882,7 @@
       "spdefense": 65,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Leaf Guard"
@@ -13883,6 +13966,7 @@
       "spdefense": 80,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Leaf Guard"
@@ -14042,6 +14126,7 @@
       "spdefense": 50,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Flash Fire"
@@ -14123,6 +14208,7 @@
       "spdefense": 65,
       "speed": 80
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Flash Fire"
@@ -14296,6 +14382,7 @@
       "spdefense": 48,
       "speed": 43
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Sheer Force"
@@ -14398,6 +14485,7 @@
       "spdefense": 63,
       "speed": 58
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Sheer Force"
@@ -14610,6 +14698,7 @@
       "spdefense": 45,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Run Away",
       "Keen Eye",
@@ -14820,6 +14909,7 @@
       "spdefense": 56,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Insomnia",
       "Keen Eye",
@@ -15002,6 +15092,7 @@
       "spdefense": 80,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Swarm",
       "Early Bird",
@@ -15182,6 +15273,7 @@
       "spdefense": 40,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Swarm",
       "Insomnia",
@@ -15431,6 +15523,7 @@
       "spdefense": 56,
       "speed": 67
     },
+    "nfe": true,
     "abilities": [
       "Volt Absorb",
       "Illuminate",
@@ -15601,6 +15694,7 @@
       "spdefense": 35,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Static",
       "Lightningrod"
@@ -15694,6 +15788,7 @@
       "spdefense": 55,
       "speed": 15
     },
+    "nfe": true,
     "abilities": [
       "Cute Charm",
       "Magic Guard",
@@ -15805,6 +15900,7 @@
       "spdefense": 20,
       "speed": 15
     },
+    "nfe": true,
     "abilities": [
       "Cute Charm",
       "Friend Guard"
@@ -15905,6 +16001,7 @@
       "spdefense": 65,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Hustle",
       "Serene Grace",
@@ -16018,6 +16115,7 @@
       "spdefense": 105,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Hustle",
       "Serene Grace",
@@ -16136,6 +16234,7 @@
       "spdefense": 45,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Synchronize",
       "Early Bird",
@@ -16344,6 +16443,7 @@
       "spdefense": 45,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Static",
       "Plus"
@@ -16422,6 +16522,7 @@
       "spdefense": 60,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Static",
       "Plus"
@@ -16669,6 +16770,7 @@
       "spdefense": 50,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Thick Fat",
       "Huge Power",
@@ -17046,6 +17148,7 @@
       "spdefense": 55,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Leaf Guard",
@@ -17126,6 +17229,7 @@
       "spdefense": 65,
       "speed": 80
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Leaf Guard",
@@ -17278,6 +17382,7 @@
       "spdefense": 55,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Run Away",
       "Pickup",
@@ -17396,6 +17501,7 @@
       "spdefense": 30,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Solar Power",
@@ -17546,6 +17652,7 @@
       "spdefense": 45,
       "speed": 95
     },
+    "nfe": true,
     "abilities": [
       "Speed Boost",
       "Compoundeyes",
@@ -17630,6 +17737,7 @@
       "spdefense": 25,
       "speed": 15
     },
+    "nfe": true,
     "abilities": [
       "Damp",
       "Water Absorb",
@@ -18002,6 +18110,7 @@
       "spdefense": 42,
       "speed": 91
     },
+    "nfe": true,
     "abilities": [
       "Insomnia",
       "Super Luck",
@@ -18223,6 +18332,7 @@
       "spdefense": 85,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -18484,6 +18594,7 @@
       "spdefense": 35,
       "speed": 15
     },
+    "nfe": true,
     "abilities": [
       "Sturdy",
       "Overcoat"
@@ -18768,6 +18879,7 @@
       "spdefense": 65,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Hyper Cutter",
       "Sand Veil",
@@ -18977,6 +19089,7 @@
       "spdefense": 40,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Intimidate",
       "Run Away",
@@ -19586,6 +19699,7 @@
       "spdefense": 75,
       "speed": 115
     },
+    "nfe": true,
     "abilities": [
       "Inner Focus",
       "Keen Eye",
@@ -19700,6 +19814,7 @@
       "spdefense": 50,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Pickup",
       "Quick Feet",
@@ -19918,6 +20033,7 @@
       "spdefense": 40,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Magma Armor",
       "Flame Body",
@@ -20091,6 +20207,7 @@
       "spdefense": 30,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Oblivious",
       "Snow Cloak",
@@ -20177,6 +20294,7 @@
       "spdefense": 60,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Oblivious",
       "Snow Cloak",
@@ -20369,6 +20487,7 @@
       "spdefense": 35,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Hustle",
       "Sniper",
@@ -20833,6 +20952,7 @@
       "spdefense": 50,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Early Bird",
       "Flash Fire",
@@ -21107,6 +21227,7 @@
       "spdefense": 40,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Pickup",
       "Sand Veil"
@@ -21276,6 +21397,7 @@
       "spdefense": 95,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Trace",
       "Download",
@@ -21498,6 +21620,7 @@
       "spdefense": 35,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Guts",
       "Steadfast",
@@ -21669,6 +21792,7 @@
       "spdefense": 65,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Oblivious",
       "Forewarn",
@@ -21774,6 +21898,7 @@
       "spdefense": 55,
       "speed": 95
     },
+    "nfe": true,
     "abilities": [
       "Static",
       "Vital Spirit"
@@ -21864,6 +21989,7 @@
       "spdefense": 55,
       "speed": 83
     },
+    "nfe": true,
     "abilities": [
       "Flame Body",
       "Vital Spirit"
@@ -22454,6 +22580,7 @@
       "spdefense": 50,
       "speed": 41
     },
+    "nfe": true,
     "abilities": [
       "Guts",
       "Sand Veil"
@@ -22542,6 +22669,7 @@
       "spdefense": 70,
       "speed": 51
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin"
     ],
@@ -23075,6 +23203,7 @@
       "spdefense": 55,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Unburden"
@@ -23175,6 +23304,7 @@
       "spdefense": 65,
       "speed": 95
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Unburden"
@@ -23376,6 +23506,7 @@
       "spdefense": 50,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Speed Boost"
@@ -23470,6 +23601,7 @@
       "spdefense": 60,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Speed Boost"
@@ -23685,6 +23817,7 @@
       "spdefense": 50,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Damp"
@@ -23779,6 +23912,7 @@
       "spdefense": 70,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Damp"
@@ -23978,6 +24112,7 @@
       "spdefense": 30,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Run Away",
       "Quick Feet",
@@ -24150,6 +24285,7 @@
       "spdefense": 41,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Pickup",
       "Gluttony",
@@ -24346,6 +24482,7 @@
       "spdefense": 30,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Shield Dust",
       "Run Away"
@@ -24373,6 +24510,7 @@
       "spdefense": 25,
       "speed": 15
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin"
     ],
@@ -24476,6 +24614,7 @@
       "spdefense": 25,
       "speed": 15
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin"
     ],
@@ -24580,6 +24719,7 @@
       "spdefense": 50,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Rain Dish",
@@ -24663,6 +24803,7 @@
       "spdefense": 70,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Rain Dish",
@@ -24852,6 +24993,7 @@
       "spdefense": 30,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Early Bird",
@@ -24933,6 +25075,7 @@
       "spdefense": 40,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Early Bird",
@@ -25140,6 +25283,7 @@
       "spdefense": 30,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Guts",
       "Scrappy"
@@ -25293,6 +25437,7 @@
       "spdefense": 30,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Keen Eye",
       "Rain Dish"
@@ -25464,6 +25609,7 @@
       "spdefense": 35,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Synchronize",
       "Trace",
@@ -25576,6 +25722,7 @@
       "spdefense": 55,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Synchronize",
       "Trace",
@@ -25784,6 +25931,7 @@
       "spdefense": 52,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Rain Dish"
@@ -25946,6 +26094,7 @@
       "spdefense": 60,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Effect Spore",
       "Poison Heal",
@@ -26120,6 +26269,7 @@
       "spdefense": 35,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Truant"
     ],
@@ -26219,6 +26369,7 @@
       "spdefense": 55,
       "speed": 90
     },
+    "nfe": true,
     "abilities": [
       "Vital Spirit"
     ],
@@ -26427,6 +26578,7 @@
       "spdefense": 30,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Compoundeyes",
       "Run Away"
@@ -26661,6 +26813,7 @@
       "spdefense": 23,
       "speed": 28
     },
+    "nfe": true,
     "abilities": [
       "Soundproof",
       "Rattled"
@@ -26752,6 +26905,7 @@
       "spdefense": 43,
       "speed": 48
     },
+    "nfe": true,
     "abilities": [
       "Soundproof",
       "Scrappy"
@@ -26956,6 +27110,7 @@
       "spdefense": 30,
       "speed": 25
     },
+    "nfe": true,
     "abilities": [
       "Thick Fat",
       "Guts",
@@ -27164,6 +27319,7 @@
       "spdefense": 40,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Thick Fat",
       "Huge Power",
@@ -27246,6 +27402,7 @@
       "spdefense": 90,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Sturdy",
       "Magnet Pull",
@@ -27337,6 +27494,7 @@
       "spdefense": 35,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Cute Charm",
       "Normalize",
@@ -27775,6 +27933,7 @@
       "spdefense": 40,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Sturdy",
       "Rock Head",
@@ -27867,6 +28026,7 @@
       "spdefense": 50,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Sturdy",
       "Rock Head",
@@ -28081,6 +28241,7 @@
       "spdefense": 55,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Pure Power",
       "Telepathy"
@@ -28300,6 +28461,7 @@
       "spdefense": 40,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Static",
       "Lightningrod",
@@ -28838,6 +29000,7 @@
       "spdefense": 80,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Natural Cure",
       "Poison Point",
@@ -28925,6 +29088,7 @@
       "spdefense": 53,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Liquid Ooze",
       "Sticky Hold",
@@ -29108,6 +29272,7 @@
       "spdefense": 20,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Rough Skin",
       "Speed Boost"
@@ -29287,6 +29452,7 @@
       "spdefense": 35,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Water Veil",
       "Oblivious",
@@ -29456,6 +29622,7 @@
       "spdefense": 45,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Oblivious",
       "Simple",
@@ -29725,6 +29892,7 @@
       "spdefense": 80,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Thick Fat",
       "Own Tempo",
@@ -30038,6 +30206,7 @@
       "spdefense": 45,
       "speed": 10
     },
+    "nfe": true,
     "abilities": [
       "Hyper Cutter",
       "Arena Trap",
@@ -30115,6 +30284,7 @@
       "spdefense": 50,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -30300,6 +30470,7 @@
       "spdefense": 40,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Sand Veil",
       "Water Absorb"
@@ -30499,6 +30670,7 @@
       "spdefense": 75,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Natural Cure",
       "Cloud Nine"
@@ -31104,6 +31276,7 @@
       "spdefense": 41,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Oblivious",
       "Anticipation",
@@ -31261,6 +31434,7 @@
       "spdefense": 35,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Hyper Cutter",
       "Shell Armor",
@@ -31452,6 +31626,7 @@
       "spdefense": 70,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -31645,6 +31820,7 @@
       "spdefense": 87,
       "speed": 23
     },
+    "nfe": true,
     "abilities": [
       "Suction Cups",
       "Storm Drain"
@@ -31820,6 +31996,7 @@
       "spdefense": 50,
       "speed": 75
     },
+    "nfe": true,
     "abilities": [
       "Battle Armor",
       "Swift Swim"
@@ -31993,6 +32170,7 @@
       "spdefense": 55,
       "speed": 80
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Adaptability"
@@ -32351,6 +32529,7 @@
       "spdefense": 33,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Insomnia",
       "Frisk",
@@ -32541,6 +32720,7 @@
       "spdefense": 90,
       "speed": 25
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -32632,6 +32812,7 @@
       "spdefense": 130,
       "speed": 25
     },
+    "nfe": true,
     "abilities": [
       "Pressure"
     ],
@@ -33063,6 +33244,7 @@
       "spdefense": 48,
       "speed": 23
     },
+    "nfe": true,
     "abilities": [
       "Shadow Tag",
       "Telepathy"
@@ -33092,6 +33274,7 @@
       "spdefense": 50,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Inner Focus",
       "Ice Body",
@@ -33245,6 +33428,7 @@
       "spdefense": 50,
       "speed": 25
     },
+    "nfe": true,
     "abilities": [
       "Thick Fat",
       "Ice Body",
@@ -33332,6 +33516,7 @@
       "spdefense": 70,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Thick Fat",
       "Ice Body",
@@ -33497,6 +33682,7 @@
       "spdefense": 55,
       "speed": 32
     },
+    "nfe": true,
     "abilities": [
       "Shell Armor",
       "Rattled"
@@ -33871,6 +34057,7 @@
       "spdefense": 30,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Rock Head",
       "Sheer Force"
@@ -33955,6 +34142,7 @@
       "spdefense": 50,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Rock Head",
       "Overcoat"
@@ -34134,6 +34322,7 @@
       "spdefense": 60,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Clear Body",
       "Light Metal"
@@ -34161,6 +34350,7 @@
       "spdefense": 80,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Clear Body",
       "Light Metal"
@@ -35407,6 +35597,7 @@
       "spdefense": 55,
       "speed": 31
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Shell Armor"
@@ -35492,6 +35683,7 @@
       "spdefense": 65,
       "speed": 36
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Shell Armor"
@@ -35656,6 +35848,7 @@
       "spdefense": 44,
       "speed": 61
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Iron Fist"
@@ -35757,6 +35950,7 @@
       "spdefense": 52,
       "speed": 81
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Iron Fist"
@@ -35967,6 +36161,7 @@
       "spdefense": 56,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Defiant"
@@ -36055,6 +36250,7 @@
       "spdefense": 76,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Defiant"
@@ -36239,6 +36435,7 @@
       "spdefense": 30,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Keen Eye"
     ],
@@ -36317,6 +36514,7 @@
       "spdefense": 40,
       "speed": 80
     },
+    "nfe": true,
     "abilities": [
       "Intimidate",
       "Reckless"
@@ -36461,6 +36659,7 @@
       "spdefense": 40,
       "speed": 31
     },
+    "nfe": true,
     "abilities": [
       "Simple",
       "Unaware",
@@ -36645,6 +36844,7 @@
       "spdefense": 41,
       "speed": 25
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin",
       "Run Away"
@@ -36751,6 +36951,7 @@
       "spdefense": 34,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Rivalry",
       "Intimidate",
@@ -36829,6 +37030,7 @@
       "spdefense": 49,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Rivalry",
       "Intimidate",
@@ -36973,6 +37175,7 @@
       "spdefense": 70,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Natural Cure",
       "Poison Point",
@@ -37118,6 +37321,7 @@
       "spdefense": 30,
       "speed": 58
     },
+    "nfe": true,
     "abilities": [
       "Mold Breaker",
       "Sheer Force"
@@ -37319,6 +37523,7 @@
       "spdefense": 88,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Sturdy",
       "Soundproof"
@@ -37492,6 +37697,7 @@
       "spdefense": 45,
       "speed": 36
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin",
       "Overcoat"
@@ -37679,6 +37885,7 @@
       "spdefense": 42,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Honey Gather",
       "Hustle"
@@ -37882,6 +38089,7 @@
       "spdefense": 30,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Water Veil"
@@ -38054,6 +38262,7 @@
       "spdefense": 53,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll"
     ],
@@ -38185,6 +38394,7 @@
       "spdefense": 62,
       "speed": 34
     },
+    "nfe": true,
     "abilities": [
       "Sticky Hold",
       "Storm Drain",
@@ -38445,6 +38655,7 @@
       "spdefense": 44,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Aftermath",
       "Unburden",
@@ -38639,6 +38850,7 @@
       "spdefense": 56,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Run Away",
       "Klutz",
@@ -39010,6 +39222,7 @@
       "spdefense": 37,
       "speed": 85
     },
+    "nfe": true,
     "abilities": [
       "Limber",
       "Own Tempo",
@@ -39194,6 +39407,7 @@
       "spdefense": 50,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -39284,6 +39498,7 @@
       "spdefense": 41,
       "speed": 74
     },
+    "nfe": true,
     "abilities": [
       "Stench",
       "Aftermath",
@@ -39462,6 +39677,7 @@
       "spdefense": 86,
       "speed": 23
     },
+    "nfe": true,
     "abilities": [
       "Levitate",
       "Heatproof",
@@ -39643,6 +39859,7 @@
       "spdefense": 45,
       "speed": 10
     },
+    "nfe": true,
     "abilities": [
       "Sturdy",
       "Rock Head",
@@ -39721,6 +39938,7 @@
       "spdefense": 90,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Soundproof",
       "Filter",
@@ -39824,6 +40042,7 @@
       "spdefense": 65,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Natural Cure",
       "Serene Grace",
@@ -40078,6 +40297,7 @@
       "spdefense": 45,
       "speed": 42
     },
+    "nfe": true,
     "abilities": [
       "Sand Veil",
       "Rough Skin"
@@ -40165,6 +40385,7 @@
       "spdefense": 55,
       "speed": 82
     },
+    "nfe": true,
     "abilities": [
       "Sand Veil",
       "Rough Skin"
@@ -40339,6 +40560,7 @@
       "spdefense": 85,
       "speed": 5
     },
+    "nfe": true,
     "abilities": [
       "Pickup",
       "Thick Fat",
@@ -40445,6 +40667,7 @@
       "spdefense": 40,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Steadfast",
       "Inner Focus",
@@ -40654,6 +40877,7 @@
       "spdefense": 42,
       "speed": 32
     },
+    "nfe": true,
     "abilities": [
       "Sand Stream",
       "Sand Force"
@@ -40800,6 +41024,7 @@
       "spdefense": 55,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Battle Armor",
       "Sniper",
@@ -40991,6 +41216,7 @@
       "spdefense": 40,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Anticipation",
       "Dry Skin",
@@ -41287,6 +41513,7 @@
       "spdefense": 61,
       "speed": 66
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Storm Drain",
@@ -41442,6 +41669,7 @@
       "spdefense": 120,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Water Absorb",
@@ -41526,6 +41754,7 @@
       "spdefense": 60,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Snow Warning",
       "Soundproof"
@@ -44886,6 +45115,7 @@
       "spdefense": 55,
       "speed": 63
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Contrary"
@@ -44969,6 +45199,7 @@
       "spdefense": 75,
       "speed": 83
     },
+    "nfe": true,
     "abilities": [
       "Overgrow",
       "Contrary"
@@ -45123,6 +45354,7 @@
       "spdefense": 45,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Thick Fat"
@@ -45201,6 +45433,7 @@
       "spdefense": 55,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Blaze",
       "Thick Fat"
@@ -45380,6 +45613,7 @@
       "spdefense": 45,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Shell Armor"
@@ -45460,6 +45694,7 @@
       "spdefense": 60,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Torrent",
       "Shell Armor"
@@ -45614,6 +45849,7 @@
       "spdefense": 39,
       "speed": 42
     },
+    "nfe": true,
     "abilities": [
       "Run Away",
       "Keen Eye",
@@ -45780,6 +46016,7 @@
       "spdefense": 45,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Vital Spirit",
       "Pickup",
@@ -45854,6 +46091,7 @@
       "spdefense": 65,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Intimidate",
       "Sand Rush",
@@ -45993,6 +46231,7 @@
       "spdefense": 37,
       "speed": 66
     },
+    "nfe": true,
     "abilities": [
       "Limber",
       "Unburden",
@@ -46161,6 +46400,7 @@
       "spdefense": 48,
       "speed": 64
     },
+    "nfe": true,
     "abilities": [
       "Gluttony",
       "Overgrow"
@@ -46322,6 +46562,7 @@
       "spdefense": 48,
       "speed": 64
     },
+    "nfe": true,
     "abilities": [
       "Gluttony",
       "Blaze"
@@ -46486,6 +46727,7 @@
       "spdefense": 48,
       "speed": 64
     },
+    "nfe": true,
     "abilities": [
       "Gluttony",
       "Torrent"
@@ -46653,6 +46895,7 @@
       "spdefense": 55,
       "speed": 24
     },
+    "nfe": true,
     "abilities": [
       "Forewarn",
       "Synchronize",
@@ -46814,6 +47057,7 @@
       "spdefense": 30,
       "speed": 43
     },
+    "nfe": true,
     "abilities": [
       "Big Pecks",
       "Super Luck",
@@ -46880,6 +47124,7 @@
       "spdefense": 42,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Big Pecks",
       "Super Luck",
@@ -47002,6 +47247,7 @@
       "spdefense": 32,
       "speed": 76
     },
+    "nfe": true,
     "abilities": [
       "Lightningrod",
       "Motor Drive",
@@ -47132,6 +47378,7 @@
       "spdefense": 25,
       "speed": 15
     },
+    "nfe": true,
     "abilities": [
       "Sturdy",
       "Sand Force"
@@ -47196,6 +47443,7 @@
       "spdefense": 40,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Sturdy",
       "Sand Force"
@@ -47322,6 +47570,7 @@
       "spdefense": 43,
       "speed": 72
     },
+    "nfe": true,
     "abilities": [
       "Unaware",
       "Klutz",
@@ -47506,6 +47755,7 @@
       "spdefense": 45,
       "speed": 68
     },
+    "nfe": true,
     "abilities": [
       "Sand Rush",
       "Sand Force",
@@ -47761,6 +48011,7 @@
       "spdefense": 35,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Guts",
       "Sheer Force",
@@ -47847,6 +48098,7 @@
       "spdefense": 50,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Guts",
       "Sheer Force",
@@ -48004,6 +48256,7 @@
       "spdefense": 40,
       "speed": 64
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Hydration",
@@ -48068,6 +48321,7 @@
       "spdefense": 55,
       "speed": 69
     },
+    "nfe": true,
     "abilities": [
       "Swift Swim",
       "Hydration",
@@ -48371,6 +48625,7 @@
       "spdefense": 60,
       "speed": 42
     },
+    "nfe": true,
     "abilities": [
       "Swarm",
       "Chlorophyll",
@@ -48444,6 +48699,7 @@
       "spdefense": 80,
       "speed": 42
     },
+    "nfe": true,
     "abilities": [
       "Leaf Guard",
       "Chlorophyll",
@@ -48585,6 +48841,7 @@
       "spdefense": 39,
       "speed": 57
     },
+    "nfe": true,
     "abilities": [
       "Poison Point",
       "Swarm",
@@ -48649,6 +48906,7 @@
       "spdefense": 79,
       "speed": 47
     },
+    "nfe": true,
     "abilities": [
       "Poison Point",
       "Swarm",
@@ -48784,6 +49042,7 @@
       "spdefense": 50,
       "speed": 66
     },
+    "nfe": true,
     "abilities": [
       "Prankster",
       "Infiltrator",
@@ -48922,6 +49181,7 @@
       "spdefense": 50,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Own Tempo",
@@ -49131,6 +49391,7 @@
       "spdefense": 35,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Intimidate",
       "Moxie",
@@ -49215,6 +49476,7 @@
       "spdefense": 45,
       "speed": 74
     },
+    "nfe": true,
     "abilities": [
       "Intimidate",
       "Moxie",
@@ -49395,6 +49657,7 @@
       "spdefense": 45,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Hustle",
       "Inner Focus"
@@ -49631,6 +49894,7 @@
       "spdefense": 35,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Sturdy",
       "Shell Armor",
@@ -49782,6 +50046,7 @@
       "spdefense": 70,
       "speed": 48
     },
+    "nfe": true,
     "abilities": [
       "Shed Skin",
       "Moxie",
@@ -50064,6 +50329,7 @@
       "spdefense": 65,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Mummy"
     ],
@@ -50224,6 +50490,7 @@
       "spdefense": 45,
       "speed": 22
     },
+    "nfe": true,
     "abilities": [
       "Solid Rock",
       "Sturdy",
@@ -50387,6 +50654,7 @@
       "spdefense": 45,
       "speed": 70
     },
+    "nfe": true,
     "abilities": [
       "Defeatist"
     ],
@@ -50556,6 +50824,7 @@
       "spdefense": 62,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Stench",
       "Sticky Hold",
@@ -50699,6 +50968,7 @@
       "spdefense": 40,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Illusion"
     ],
@@ -50869,6 +51139,7 @@
       "spdefense": 40,
       "speed": 75
     },
+    "nfe": true,
     "abilities": [
       "Cute Charm",
       "Technician",
@@ -51018,6 +51289,7 @@
       "spdefense": 65,
       "speed": 45
     },
+    "nfe": true,
     "abilities": [
       "Frisk",
       "Shadow Tag"
@@ -51110,6 +51382,7 @@
       "spdefense": 85,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Frisk",
       "Shadow Tag"
@@ -51290,6 +51563,7 @@
       "spdefense": 50,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Overcoat",
       "Magic Guard",
@@ -51372,6 +51646,7 @@
       "spdefense": 60,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Overcoat",
       "Magic Guard",
@@ -51541,6 +51816,7 @@
       "spdefense": 50,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Keen Eye",
       "Big Pecks",
@@ -51674,6 +51950,7 @@
       "spdefense": 60,
       "speed": 44
     },
+    "nfe": true,
     "abilities": [
       "Ice Body",
       "Weak Armor"
@@ -51739,6 +52016,7 @@
       "spdefense": 75,
       "speed": 59
     },
+    "nfe": true,
     "abilities": [
       "Ice Body",
       "Weak Armor"
@@ -51863,6 +52141,7 @@
       "spdefense": 50,
       "speed": 75
     },
+    "nfe": true,
     "abilities": [
       "Chlorophyll",
       "Sap Sipper",
@@ -52090,6 +52369,7 @@
       "spdefense": 45,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Swarm",
       "Shed Skin",
@@ -52222,6 +52502,7 @@
       "spdefense": 55,
       "speed": 15
     },
+    "nfe": true,
     "abilities": [
       "Effect Spore",
       "Regenerator"
@@ -52356,6 +52637,7 @@
       "spdefense": 85,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Water Absorb",
       "Cursed Body",
@@ -52593,6 +52875,7 @@
       "spdefense": 50,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Compoundeyes",
       "Unnerve",
@@ -52743,6 +53026,7 @@
       "spdefense": 86,
       "speed": 10
     },
+    "nfe": true,
     "abilities": [
       "Iron Barbs"
     ],
@@ -52892,6 +53176,7 @@
       "spdefense": 60,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Plus",
       "Minus",
@@ -52957,6 +53242,7 @@
       "spdefense": 85,
       "speed": 50
     },
+    "nfe": true,
     "abilities": [
       "Plus",
       "Minus",
@@ -53090,6 +53376,7 @@
       "spdefense": 40,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -53115,6 +53402,7 @@
       "spdefense": 70,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Levitate"
     ],
@@ -53259,6 +53547,7 @@
       "spdefense": 55,
       "speed": 30
     },
+    "nfe": true,
     "abilities": [
       "Telepathy",
       "Synchronize",
@@ -53439,6 +53728,7 @@
       "spdefense": 55,
       "speed": 20
     },
+    "nfe": true,
     "abilities": [
       "Flash Fire",
       "Flame Body",
@@ -53522,6 +53812,7 @@
       "spdefense": 60,
       "speed": 55
     },
+    "nfe": true,
     "abilities": [
       "Flash Fire",
       "Flame Body",
@@ -53668,6 +53959,7 @@
       "spdefense": 40,
       "speed": 57
     },
+    "nfe": true,
     "abilities": [
       "Rivalry",
       "Mold Breaker",
@@ -53747,6 +54039,7 @@
       "spdefense": 50,
       "speed": 67
     },
+    "nfe": true,
     "abilities": [
       "Rivalry",
       "Mold Breaker",
@@ -53905,6 +54198,7 @@
       "spdefense": 40,
       "speed": 40
     },
+    "nfe": true,
     "abilities": [
       "Snow Cloak",
       "Rattled"
@@ -54125,6 +54419,7 @@
       "spdefense": 65,
       "speed": 25
     },
+    "nfe": true,
     "abilities": [
       "Hydration",
       "Shell Armor",
@@ -54337,6 +54632,7 @@
       "spdefense": 50,
       "speed": 65
     },
+    "nfe": true,
     "abilities": [
       "Inner Focus",
       "Regenerator",
@@ -54610,6 +54906,7 @@
       "spdefense": 50,
       "speed": 35
     },
+    "nfe": true,
     "abilities": [
       "Iron Fist",
       "Klutz",
@@ -54788,6 +55085,7 @@
       "spdefense": 40,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Defiant",
       "Inner Focus",
@@ -55052,6 +55350,7 @@
       "spdefense": 50,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Keen Eye",
       "Sheer Force",
@@ -55195,6 +55494,7 @@
       "spdefense": 65,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Big Pecks",
       "Overcoat",
@@ -55520,6 +55820,7 @@
       "spdefense": 50,
       "speed": 38
     },
+    "nfe": true,
     "abilities": [
       "Hustle"
     ],
@@ -55598,6 +55899,7 @@
       "spdefense": 70,
       "speed": 58
     },
+    "nfe": true,
     "abilities": [
       "Hustle"
     ],
@@ -55762,6 +56064,7 @@
       "spdefense": 55,
       "speed": 60
     },
+    "nfe": true,
     "abilities": [
       "Flame Body",
       "Swarm"

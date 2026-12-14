@@ -117,6 +117,8 @@ export interface PokemonData {
   nameEs?: string;
   types: TypeName[];
   baseStats: Record<StatName, number>;
+  /** Not fully evolved — can still evolve (Eviolite marker). */
+  nfe?: boolean;
   abilities: string[]; // regular abilities first, hidden ability (if any) last
   learnset: number[]; // move IDs this Pokemon can learn
 }

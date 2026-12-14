@@ -73,12 +73,16 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
   ]);
 
   const handleAttackerPokemonSelect = useCallback(
-    (pokemon: PokemonData) => setAttacker({ speciesId: pokemon.id }),
+    (pokemon: PokemonData) =>
+      // Ability belongs to the species: default to its first ability so the
+      // engine never keeps the previous Pokemon's ability.
+      setAttacker({ speciesId: pokemon.id, ability: pokemon.abilities[0] ?? '' }),
     [setAttacker],
   );
 
   const handleDefenderPokemonSelect = useCallback(
-    (pokemon: PokemonData) => setDefender({ speciesId: pokemon.id }),
+    (pokemon: PokemonData) =>
+      setDefender({ speciesId: pokemon.id, ability: pokemon.abilities[0] ?? '' }),
     [setDefender],
   );
 
