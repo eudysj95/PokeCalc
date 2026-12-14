@@ -11,6 +11,7 @@ import PokemonSelector from './PokemonSelector';
 import MovePicker from './MovePicker';
 import StatInputs from './StatInputs';
 import DamageResultDisplay from './DamageResult';
+import { UI } from '../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -119,11 +120,11 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     >
       {/* Attacker section */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>Attacker</Text>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.attacker}</Text>
         <PokemonSelector
           selectedId={state.attacker.speciesId}
           onSelect={handleAttackerPokemonSelect}
-          placeholder="Search attacker..."
+          placeholder={UI.calculator.searchAttacker}
         />
         {state.attacker.speciesId > 0 && (
           <StatInputs
@@ -146,12 +147,12 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
 
       {/* Move section */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>Move</Text>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.move}</Text>
         <MovePicker
           selectedId={state.move.moveId}
           isStar={state.move.isStar ?? false}
           onSelect={handleMoveSelect}
-          placeholder="Search move..."
+          placeholder={UI.calculator.searchMove}
         />
       </View>
 
@@ -162,11 +163,11 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
 
       {/* Defender section */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>Defender</Text>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.defender}</Text>
         <PokemonSelector
           selectedId={state.defender.speciesId}
           onSelect={handleDefenderPokemonSelect}
-          placeholder="Search defender..."
+          placeholder={UI.calculator.searchDefender}
         />
         {state.defender.speciesId > 0 && (
           <StatInputs

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { searchMoves, getAllMoves, hasStarVariant, getStarMoves } from '../data/moves';
 import { MoveData, TypeName } from '../engine/types';
+import { trMove, trType, trCategory, UI } from '../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -55,7 +56,7 @@ export default function MovePicker({
   selectedId,
   isStar,
   onSelect,
-  placeholder = 'Search moves...',
+  placeholder = UI.calculator.searchMove,
 }: MovePickerProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MoveData[]>([]);
@@ -123,19 +124,19 @@ export default function MovePicker({
         >
           <View style={styles.selectedRow}>
             <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[effectiveMove.type] }]}>
-              <Text style={styles.typeText}>{effectiveMove.type}</Text>
+              <Text style={styles.typeText}>{trType(effectiveMove.type)}</Text>
             </View>
             <Text style={[styles.selectedName, { color: colors.text }]}>
-              {effectiveMove.name}
+              {trMove(effectiveMove.name)}
             </Text>
             {isStar && <Text style={styles.starSymbol}>★</Text>}
           </View>
           <Text style={[styles.selectedMeta, { color: colors.tabIconDefault }]}>
-            {effectiveMove.basePower} BP · {effectiveMove.category}
+            {effectiveMove.basePower} BP · {trCategory(effectiveMove.category)}
             {isStar && effectiveMove.starBasePower ? ` → ${effectiveMove.starBasePower} BP ★` : ''}
           </Text>
           <Text style={[styles.changeHint, { color: colors.tabIconDefault }]}>
-            Tap to change
+            {UI.calculator.tapToChange}
           </Text>
         </TouchableOpacity>
       ) : (
@@ -153,7 +154,7 @@ export default function MovePicker({
           onChangeText={handleChangeText}
           onFocus={handleFocus}
           onBlur={handleBlur}
-          placeholder={effectiveMove ? effectiveMove.name : placeholder}
+          placeholder={effectiveMove ? trMove(effectiveMove.name) : placeholder}
           placeholderTextColor={colors.tabIconDefault}
           autoCapitalize="none"
           autoCorrect={false}
@@ -172,12 +173,12 @@ export default function MovePicker({
             >
               <View style={styles.resultRow}>
                 <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[item.type] }]}>
-                  <Text style={styles.typeText}>{item.type}</Text>
+                  <Text style={styles.typeText}>{trType(item.type)}</Text>
                 </View>
-                <Text style={[styles.resultName, { color: colors.text }]}>{item.name}</Text>
+                <Text style={[styles.resultName, { color: colors.text }]}>{trMove(item.name)}</Text>
               </View>
               <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
-                {item.basePower} BP · {item.category}
+                {item.basePower} BP · {trCategory(item.category)}
               </Text>
             </TouchableOpacity>
           ))}

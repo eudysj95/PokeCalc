@@ -17,6 +17,7 @@ import { listSets, deleteSet, type SavedSet } from '@/src/storage/sets';
 import { initDatabase } from '@/src/storage/database';
 import { lookupPokemon } from '@/src/data/pokemon';
 import { lookupMove } from '@/src/data/moves';
+import { trMove, UI } from '@/src/i18n/es';
 
 const DB_NAME = 'pokecalc.db';
 
@@ -67,12 +68,12 @@ function SetsContent() {
   const handleDelete = useCallback(
     (item: SavedSet) => {
       Alert.alert(
-        'Delete Set',
-        `Delete "${item.name}"?`,
+        UI.sets.deleteTitle,
+        UI.sets.deleteMessage.replace('{name}', item.name),
         [
-          { text: 'Cancel', style: 'cancel' },
+          { text: UI.sets.cancel, style: 'cancel' },
           {
-            text: 'Delete',
+            text: UI.sets.delete,
             style: 'destructive',
             onPress: () => {
               deleteSet(item.id);
@@ -90,7 +91,7 @@ function SetsContent() {
     return sets.map((s) => {
       const atkName = lookupPokemon(s.attacker.speciesId)?.name ?? `#${s.attacker.speciesId}`;
       const defName = lookupPokemon(s.defender.speciesId)?.name ?? `#${s.defender.speciesId}`;
-      const moveName = lookupMove(s.move.moveId, s.move.isStar)?.name ?? `#${s.move.moveId}`;
+      const moveName = trMove(lookupMove(s.move.moveId, s.move.isStar)?.name ?? `#${s.move.moveId}`);
       const summary = `${atkName} vs ${defName} — ${moveName}`;
       return { ...s, summary };
     });
@@ -123,7 +124,7 @@ function SetsContent() {
           onPress={() => handleDelete(item)}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Text style={[styles.deleteBtnText, { color: '#FF4444' }]}>Delete</Text>
+          <Text style={[styles.deleteBtnText, { color: '#FF4444' }]}>{UI.sets.delete}</Text>
         </TouchableOpacity>
       </TouchableOpacity>
     ),
@@ -137,10 +138,10 @@ function SetsContent() {
       {renderedSets.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={[styles.emptyText, { color: colors.tabIconDefault }]}>
-            No saved sets yet
+            {UI.sets.empty}
           </Text>
           <Text style={[styles.emptyHint, { color: colors.tabIconDefault }]}>
-            Save a calculation from the Calculator tab
+            {UI.sets.emptyHint}
           </Text>
         </View>
       ) : (

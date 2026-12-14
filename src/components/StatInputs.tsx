@@ -10,6 +10,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { StatName, NatureName, NATURE_CHART } from '../engine/types';
+import { trNature, UI } from '../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -122,7 +123,7 @@ export default function StatInputs({
       {/* Level + Nature row */}
       <View style={styles.levelNatureRow}>
         <View style={styles.levelContainer}>
-          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>Lv</Text>
+          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.level}</Text>
           <TextInput
             style={[styles.levelInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
             value={level.toString()}
@@ -133,7 +134,7 @@ export default function StatInputs({
         </View>
 
         <View style={styles.natureContainer}>
-          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>Nature</Text>
+          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.nature}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.natureScroller}>
             {NATURE_OPTIONS.map((opt) => (
               <View
@@ -153,7 +154,7 @@ export default function StatInputs({
                   ]}
                   onPress={() => onNatureChange(opt.value as NatureName)}
                 >
-                  {opt.value.charAt(0).toUpperCase() + opt.value.slice(1)}
+                  {trNature(opt.value)}
                 </Text>
               </View>
             ))}
@@ -212,23 +213,23 @@ export default function StatInputs({
       {/* Item + Ability */}
       <View style={styles.itemAbilityRow}>
         <View style={styles.itemContainer}>
-          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>Item</Text>
+          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.item}</Text>
           <TextInput
             style={[styles.textInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
             value={item}
             onChangeText={onItemChange}
-            placeholder="e.g. Life Orb"
+            placeholder={UI.stats.itemPlaceholder}
             placeholderTextColor={colors.tabIconDefault}
             autoCapitalize="none"
           />
         </View>
         <View style={styles.abilityContainer}>
-          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>Ability</Text>
+          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.ability}</Text>
           <TextInput
             style={[styles.textInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
             value={ability}
             onChangeText={onAbilityChange}
-            placeholder="e.g. Sand Veil"
+            placeholder={UI.stats.abilityPlaceholder}
             placeholderTextColor={colors.tabIconDefault}
             autoCapitalize="none"
           />

@@ -17,6 +17,10 @@ import { useColorScheme } from '@/components/useColorScheme';
 const BUBBLE_SIZE = 56;
 const EXPANDED_WIDTH = 340;
 const EXPANDED_HEIGHT = 480;
+// Brand blue for the bubble/header — fixed so it stays visible in both
+// light and dark themes (Colors.dark.tint is #fff, which would make a
+// white-on-white invisible bubble).
+const BRAND_BLUE = '#2f95dc';
 
 /**
  * Bubble content shown when collapsed: a round "PC" button that expands
@@ -100,9 +104,10 @@ export default function OverlayBubble({ close, openApp }: BubbleRendererProps) {
       width={expanded ? EXPANDED_WIDTH : BUBBLE_SIZE}
       height={expanded ? EXPANDED_HEIGHT : BUBBLE_SIZE}
       borderRadius={expanded ? 12 : BUBBLE_SIZE / 2}
-      backgroundColor={expanded ? colors.background : colors.tint}
+      backgroundColor={expanded ? colors.background : BRAND_BLUE}
       animationConfig={{ duration: 220 }}
       style={styles.window}
+      contentContainerStyle={styles.windowContent}
     >
       {expanded ? (
         <View style={styles.expanded}>
@@ -112,7 +117,7 @@ export default function OverlayBubble({ close, openApp }: BubbleRendererProps) {
             onMinimize={handleMinimize}
             onClose={close}
           />
-          <View style={styles.calculator}>
+          <View style={[styles.calculator, { backgroundColor: colors.background }]}>
             <CalculatorProvider>
               <CalculatorPanel />
             </CalculatorProvider>
@@ -128,6 +133,9 @@ export default function OverlayBubble({ close, openApp }: BubbleRendererProps) {
 const styles = StyleSheet.create({
   window: {
     overflow: 'hidden',
+  },
+  windowContent: {
+    flex: 1,
   },
   bubbleTouch: {
     flex: 1,
@@ -148,6 +156,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 8,
+    backgroundColor: BRAND_BLUE,
   },
   headerTitle: {
     flex: 1,
@@ -181,8 +190,5 @@ const styles = StyleSheet.create({
   },
   calculator: {
     flex: 1,
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 0,
   },
 });

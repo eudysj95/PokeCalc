@@ -6,6 +6,7 @@ import { Tabs } from 'expo-router';
 
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import { UI } from '@/src/i18n/es';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -19,7 +20,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Calculator',
+          title: UI.tabs.calculator,
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{
@@ -36,7 +37,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="sets"
         options={{
-          title: 'Sets',
+          title: UI.tabs.sets,
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{
@@ -53,7 +54,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="history"
         options={{
-          title: 'History',
+          title: UI.tabs.history,
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{
@@ -70,7 +71,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Settings',
+          title: UI.tabs.settings,
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{

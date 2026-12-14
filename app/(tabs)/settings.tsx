@@ -16,6 +16,7 @@ import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { OVERLAY_ENABLED, ADS_ENABLED } from '@/src/config/featureFlags';
 import { useOverlay } from '@/src/overlay/OverlayManager';
+import { UI } from '@/src/i18n/es';
 
 // ── Settings state (simple AsyncStorage-backed for now) ────────────────────
 
@@ -92,25 +93,25 @@ export default function SettingsScreen() {
     const shown = await overlay.show();
     if (!shown && overlay.isSupported) {
       Alert.alert(
-        'Overlay Permission',
-        'PokeCalc needs the "Display over other apps" permission to show the floating calculator. Enable it in system settings and try again.',
-        [{ text: 'OK' }],
+        UI.settings.overlayPermissionTitle,
+        UI.settings.overlayPermissionMessage,
+        [{ text: UI.settings.ok }],
       );
     }
   }, [overlay]);
 
   const handleExport = () => {
     Alert.alert(
-      'Export Sets',
-      'Smogon paste export will be available in a future update.',
-      [{ text: 'OK' }],
+      UI.settings.exportSection,
+      UI.settings.exportUnavailable,
+      [{ text: UI.settings.ok }],
     );
   };
 
   if (!loaded) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <Text style={[styles.loadingText, { color: colors.tabIconDefault }]}>Loading...</Text>
+        <Text style={[styles.loadingText, { color: colors.tabIconDefault }]}>{UI.settings.loading}</Text>
       </View>
     );
   }
@@ -122,14 +123,14 @@ export default function SettingsScreen() {
     >
       {/* ── Overlay section ──────────────────────────────────────────── */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>Overlay</Text>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.settings.overlaySection}</Text>
 
         {overlay.isSupported ? (
           <View style={[styles.row, { borderBottomColor: colors.tabIconDefault + '30' }]}>
             <View style={styles.rowContent}>
-              <Text style={[styles.rowLabel, { color: colors.text }]}>Floating overlay</Text>
+              <Text style={[styles.rowLabel, { color: colors.text }]}>{UI.settings.floatingOverlay}</Text>
               <Text style={[styles.rowDescription, { color: colors.tabIconDefault }]}>
-                Show calculator over other apps (requires permission)
+                {UI.settings.floatingOverlayDesc}
               </Text>
             </View>
             <Switch
@@ -142,7 +143,7 @@ export default function SettingsScreen() {
         ) : (
           <View style={[styles.row, { borderBottomColor: colors.tabIconDefault + '30' }]}>
             <Text style={[styles.rowLabel, { color: colors.tabIconDefault }]}>
-              Overlay is Android-only
+              {UI.settings.overlayAndroidOnly}
             </Text>
           </View>
         )}
@@ -150,7 +151,7 @@ export default function SettingsScreen() {
         {!OVERLAY_ENABLED && Platform.OS === 'android' && (
           <View style={[styles.infoBox, { backgroundColor: colors.tint + '10' }]}>
             <Text style={[styles.infoText, { color: colors.tint }]}>
-              Overlay has been disabled by the developer (kill-switch active).
+              {UI.settings.overlayKillSwitch}
             </Text>
           </View>
         )}
@@ -158,7 +159,7 @@ export default function SettingsScreen() {
         {overlay.isSupported && !overlay.hasPermission && (
           <View style={[styles.infoBox, { backgroundColor: colors.tint + '10' }]}>
             <Text style={[styles.infoText, { color: colors.tint }]}>
-              Overlay permission not granted yet. Toggle the switch to open the system settings.
+              {UI.settings.overlayNoPermission}
             </Text>
           </View>
         )}
@@ -166,7 +167,7 @@ export default function SettingsScreen() {
 
       {/* ── Export section ───────────────────────────────────────────── */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>Export</Text>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.settings.exportSection}</Text>
 
         <TouchableOpacity
           style={[styles.row, { borderBottomColor: colors.tabIconDefault + '30' }]}
@@ -174,9 +175,9 @@ export default function SettingsScreen() {
           activeOpacity={0.6}
         >
           <View style={styles.rowContent}>
-            <Text style={[styles.rowLabel, { color: colors.text }]}>Export to Smogon paste</Text>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{UI.settings.exportPaste}</Text>
             <Text style={[styles.rowDescription, { color: colors.tabIconDefault }]}>
-              Copy your set as Smogon paste text
+              {UI.settings.exportPasteDesc}
             </Text>
           </View>
           <Text style={[styles.rowArrow, { color: colors.tabIconDefault }]}>›</Text>
@@ -186,17 +187,17 @@ export default function SettingsScreen() {
           style={[styles.row, { borderBottomColor: colors.tabIconDefault + '30' }]}
           onPress={() => {
             Alert.alert(
-              'Import Smogon paste',
-              'Import from Smogon paste will be available in a future update.',
-              [{ text: 'OK' }],
+              UI.settings.importPaste,
+              UI.settings.importUnavailable,
+              [{ text: UI.settings.ok }],
             );
           }}
           activeOpacity={0.6}
         >
           <View style={styles.rowContent}>
-            <Text style={[styles.rowLabel, { color: colors.text }]}>Import Smogon paste</Text>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{UI.settings.importPaste}</Text>
             <Text style={[styles.rowDescription, { color: colors.tabIconDefault }]}>
-              Paste a Smogon set to populate the calculator
+              {UI.settings.importPasteDesc}
             </Text>
           </View>
           <Text style={[styles.rowArrow, { color: colors.tabIconDefault }]}>›</Text>
@@ -205,13 +206,13 @@ export default function SettingsScreen() {
 
       {/* ── Ads section ─────────────────────────────────────────────── */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>Ads</Text>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.settings.adsSection}</Text>
 
         <View style={[styles.row, { borderBottomColor: colors.tabIconDefault + '30' }]}>
           <View style={styles.rowContent}>
-            <Text style={[styles.rowLabel, { color: colors.text }]}>Show ads</Text>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{UI.settings.showAds}</Text>
             <Text style={[styles.rowDescription, { color: colors.tabIconDefault }]}>
-              Help support development with banner and interstitial ads
+              {UI.settings.showAdsDesc}
             </Text>
           </View>
           <Switch
@@ -225,7 +226,7 @@ export default function SettingsScreen() {
         {!ADS_ENABLED && (
           <View style={[styles.infoBox, { backgroundColor: colors.tint + '10' }]}>
             <Text style={[styles.infoText, { color: colors.tint }]}>
-              Ads are currently disabled for testing.
+              {UI.settings.adsDisabled}
             </Text>
           </View>
         )}
@@ -233,12 +234,12 @@ export default function SettingsScreen() {
 
       {/* ── About section ───────────────────────────────────────────── */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>About</Text>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.settings.aboutSection}</Text>
         <View style={[styles.row, { borderBottomColor: colors.tabIconDefault + '30' }]}>
           <View style={styles.rowContent}>
             <Text style={[styles.rowLabel, { color: colors.text }]}>PokeCalc</Text>
             <Text style={[styles.rowDescription, { color: colors.tabIconDefault }]}>
-              Damage calculator for PokeMMO — v1.0.0
+              {UI.settings.aboutDescription}
             </Text>
           </View>
         </View>

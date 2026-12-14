@@ -15,6 +15,7 @@ import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { lookupPokemon } from '@/src/data/pokemon';
 import { lookupMove } from '@/src/data/moves';
+import { trMove, trDescription, UI } from '@/src/i18n/es';
 import type { HistoryEntry } from '@/src/storage/history';
 import { initDatabase } from '@/src/storage/database';
 
@@ -59,10 +60,10 @@ function HistoryContent() {
 
   const handleDelete = useCallback(
     (id: number) => {
-      Alert.alert('Delete Entry', 'Delete this calculation?', [
-        { text: 'Cancel', style: 'cancel' },
+      Alert.alert(UI.history.deleteEntry, UI.history.deleteMessage, [
+        { text: UI.sets.cancel, style: 'cancel' },
         {
-          text: 'Delete',
+          text: UI.sets.delete,
           style: 'destructive',
           onPress: () => {
             db.runSync('DELETE FROM calc_history WHERE id = ?', id);
@@ -75,10 +76,10 @@ function HistoryContent() {
   );
 
   const handleClearAll = useCallback(() => {
-    Alert.alert('Clear History', 'Delete all calculation history?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(UI.history.clearTitle, UI.history.clearMessage, [
+      { text: UI.sets.cancel, style: 'cancel' },
       {
-        text: 'Clear All',
+        text: UI.history.confirmClear,
         style: 'destructive',
         onPress: () => {
           db.runSync('DELETE FROM calc_history');
@@ -93,7 +94,7 @@ function HistoryContent() {
     return entries.map((e) => {
       const atkName = lookupPokemon(e.attacker.speciesId)?.name ?? `#${e.attacker.speciesId}`;
       const defName = lookupPokemon(e.defender.speciesId)?.name ?? `#${e.defender.speciesId}`;
-      const moveName = lookupMove(e.move.moveId, e.move.isStar)?.name ?? `#${e.move.moveId}`;
+      const moveName = trMove(lookupMove(e.move.moveId, e.move.isStar)?.name ?? `#${e.move.moveId}`);
       return { ...e, atkName, defName, moveName };
     });
   }, [entries]);
@@ -125,7 +126,7 @@ function HistoryContent() {
               </Text>
               {item.result.description ? (
                 <Text style={[styles.descText, { color: colors.tabIconDefault }]} numberOfLines={1}>
-                  {item.result.description}
+                  {trDescription(item.result.description)}
                 </Text>
               ) : null}
             </View>
@@ -155,7 +156,7 @@ function HistoryContent() {
             onPress={() => handleDelete(item.id)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Text style={[styles.deleteBtnText, { color: '#FF4444' }]}>Delete</Text>
+            <Text style={[styles.deleteBtnText, { color: '#FF4444' }]}>{UI.sets.delete}</Text>
           </TouchableOpacity>
         </View>
       );
@@ -169,17 +170,17 @@ function HistoryContent() {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {renderedEntries.length > 0 && (
         <TouchableOpacity style={styles.clearAllBtn} onPress={handleClearAll}>
-          <Text style={[styles.clearAllText, { color: '#FF4444' }]}>Clear All</Text>
+          <Text style={[styles.clearAllText, { color: '#FF4444' }]}>{UI.history.clearAll}</Text>
         </TouchableOpacity>
       )}
 
       {renderedEntries.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={[styles.emptyText, { color: colors.tabIconDefault }]}>
-            No calculation history
+            {UI.history.empty}
           </Text>
           <Text style={[styles.emptyHint, { color: colors.tabIconDefault }]}>
-            Calculations will appear here automatically
+            {UI.history.emptyHint}
           </Text>
         </View>
       ) : (

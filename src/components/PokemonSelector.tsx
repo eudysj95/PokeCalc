@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { searchPokemon, getAllPokemon } from '../data/pokemon';
 import { PokemonData } from '../engine/types';
+import { trType, UI } from '../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -32,7 +33,7 @@ interface PokemonSelectorProps {
 export default function PokemonSelector({
   selectedId,
   onSelect,
-  placeholder = 'Search Pokemon...',
+  placeholder = UI.calculator.searchAttacker,
 }: PokemonSelectorProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PokemonData[]>([]);
@@ -96,10 +97,10 @@ export default function PokemonSelector({
             {selectedPokemon.name}
           </Text>
           <Text style={[styles.typesText, { color: colors.text }]}>
-            {selectedPokemon.types.join(' / ')}
+            {selectedPokemon.types.map(trType).join(' / ')}
           </Text>
           <Text style={[styles.changeHint, { color: colors.tabIconDefault }]}>
-            Tap to change
+            {UI.calculator.tapToChange}
           </Text>
         </TouchableOpacity>
       ) : (
@@ -136,7 +137,7 @@ export default function PokemonSelector({
             >
               <Text style={[styles.resultName, { color: colors.text }]}>{item.name}</Text>
               <Text style={[styles.resultTypes, { color: colors.tabIconDefault }]}>
-                {item.types.join(' / ')}
+                {item.types.map(trType).join(' / ')}
               </Text>
             </TouchableOpacity>
           ))}

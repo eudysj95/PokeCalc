@@ -1,13 +1,20 @@
 // PokeCalc — Move data layer
-// Lookup by ID (including star moves), search by name
+// Lookup by ID (including star moves), search by name (English or Spanish)
 
 import { MoveData, TypeName } from '../engine/types';
 import movesRaw from './raw/moves.json';
+import { MOVES_ES } from '../i18n/es';
 
 // In-memory index
 const movesById = new Map<number, MoveData>();
 const movesByName = new Map<string, MoveData>();
 const starMovesByBaseId = new Map<number, MoveData[]>();
+
+// Spanish name → English name, for search in either language
+const spanishToEnglish = new Map<string, string>();
+for (const [en, es] of Object.entries(MOVES_ES)) {
+  spanishToEnglish.set(es.toLowerCase(), en.toLowerCase());
+}
 
 for (const raw of movesRaw as MoveData[]) {
   if (raw.isStar) {
@@ -62,17 +69,20 @@ export function hasStarVariant(moveId: number): boolean {
 }
 
 /**
- * Search moves by partial name match.
+ * Search moves by partial name match, in English or Spanish.
  * Returns results sorted alphabetically, limited to 20.
  */
 export function searchMoves(query: string): MoveData[] {
   if (!query || query.length === 0) return [];
 
   const q = query.toLowerCase();
+  // If the query matches a Spanish name, also search its English equivalent
+  const englishQuery = spanishToEnglish.get(q) ?? q;
   const results: MoveData[] = [];
 
   for (const move of movesByName.values()) {
-    if (move.name.toLowerCase().includes(q)) {
+    const esName = MOVES_ES[move.name]?.toLowerCase() ?? '';
+    if (move.name.toLowerCase().includes(q) || move.name.toLowerCase().includes(englishQuery) || (esName && esName.includes(q))) {
       results.push(move);
     }
   }

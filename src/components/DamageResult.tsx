@@ -4,6 +4,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { DamageResult as DamageResultType } from '../engine/types';
+import { trDescription, UI } from '../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -27,7 +28,7 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
     return (
       <View style={[styles.container, { borderColor: colors.tabIconDefault + '30' }]}>
         <Text style={[styles.emptyText, { color: colors.tabIconDefault }]}>
-          Select Pokemon and a move to see damage
+          {UI.calculator.emptyResult}
         </Text>
       </View>
     );
@@ -36,8 +37,8 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
   if (result.rolls.length === 0) {
     return (
       <View style={[styles.container, { borderColor: colors.tabIconDefault + '30' }]}>
-        <Text style={[styles.descriptionText, { color: colors.text }]}>{result.description}</Text>
-        <Text style={[styles.immuneText, { color: '#FF4444' }]}>No effect</Text>
+        <Text style={[styles.descriptionText, { color: colors.text }]}>{trDescription(result.description)}</Text>
+        <Text style={[styles.immuneText, { color: '#FF4444' }]}>{UI.result.noEffect}</Text>
       </View>
     );
   }
@@ -47,20 +48,20 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
   return (
     <View style={[styles.container, { borderColor: colors.tabIconDefault + '30' }]}>
       {/* Description */}
-      <Text style={[styles.descriptionText, { color: colors.text }]}>{result.description}</Text>
+      <Text style={[styles.descriptionText, { color: colors.text }]}>{trDescription(result.description)}</Text>
 
       {/* Min — Max */}
       <View style={styles.rangeRow}>
         <Text style={[styles.rangeText, { color: colors.text }]}>
           {result.min} — {result.max}
         </Text>
-        <Text style={[styles.damageLabel, { color: colors.tabIconDefault }]}>damage</Text>
+        <Text style={[styles.damageLabel, { color: colors.tabIconDefault }]}>{UI.result.damage}</Text>
       </View>
 
       {/* KO% */}
       <View style={styles.koSection}>
         <View style={styles.koHeader}>
-          <Text style={[styles.koLabel, { color: colors.text }]}>KO chance</Text>
+          <Text style={[styles.koLabel, { color: colors.text }]}>{UI.result.koChance}</Text>
           <Text style={[styles.koValue, { color: koColor }]}>{result.koPct}%</Text>
         </View>
         <View style={[styles.koBarBg, { backgroundColor: colors.tabIconDefault + '20' }]}>
@@ -75,7 +76,7 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
 
       {/* 16 Rolls */}
       <View style={styles.rollsSection}>
-        <Text style={[styles.rollsLabel, { color: colors.tabIconDefault }]}>All rolls</Text>
+        <Text style={[styles.rollsLabel, { color: colors.tabIconDefault }]}>{UI.result.allRolls}</Text>
         <View style={styles.rollsGrid}>
           {result.rolls.map((roll, i) => (
             <View key={i} style={styles.rollCell}>
