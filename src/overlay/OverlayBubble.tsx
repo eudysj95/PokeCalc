@@ -3,10 +3,11 @@
 // separate React root that floats over other apps).
 // Collapsed: a small "PC" bubble. Expanded: the calculator in a window.
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   ReactNativeWindowContainer,
+  setBubbleFocusable,
   type BubbleRendererProps,
 } from 'expo-draw-over-apps';
 import { CalculatorProvider } from '../context/CalculatorContext';
@@ -88,10 +89,20 @@ function WindowHeader({
  * Calculator state lives in this renderer's own React tree (the overlay
  * surface is a separate React root from the main app).
  */
-export default function OverlayBubble({ close, openApp }: BubbleRendererProps) {
+export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRendererProps) {
   const [expanded, setExpanded] = useState(false);
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+
+  // The expanded calculator needs a focusable window so TextInputs can show
+  // the soft keyboard; the collapsed bubble must stay non-focusable so it
+  // never steals focus from the game behind it.
+  useEffect(() => {
+    setBubbleFocusable(bubbleId, expanded);
+    return () => {
+      setBubbleFocusable(bubbleId, false);
+    };
+  }, [bubbleId, expanded]);
 
   const handleExpand = useCallback(() => setExpanded(true), []);
   const handleMinimize = useCallback(() => setExpanded(false), []);
