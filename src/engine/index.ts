@@ -102,7 +102,11 @@ export function calculate(
   let attack = resolveStat(atkStatName, attackerData, attackerInput);
   let defense = resolveStat(defStatName, defenderData, defenderInput);
 
-  // Soul Dew: Latios/Latias get 1.5x SpA on special moves
+  // Combat stat stages (-6..+6) applied to the relevant stat
+  attack = Math.floor(attack * getStageMultiplier(attackerInput.stages?.[atkStatName] ?? 0));
+  defense = Math.floor(defense * getStageMultiplier(defenderInput.stages?.[defStatName] ?? 0));
+
+  // Soul Dew: Latios/Latias get 1.5x SpA on special moves (gen56 atMods)
   if (
     !isPhysical &&
     (attackerData.name === 'Latios' || attackerData.name === 'Latias') &&
@@ -111,16 +115,21 @@ export function calculate(
     attack = Math.floor(attack * 1.5);
   }
 
-  // Combat stat stages (-6..+6) applied to the relevant stat
-  attack = Math.floor(attack * getStageMultiplier(attackerInput.stages?.[atkStatName] ?? 0));
-  defense = Math.floor(defense * getStageMultiplier(defenderInput.stages?.[defStatName] ?? 0));
-
   // Mold Breaker family ignores the defender's ability for defensive effects
   // (gen56 clears every ability the reference calc lists as ignorable).
   const ignoreDefenderAbility = ['MOLD BREAKER', 'TERAVOLT', 'TURBOBLAZE'].includes(
     (attackerInput.ability ?? '').toUpperCase(),
   );
   const effectiveDefenderAbility = ignoreDefenderAbility ? undefined : defenderInput.ability;
+
+  // Weather defense boosts applied directly to the stat (gen56):
+  // Sandstorm: Rock SpD x1.5 on special hits; Snow: Ice Def x1.5 on physical
+  if (field.weather === 'sand' && defenderData.types.includes('ROCK') && !isPhysical) {
+    defense = Math.floor(defense * 1.5);
+  }
+  if (field.weather === 'snow' && defenderData.types.includes('ICE') && isPhysical) {
+    defense = Math.floor(defense * 1.5);
+  }
 
   // Marvel Scale: defender's Defense ×1.5 while statused (physical hits only)
   if (

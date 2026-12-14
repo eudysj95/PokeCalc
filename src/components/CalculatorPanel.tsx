@@ -6,7 +6,15 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { View, ScrollView, StyleSheet, Text } from 'react-native';
 import { useCalculatorActions } from '../context/CalculatorContext';
-import { PokemonData, NatureName, StatName, TYPE_NAMES, TypeName } from '../engine/types';
+import {
+  PokemonData,
+  NatureName,
+  StatName,
+  TYPE_NAMES,
+  TypeName,
+  Weather,
+  Terrain,
+} from '../engine/types';
 import { lookupPokemon } from '../data/pokemon';
 import { lookupMove } from '../data/moves';
 import PokemonSelector from './PokemonSelector';
@@ -19,6 +27,61 @@ import { useColorScheme } from '@/components/useColorScheme';
 
 // Hidden Power can be any type except Normal (PokeMMO: chosen freely, 60 BP)
 const HIDDEN_POWER_TYPES: TypeName[] = TYPE_NAMES.filter((t) => t !== 'NORMAL');
+
+const WEATHER_OPTIONS: { key: string; label: string }[] = [
+  { key: 'none', label: UI.field.none },
+  { key: 'rain', label: UI.field.rain },
+  { key: 'sun', label: UI.field.sun },
+  { key: 'sand', label: UI.field.sand },
+  { key: 'hail', label: UI.field.hail },
+  { key: 'snow', label: UI.field.snow },
+];
+
+const TERRAIN_OPTIONS: { key: string; label: string }[] = [
+  { key: 'none', label: UI.field.none },
+  { key: 'electric', label: UI.field.electric },
+  { key: 'grassy', label: UI.field.grassy },
+  { key: 'psychic', label: UI.field.psychic },
+];
+
+interface ChipRowProps {
+  options: { key: string; label: string }[];
+  isActive: (key: string) => boolean;
+  onPress: (key: string) => void;
+  tint: string;
+  textColor: string;
+  borderColor: string;
+}
+
+/** Horizontal chip selector shared by field and Hidden Power rows. */
+function ChipRow({ options, isActive, onPress, tint, textColor, borderColor }: ChipRowProps) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      {options.map((opt) => {
+        const active = isActive(opt.key);
+        return (
+          <View
+            key={opt.key}
+            style={[
+              styles.chip,
+              {
+                backgroundColor: active ? tint : 'transparent',
+                borderColor: active ? tint : borderColor,
+              },
+            ]}
+          >
+            <Text
+              style={[styles.chipText, { color: active ? '#fff' : textColor }]}
+              onPress={() => onPress(opt.key)}
+            >
+              {opt.label}
+            </Text>
+          </View>
+        );
+      })}
+    </ScrollView>
+  );
+}
 
 interface CalculatorPanelProps {
   /** Called when the user selects a Pokemon or move and inputs change. */
@@ -37,6 +100,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     setAttacker,
     setDefender,
     setMove,
+    setField,
     setAttackerEVs,
     setAttackerIVs,
     setDefenderEVs,
@@ -204,36 +268,86 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
           learnset={attackerLearnset}
         />
         {isHiddenPower && (
-          <View style={styles.hpTypeGroup}>
-            <Text style={[styles.hpTypeLabel, { color: colors.tabIconDefault }]}>
+          <View style={styles.chipGroup}>
+            <Text style={[styles.chipGroupLabel, { color: colors.tabIconDefault }]}>
               {UI.calculator.hiddenPowerType}
             </Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {HIDDEN_POWER_TYPES.map((type) => {
-                const active = state.move.hiddenPowerType === type;
-                return (
-                  <View
-                    key={type}
-                    style={[
-                      styles.hpChip,
-                      {
-                        backgroundColor: active ? colors.tint : 'transparent',
-                        borderColor: active ? colors.tint : colors.tabIconDefault + '40',
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[styles.hpChipText, { color: active ? '#fff' : colors.text }]}
-                      onPress={() => setMove({ hiddenPowerType: type })}
-                    >
-                      {trType(type)}
-                    </Text>
-                  </View>
-                );
-              })}
-            </ScrollView>
+            <ChipRow
+              options={HIDDEN_POWER_TYPES.map((t) => ({ key: t, label: trType(t) }))}
+              isActive={(key) => state.move.hiddenPowerType === key}
+              onPress={(key) => setMove({ hiddenPowerType: key as TypeName })}
+              tint={colors.tint}
+              textColor={colors.text}
+              borderColor={colors.tabIconDefault + '40'}
+            />
           </View>
         )}
+      </View>
+
+      {/* Field section */}
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.field.section}</Text>
+
+        <View style={styles.chipGroup}>
+          <Text style={[styles.chipGroupLabel, { color: colors.tabIconDefault }]}>
+            {UI.field.weather}
+          </Text>
+          <ChipRow
+            options={WEATHER_OPTIONS}
+            isActive={(key) => (state.field.weather ?? 'none') === key}
+            onPress={(key) =>
+              setField({ weather: key === 'none' ? undefined : (key as Weather) })
+            }
+            tint={colors.tint}
+            textColor={colors.text}
+            borderColor={colors.tabIconDefault + '40'}
+          />
+          {state.field.weather === 'hail' && (
+            <Text style={[styles.chipNote, { color: colors.tabIconDefault }]}>
+              {UI.field.hailChip}
+            </Text>
+          )}
+        </View>
+
+        <View style={styles.chipGroup}>
+          <Text style={[styles.chipGroupLabel, { color: colors.tabIconDefault }]}>
+            {UI.field.terrain}
+          </Text>
+          <ChipRow
+            options={TERRAIN_OPTIONS}
+            isActive={(key) => (state.field.terrain ?? 'none') === key}
+            onPress={(key) =>
+              setField({ terrain: key === 'none' ? undefined : (key as Terrain) })
+            }
+            tint={colors.tint}
+            textColor={colors.text}
+            borderColor={colors.tabIconDefault + '40'}
+          />
+        </View>
+
+        <View style={styles.chipGroup}>
+          <Text style={[styles.chipGroupLabel, { color: colors.tabIconDefault }]}>
+            {UI.field.screens}
+          </Text>
+          <ChipRow
+            options={[
+              { key: 'isReflect', label: UI.field.reflect },
+              { key: 'isLightScreen', label: UI.field.lightScreen },
+            ]}
+            isActive={(key) =>
+              Boolean(state.field.defenderSide[key as 'isReflect' | 'isLightScreen'])
+            }
+            onPress={(key) => {
+              const k = key as 'isReflect' | 'isLightScreen';
+              setField({
+                defenderSide: { ...state.field.defenderSide, [k]: !state.field.defenderSide[k] },
+              });
+            }}
+            tint={colors.tint}
+            textColor={colors.text}
+            borderColor={colors.tabIconDefault + '40'}
+          />
+        </View>
       </View>
 
       {/* Damage result */}
@@ -294,22 +408,25 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
-  hpTypeGroup: {
+  chipGroup: {
     gap: 6,
   },
-  hpTypeLabel: {
+  chipGroupLabel: {
     fontSize: 11,
     fontWeight: '600',
     textTransform: 'uppercase',
   },
-  hpChip: {
+  chipNote: {
+    fontSize: 11,
+  },
+  chip: {
     borderWidth: 1,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
     marginRight: 6,
   },
-  hpChipText: {
+  chipText: {
     fontSize: 11,
     fontWeight: '500',
   },

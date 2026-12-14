@@ -195,6 +195,7 @@ export function getBpModifier(ctx: {
   ability?: string;
   status?: StatusName;
   basePower?: number;
+  moveName?: string;
   moveType: TypeName;
   weather?: Weather;
   isPhysical: boolean;
@@ -203,6 +204,7 @@ export function getBpModifier(ctx: {
   hasSecondary?: boolean;
 }): number {
   const abil = (ctx.ability ?? '').toUpperCase();
+  const move = (ctx.moveName ?? '').toUpperCase();
   let mod = 1;
 
   if (
@@ -226,6 +228,9 @@ export function getBpModifier(ctx: {
 
   if (abil === 'SHEER FORCE' && ctx.hasSecondary) mod *= 1.3;
   if (abil === 'SHARPNESS' && ctx.moveFlags?.slicing) mod *= 1.5;
+
+  // Solar Beam: halved power outside sun (gen56: rain/sand/hail/snow)
+  if (move === 'SOLAR BEAM' && ctx.weather && ctx.weather !== 'sun') mod *= 0.5;
 
   return mod;
 }
@@ -284,13 +289,15 @@ export function getDefenderMultiplier(ctx: ModifierContext, effectiveness: numbe
 
 /**
  * Screen multipliers: 0.5x if Reflect (physical) or Light Screen (special)
- * is active on defender's side.
+ * is active on defender's side. Screens do not apply to critical hits (gen56).
  */
 export function getScreenMultiplier(
   isPhysical: boolean,
   defenderHasReflect: boolean,
   defenderHasLightScreen: boolean,
+  isCritical = false,
 ): number {
+  if (isCritical) return 1;
   if (isPhysical && defenderHasReflect) return 0.5;
   if (!isPhysical && defenderHasLightScreen) return 0.5;
   return 1;
@@ -347,6 +354,7 @@ export function calcCombinedModifier(ctx: ModifierContext): number {
     ability: ctx.attackerAbility,
     status: ctx.attackerStatus,
     basePower: ctx.basePower,
+    moveName: ctx.moveName,
     moveType: ctx.moveType,
     weather: ctx.weather,
     isPhysical: ctx.isPhysical,
@@ -364,6 +372,7 @@ export function calcCombinedModifier(ctx: ModifierContext): number {
     ctx.isPhysical,
     ctx.defenderSide?.isReflect ?? false,
     ctx.defenderSide?.isLightScreen ?? false,
+    ctx.isCritical,
   );
 
   return mod;

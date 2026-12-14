@@ -62,7 +62,7 @@ export const NATURE_CHART: Record<NatureName, { increase: StatName | null; decre
   quirky:  { increase: null,         decrease: null },
 };
 
-export type Weather = 'rain' | 'sun' | 'sand' | 'hail';
+export type Weather = 'rain' | 'sun' | 'sand' | 'hail' | 'snow';
 export type Terrain = 'electric' | 'grassy' | 'psychic';
 
 /** Major status conditions (Showdown IDs). Omitted means no status. */
