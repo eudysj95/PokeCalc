@@ -58,8 +58,8 @@ const STAT_LABELS: Record<StatName, string> = {
 
 const STAT_ORDER: StatName[] = ['hp', 'attack', 'defense', 'spattack', 'spdefense', 'speed'];
 
-// Stats that get combat stage steppers (the ones that affect damage)
-const STAGE_STATS: StatName[] = ['attack', 'defense', 'spattack', 'spdefense'];
+// Stats that get combat stage steppers (damage stats + Speed for turn order)
+const STAGE_STATS: StatName[] = ['attack', 'defense', 'spattack', 'spdefense', 'speed'];
 
 const NATURE_NAMES: NatureName[] = [
   'hardy', 'lonely', 'adamant', 'naughty', 'bold', 'docile', 'impish', 'lax',

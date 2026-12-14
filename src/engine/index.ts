@@ -12,7 +12,7 @@ import {
   TypeName,
   DEFAULT_FIELD,
 } from './types';
-import { calcBaseDamage, calcStat, getNatureMultiplier, getRandomRolls, getStageMultiplier } from './formulas';
+import { calcBaseDamage, calcStat, getNatureMultiplier, getRandomRolls, getStageMultiplier, getEffectiveSpeed } from './formulas';
 import {
   calcCombinedModifier,
   ModifierContext,
@@ -104,6 +104,40 @@ export function calculate(
     0,
     Math.min(attackerHp, attackerInput.currentHp ?? attackerHp),
   );
+
+  // Effective speeds for the turn-order display (gen56 getFinalSpeed)
+  const attackerSpeed = getEffectiveSpeed({
+    base: attackerData.baseStats.speed,
+    iv: attackerInput.ivs.speed ?? 31,
+    ev: attackerInput.evs.speed ?? 0,
+    level: attackerInput.level,
+    nature: attackerInput.nature,
+    stage: attackerInput.stages?.speed ?? 0,
+    ability: attackerInput.ability,
+    item: attackerInput.item,
+    status: attackerInput.status,
+    tailwind: field.attackerSide.isTailwind,
+    weather: field.weather,
+  });
+  const defenderSpeed = getEffectiveSpeed({
+    base: defenderData.baseStats.speed,
+    iv: defenderInput.ivs.speed ?? 31,
+    ev: defenderInput.evs.speed ?? 0,
+    level: defenderInput.level,
+    nature: defenderInput.nature,
+    stage: defenderInput.stages?.speed ?? 0,
+    ability: defenderInput.ability,
+    item: defenderInput.item,
+    status: defenderInput.status,
+    tailwind: field.defenderSide.isTailwind,
+    weather: field.weather,
+  });
+  const fasterName =
+    attackerSpeed > defenderSpeed
+      ? attackerData.name
+      : defenderSpeed > attackerSpeed
+        ? defenderData.name
+        : undefined;
 
   // Resolve stats
   const isPhysical = moveData.category === 'physical';
@@ -243,6 +277,9 @@ export function calculate(
       koPct: 0,
       defenderHp,
       defenderCurrentHp,
+      attackerSpeed,
+      defenderSpeed,
+      fasterName,
       description: `${attackerData.name} ${moveData.name} has no effect on ${defenderData.name}!`,
     };
   }
@@ -264,7 +301,18 @@ export function calculate(
   // Build description
   const description = buildDescription(attackerData, defenderData, moveData, attackerInput);
 
-  return { rolls, min, max, koPct, defenderHp, defenderCurrentHp, description };
+  return {
+    rolls,
+    min,
+    max,
+    koPct,
+    defenderHp,
+    defenderCurrentHp,
+    attackerSpeed,
+    defenderSpeed,
+    fasterName,
+    description,
+  };
 }
 
 // Re-export types for consumers

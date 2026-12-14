@@ -1,7 +1,7 @@
 // PokeCalc — Gen 5 base damage formula (PokeMMO)
 // Reference: https://bulbapedia.bulbagarden.net/wiki/Damage#Generation_V
 
-import { StatName, NATURE_CHART } from './types';
+import { StatName, NATURE_CHART, Weather, StatusName } from './types';
 
 /**
  * Gen 5 base damage formula:
@@ -84,4 +84,52 @@ export function getRandomRolls(baseDamage: number): number[] {
     rolls.push(Math.floor((baseDamage * i) / 100));
   }
   return rolls;
+}
+
+/**
+ * Effective Speed for turn order (gen56 getFinalSpeed):
+ * stat stages, then Tailwind x2 and the weather/status boosts
+ * (Chlorophyll/Sand Rush/Swift Swim x2 in their weather, else Quick Feet
+ * x1.5 while statused), Choice Scarf x1.5, and finally paralysis /2
+ * unless Quick Feet. Clamped to the gen5 cap of 10000.
+ */
+export function getEffectiveSpeed(args: {
+  base: number;
+  iv: number;
+  ev: number;
+  level: number;
+  nature: string;
+  stage?: number;
+  ability?: string;
+  item?: string;
+  status?: StatusName;
+  tailwind?: boolean;
+  weather?: Weather;
+}): number {
+  const { base, iv, ev, level, nature, stage = 0, ability, item, status, tailwind, weather } = args;
+
+  let speed = calcStat('speed', base, iv, ev, level, getNatureMultiplier(nature, 'speed'));
+  speed = Math.floor(speed * getStageMultiplier(stage));
+
+  const abil = (ability ?? '').toUpperCase();
+  const itemUpper = (item ?? '').toUpperCase();
+
+  if (tailwind) speed = Math.floor(speed * 2);
+
+  if (
+    (abil === 'CHLOROPHYLL' && weather === 'sun') ||
+    (abil === 'SAND RUSH' && weather === 'sand') ||
+    (abil === 'SWIFT SWIM' && weather === 'rain')
+  ) {
+    speed = Math.floor(speed * 2);
+  } else if (abil === 'QUICK FEET' && status) {
+    speed = Math.floor(speed * 1.5);
+  }
+
+  if (itemUpper === 'CHOICE SCARF') speed = Math.floor(speed * 1.5);
+
+  // Paralysis halves Speed; Quick Feet ignores the drop (gen56 applies last)
+  if (status === 'par' && abil !== 'QUICK FEET') speed = Math.floor(speed / 2);
+
+  return Math.max(0, Math.min(10000, speed));
 }

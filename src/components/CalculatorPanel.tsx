@@ -376,6 +376,43 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             borderColor={colors.tabIconDefault + '40'}
           />
         </View>
+
+        <View style={styles.chipGroup}>
+          <Text style={[styles.chipGroupLabel, { color: colors.tabIconDefault }]}>
+            {UI.field.tailwind}
+          </Text>
+          <ChipRow
+            options={[
+              { key: 'attacker', label: UI.calculator.attacker },
+              { key: 'defender', label: UI.calculator.defender },
+            ]}
+            isActive={(key) =>
+              key === 'attacker'
+                ? Boolean(state.field.attackerSide.isTailwind)
+                : Boolean(state.field.defenderSide.isTailwind)
+            }
+            onPress={(key) => {
+              if (key === 'attacker') {
+                setField({
+                  attackerSide: {
+                    ...state.field.attackerSide,
+                    isTailwind: !state.field.attackerSide.isTailwind,
+                  },
+                });
+              } else {
+                setField({
+                  defenderSide: {
+                    ...state.field.defenderSide,
+                    isTailwind: !state.field.defenderSide.isTailwind,
+                  },
+                });
+              }
+            }}
+            tint={colors.tint}
+            textColor={colors.text}
+            borderColor={colors.tabIconDefault + '40'}
+          />
+        </View>
       </View>
 
       {/* Damage result */}

@@ -109,6 +109,7 @@ export interface FieldState {
   defenderSide: {
     isReflect?: boolean;
     isLightScreen?: boolean;
+    isTailwind?: boolean;
   };
 }
 
@@ -120,6 +121,11 @@ export interface DamageResult {
   defenderHp: number; // Defender's max HP (0 when unknown)
   /** Defender's current HP when set (below max); omitted at full HP. */
   defenderCurrentHp?: number;
+  /** Effective speeds (stages/status/items/tailwind/weather applied). */
+  attackerSpeed?: number;
+  defenderSpeed?: number;
+  /** Species name of the faster side; undefined on a speed tie. */
+  fasterName?: string;
   description: string;
 }
 

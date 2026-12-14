@@ -74,6 +74,16 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
         </Text>
       )}
 
+      {/* Effective speeds / turn order */}
+      {result.attackerSpeed != null && result.defenderSpeed != null && (
+        <Text style={[styles.hpText, { color: colors.tabIconDefault }]}>
+          {UI.result.speed}: {result.attackerSpeed} vs {result.defenderSpeed} ·{' '}
+          {result.attackerSpeed === result.defenderSpeed
+            ? UI.result.tie
+            : `${UI.result.first}: ${result.fasterName ?? ''}`}
+        </Text>
+      )}
+
       {/* KO% */}
       <View style={styles.koSection}>
         <View style={styles.koHeader}>

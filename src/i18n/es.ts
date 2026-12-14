@@ -122,6 +122,7 @@ export const UI = {
     grassy: 'Hierba',
     psychic: 'Psíquico',
     hailChip: 'Granizo: 1/16 PS por turno',
+    tailwind: 'Tailwind',
   },
   result: {
     damage: 'de daño',
@@ -131,6 +132,9 @@ export const UI = {
     defenderHp: 'Vida del defensor',
     hpUnit: 'PS',
     hpPercent: 'de vida',
+    speed: 'Velocidad',
+    first: 'Primero',
+    tie: 'Empate (50/50)',
   },
   stats: {
     nature: 'Naturaleza',
