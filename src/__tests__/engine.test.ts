@@ -169,8 +169,8 @@ describe('Type effectiveness', () => {
 });
 
 describe('Critical multiplier', () => {
-  it('returns 2 for critical hit', () => {
-    expect(getCriticalMultiplier(true)).toBe(2);
+  it('returns 1.5 for critical hit (PokeMMO uses the modern value)', () => {
+    expect(getCriticalMultiplier(true)).toBe(1.5);
   });
 
   it('returns 1 for no critical', () => {

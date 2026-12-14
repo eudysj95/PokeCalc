@@ -47,7 +47,8 @@ export function getTypeEffectivenessMultiplier(
  * Critical hit: 2x in Gen 5.
  */
 export function getCriticalMultiplier(isCritical: boolean): number {
-  return isCritical ? 2 : 1;
+  // PokeMMO uses the modern 1.5x crit multiplier (not Gen 5's 2x).
+  return isCritical ? 1.5 : 1;
 }
 
 /**
