@@ -46,6 +46,11 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
 
   const koColor = result.koPct >= 100 ? '#FF4444' : result.koPct >= 50 ? '#FFaa00' : result.koPct > 0 ? '#FFD700' : colors.tabIconDefault;
   const defenderHp = result.defenderHp ?? 0;
+  const defenderCurrentHp = result.defenderCurrentHp;
+  const hpLabel =
+    defenderCurrentHp != null && defenderCurrentHp < defenderHp
+      ? `${defenderCurrentHp}/${defenderHp}`
+      : `${defenderHp}`;
   const minPct = defenderHp > 0 ? Math.round((result.min / defenderHp) * 100) : 0;
   const maxPct = defenderHp > 0 ? Math.round((result.max / defenderHp) * 100) : 0;
 
@@ -65,7 +70,7 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
       {/* Defender HP + damage as % of max HP */}
       {defenderHp > 0 && (
         <Text style={[styles.hpText, { color: colors.tabIconDefault }]}>
-          {UI.result.defenderHp}: {defenderHp} {UI.result.hpUnit} · {minPct}–{maxPct}% {UI.result.hpPercent}
+          {UI.result.defenderHp}: {hpLabel} {UI.result.hpUnit} · {minPct}–{maxPct}% {UI.result.hpPercent}
         </Text>
       )}
 

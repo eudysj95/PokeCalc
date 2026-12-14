@@ -32,6 +32,10 @@ interface StatInputsProps {
   stages?: Partial<Record<StatName, number>>;
   /** Major status condition. */
   status?: StatusName;
+  /** Max HP of the selected species (computed by the panel). */
+  maxHp?: number;
+  /** Current HP; undefined means full HP. */
+  currentHp?: number;
   onLevelChange: (level: number) => void;
   onNatureChange: (nature: NatureName) => void;
   onEVChange: (stat: StatName, value: number) => void;
@@ -40,6 +44,7 @@ interface StatInputsProps {
   onAbilityChange: (ability: string) => void;
   onStageChange?: (stat: StatName, value: number) => void;
   onStatusChange?: (status: StatusName | undefined) => void;
+  onCurrentHpChange?: (hp: number | undefined) => void;
 }
 
 const STAT_LABELS: Record<StatName, string> = {
@@ -99,6 +104,8 @@ export default function StatInputs({
   abilities,
   stages,
   status,
+  maxHp,
+  currentHp,
   onLevelChange,
   onNatureChange,
   onEVChange,
@@ -107,6 +114,7 @@ export default function StatInputs({
   onAbilityChange,
   onStageChange,
   onStatusChange,
+  onCurrentHpChange,
 }: StatInputsProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
@@ -172,6 +180,21 @@ export default function StatInputs({
     [onStageChange, stages],
   );
 
+  const handleCurrentHpChange = useCallback(
+    (text: string) => {
+      if (!onCurrentHpChange || maxHp == null) return;
+      const num = parseInt(text, 10);
+      if (isNaN(num)) {
+        onCurrentHpChange(undefined); // empty = full HP
+      } else {
+        const clamped = Math.max(0, Math.min(maxHp, num));
+        // Full HP is stored as undefined so the state stays clean
+        onCurrentHpChange(clamped === maxHp ? undefined : clamped);
+      }
+    },
+    [onCurrentHpChange, maxHp],
+  );
+
   return (
     <View style={styles.container}>
       <Text style={[styles.sectionLabel, { color: colors.text }]}>{label}</Text>
@@ -217,6 +240,28 @@ export default function StatInputs({
           </ScrollView>
         </View>
       </View>
+
+      {/* Current HP (full HP when left at max) */}
+      {maxHp != null && onCurrentHpChange && (
+        <View style={styles.hpRow}>
+          <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>
+            {UI.stats.currentHp}
+          </Text>
+          <TextInput
+            style={[
+              styles.levelInput,
+              { color: colors.text, borderColor: colors.tabIconDefault + '40' },
+            ]}
+            value={String(currentHp ?? maxHp)}
+            onChangeText={handleCurrentHpChange}
+            keyboardType="number-pad"
+            maxLength={4}
+          />
+          <Text style={[styles.hpMax, { color: colors.tabIconDefault }]}>
+            / {maxHp} {UI.result.hpUnit}
+          </Text>
+        </View>
+      )}
 
       {/* EVs section */}
       <View style={styles.statSection}>
@@ -421,6 +466,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     width: 50,
     textAlign: 'center',
+  },
+  hpRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  hpMax: {
+    fontSize: 12,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
   natureScroller: {
     flexDirection: 'row',

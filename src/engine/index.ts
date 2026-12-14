@@ -92,6 +92,18 @@ export function calculate(
 
   // Defender max HP (used for KO% and the HP/% display)
   const defenderHp = resolveStat('hp', defenderData, defenderInput);
+  const attackerHp = resolveStat('hp', attackerData, attackerInput);
+
+  // Current HP (omitted input = full HP). KO% rolls against the current HP;
+  // Multiscale and the starter-family boosts read these values.
+  const defenderCurrentHp = Math.max(
+    0,
+    Math.min(defenderHp, defenderInput.currentHp ?? defenderHp),
+  );
+  const attackerCurrentHp = Math.max(
+    0,
+    Math.min(attackerHp, attackerInput.currentHp ?? attackerHp),
+  );
 
   // Resolve stats
   const isPhysical = moveData.category === 'physical';
@@ -205,9 +217,12 @@ export function calculate(
     attackerItem: attackerInput.item,
     attackerAbility: attackerInput.ability,
     attackerStatus: attackerInput.status,
+    attackerCurrentHp,
+    attackerMaxHp: attackerHp,
     defenderItem: defenderInput.item,
     defenderAbility: effectiveDefenderAbility,
     defenderStatus: defenderInput.status,
+    defenderAtFullHp: defenderCurrentHp === defenderHp,
     moveName: moveData.name,
     moveFlags: moveData.flags,
     hasSecondary: moveData.hasSecondary,
@@ -227,6 +242,7 @@ export function calculate(
       max: 0,
       koPct: 0,
       defenderHp,
+      defenderCurrentHp,
       description: `${attackerData.name} ${moveData.name} has no effect on ${defenderData.name}!`,
     };
   }
@@ -242,13 +258,13 @@ export function calculate(
   const min = rolls[0];
   const max = rolls[rolls.length - 1];
 
-  // Defender HP for KO calc
-  const koPct = calcKoPct(rolls, defenderHp);
+  // KO% rolls against the defender's CURRENT HP (a KO from 30/110 needs less)
+  const koPct = calcKoPct(rolls, defenderCurrentHp);
 
   // Build description
   const description = buildDescription(attackerData, defenderData, moveData, attackerInput);
 
-  return { rolls, min, max, koPct, defenderHp, description };
+  return { rolls, min, max, koPct, defenderHp, defenderCurrentHp, description };
 }
 
 // Re-export types for consumers

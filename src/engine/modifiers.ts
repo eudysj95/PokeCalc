@@ -18,9 +18,13 @@ export interface ModifierContext {
   attackerItem?: string;
   attackerAbility?: string;
   attackerStatus?: StatusName;
+  attackerCurrentHp?: number;
+  attackerMaxHp?: number;
   defenderItem?: string;
   defenderAbility?: string;
   defenderStatus?: StatusName;
+  /** Defender is at full HP (Multiscale gate; no current-HP input = full). */
+  defenderAtFullHp?: boolean;
   moveName?: string;
   moveFlags?: MoveFlags;
   hasSecondary?: boolean;
@@ -131,32 +135,11 @@ export function getItemMultiplier(
 }
 
 /**
- * Ability-based damage multipliers.
- */
-export function getAbilityMultiplier(
-  ability: string | undefined,
-  moveType: TypeName,
-): number {
-  if (!ability) return 1;
-  const abil = ability.toUpperCase();
-
-  // Type-boosting abilities: 1.3x for matching type
-  const typeBoostAbilities: Partial<Record<string, TypeName>> = {
-    'BLAZE': 'FIRE',
-    'TORRENT': 'WATER',
-    'OVERGROW': 'GRASS',
-  };
-
-  const boostType = typeBoostAbilities[abil];
-  if (boostType && moveType === boostType) return 1.3;
-
-  return 1;
-}
-
-/**
- * Status-condition attack modifiers (verified against mmoshowdown gen56):
- * - Burn halves physical damage, unless the attacker has Guts or uses Facade.
- * - Guts: 1.5x Attack on physical moves while statused (and ignores burn).
+ * Status/HP attack modifiers (verified against mmoshowdown gen56):
+ * - atMods chain (mutually exclusive): Guts (1.5x physical while statused)
+ *   or the starter-family HP boost (Blaze/Torrent/Overgrow/Swarm 1.5x when
+ *   current HP <= 1/3 max)
+ * - Burn halves physical damage independently, unless Guts or Facade
  * Flare Boost / Toxic Boost live in getBpModifier because the calc keeps them
  * in the same mutually-exclusive base-power chain as Technician.
  * Marvel Scale (defender, 1.5x Defense while statused) lives in index.ts
@@ -167,15 +150,27 @@ export function getStatusModifier(
   ability: string | undefined,
   moveName: string | undefined,
   isPhysical: boolean,
+  moveType?: TypeName,
+  currentHp?: number,
+  maxHp?: number,
 ): number {
-  if (!status) return 1;
   const abil = (ability ?? '').toUpperCase();
   const move = (moveName ?? '').toUpperCase();
   let mod = 1;
 
-  if (abil === 'GUTS' && isPhysical) {
-    mod *= 1.5;
-  } else if (status === 'brn' && isPhysical && move !== 'FACADE') {
+  const gutsActive = abil === 'GUTS' && !!status && isPhysical;
+  const hpBoostActive =
+    currentHp != null &&
+    maxHp != null &&
+    currentHp * 3 <= maxHp &&
+    ((abil === 'OVERGROW' && moveType === 'GRASS') ||
+      (abil === 'BLAZE' && moveType === 'FIRE') ||
+      (abil === 'TORRENT' && moveType === 'WATER') ||
+      (abil === 'SWARM' && moveType === 'BUG'));
+
+  if (gutsActive || hpBoostActive) mod *= 1.5;
+
+  if (status === 'brn' && isPhysical && move !== 'FACADE' && abil !== 'GUTS') {
     mod *= 0.5;
   }
 
@@ -271,8 +266,7 @@ export function isMoveImmune(ctx: ModifierContext, effectiveness: number): boole
  * - Solid Rock/Filter: 0.75x from super-effective moves
  * - Thick Fat: 0.5x from Fire/Ice
  * - Heatproof: 0.5x from Fire; Dry Skin: 1.25x from Fire
- * - Multiscale: 0.5x while at full HP (the calc assumes full HP — there is
- *   no current-HP input yet)
+ * - Multiscale: 0.5x only while at full HP (gen56 checks curHP === maxHP)
  */
 export function getDefenderMultiplier(ctx: ModifierContext, effectiveness: number): number {
   const abil = (ctx.defenderAbility ?? '').toUpperCase();
@@ -282,7 +276,7 @@ export function getDefenderMultiplier(ctx: ModifierContext, effectiveness: numbe
   if (abil === 'THICK FAT' && (ctx.moveType === 'FIRE' || ctx.moveType === 'ICE')) mod *= 0.5;
   if (abil === 'HEATPROOF' && ctx.moveType === 'FIRE') mod *= 0.5;
   if (abil === 'DRY SKIN' && ctx.moveType === 'FIRE') mod *= 1.25;
-  if (abil === 'MULTISCALE') mod *= 0.5;
+  if (abil === 'MULTISCALE' && (ctx.defenderAtFullHp ?? true)) mod *= 0.5;
 
   return mod;
 }
@@ -349,7 +343,6 @@ export function calcCombinedModifier(ctx: ModifierContext): number {
     effectiveness,
     ctx.moveFlags,
   );
-  mod *= getAbilityMultiplier(ctx.attackerAbility, ctx.moveType);
   mod *= getBpModifier({
     ability: ctx.attackerAbility,
     status: ctx.attackerStatus,
@@ -367,6 +360,9 @@ export function calcCombinedModifier(ctx: ModifierContext): number {
     ctx.attackerAbility,
     ctx.moveName,
     ctx.isPhysical,
+    ctx.moveType,
+    ctx.attackerCurrentHp,
+    ctx.attackerMaxHp,
   );
   mod *= getScreenMultiplier(
     ctx.isPhysical,

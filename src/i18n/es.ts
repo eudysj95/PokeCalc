@@ -142,6 +142,7 @@ export const UI = {
     tapToClear: 'Quitar',
     stages: 'Estados',
     condition: 'Condición',
+    currentHp: 'PS actuales',
   },
   sets: {
     empty: 'Aún no hay sets guardados',

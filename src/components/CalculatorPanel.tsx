@@ -17,6 +17,7 @@ import {
 } from '../engine/types';
 import { lookupPokemon } from '../data/pokemon';
 import { lookupMove } from '../data/moves';
+import { calcStat } from '../engine/formulas';
 import PokemonSelector from './PokemonSelector';
 import MovePicker from './MovePicker';
 import StatInputs from './StatInputs';
@@ -124,6 +125,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     state.attacker.ability,
     state.attacker.stages,
     state.attacker.status,
+    state.attacker.currentHp,
     state.defender.speciesId,
     state.defender.level,
     state.defender.nature,
@@ -133,6 +135,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     state.defender.ability,
     state.defender.stages,
     state.defender.status,
+    state.defender.currentHp,
     state.move.moveId,
     state.move.isStar,
     state.move.hiddenPowerType,
@@ -210,6 +213,28 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
   const selectedMoveData = state.move.moveId > 0 ? lookupMove(state.move.moveId) : undefined;
   const isHiddenPower = selectedMoveData?.name === 'Hidden Power';
 
+  // Max HP per side (nature never affects HP) — feeds the current-HP inputs
+  const attackerMaxHp = attackerData
+    ? calcStat(
+        'hp',
+        attackerData.baseStats.hp,
+        state.attacker.ivs.hp ?? 31,
+        state.attacker.evs.hp ?? 0,
+        state.attacker.level,
+        1,
+      )
+    : undefined;
+  const defenderMaxHp = defenderData
+    ? calcStat(
+        'hp',
+        defenderData.baseStats.hp,
+        state.defender.ivs.hp ?? 31,
+        state.defender.evs.hp ?? 0,
+        state.defender.level,
+        1,
+      )
+    : undefined;
+
   // Moves are offered from the attacker's learnset (the Pokemon using them).
   const attackerLearnset = useMemo(
     () =>
@@ -245,6 +270,8 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             abilities={attackerData?.abilities}
             stages={state.attacker.stages}
             status={state.attacker.status}
+            maxHp={attackerMaxHp}
+            currentHp={state.attacker.currentHp}
             onLevelChange={(level) => setAttacker({ level })}
             onNatureChange={handleAttackerNatureChange}
             onEVChange={handleAttackerEVChange}
@@ -253,6 +280,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             onAbilityChange={(ability) => setAttacker({ ability })}
             onStageChange={handleAttackerStageChange}
             onStatusChange={(status) => setAttacker({ status })}
+            onCurrentHpChange={(hp) => setAttacker({ currentHp: hp })}
           />
         )}
       </View>
@@ -375,6 +403,8 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             abilities={defenderData?.abilities}
             stages={state.defender.stages}
             status={state.defender.status}
+            maxHp={defenderMaxHp}
+            currentHp={state.defender.currentHp}
             onLevelChange={(level) => setDefender({ level })}
             onNatureChange={handleDefenderNatureChange}
             onEVChange={handleDefenderEVChange}
@@ -383,6 +413,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             onAbilityChange={(ability) => setDefender({ ability })}
             onStageChange={handleDefenderStageChange}
             onStatusChange={(status) => setDefender({ status })}
+            onCurrentHpChange={(hp) => setDefender({ currentHp: hp })}
           />
         )}
       </View>

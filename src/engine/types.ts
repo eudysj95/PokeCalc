@@ -81,6 +81,11 @@ export interface PokemonInput {
   stages?: Partial<Record<StatName, number>>;
   /** Major status condition; omitted means no status. */
   status?: StatusName;
+  /**
+   * Current HP in absolute values; omitted means full HP.
+   * Affects Multiscale, Blaze/Torrent/Overgrow/Swarm and the KO chance.
+   */
+  currentHp?: number;
 }
 
 export interface MoveInput {
@@ -111,8 +116,10 @@ export interface DamageResult {
   rolls: number[];    // All 16 damage rolls (Gen 5 random factor)
   min: number;
   max: number;
-  koPct: number;      // 0–100
+  koPct: number;      // 0–100, computed against the defender's current HP
   defenderHp: number; // Defender's max HP (0 when unknown)
+  /** Defender's current HP when set (below max); omitted at full HP. */
+  defenderCurrentHp?: number;
   description: string;
 }
 
