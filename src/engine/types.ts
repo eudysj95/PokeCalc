@@ -65,6 +65,9 @@ export const NATURE_CHART: Record<NatureName, { increase: StatName | null; decre
 export type Weather = 'rain' | 'sun' | 'sand' | 'hail';
 export type Terrain = 'electric' | 'grassy' | 'psychic';
 
+/** Major status conditions (Showdown IDs). Omitted means no status. */
+export type StatusName = 'brn' | 'par' | 'psn' | 'tox' | 'slp' | 'frz';
+
 export interface PokemonInput {
   speciesId: number;
   level: number;
@@ -76,6 +79,8 @@ export interface PokemonInput {
   isCritical?: boolean;
   /** Combat stat stages (-6..+6); omitted means 0. */
   stages?: Partial<Record<StatName, number>>;
+  /** Major status condition; omitted means no status. */
+  status?: StatusName;
 }
 
 export interface MoveInput {

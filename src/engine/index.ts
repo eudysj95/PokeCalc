@@ -105,6 +105,15 @@ export function calculate(
   attack = Math.floor(attack * getStageMultiplier(attackerInput.stages?.[atkStatName] ?? 0));
   defense = Math.floor(defense * getStageMultiplier(defenderInput.stages?.[defStatName] ?? 0));
 
+  // Marvel Scale: defender's Defense ×1.5 while statused (physical hits only)
+  if (
+    isPhysical &&
+    defenderInput.status &&
+    (defenderInput.ability ?? '').toUpperCase() === 'MARVEL SCALE'
+  ) {
+    defense = Math.floor(defense * 1.5);
+  }
+
   // Critical hit: swap to better offensive stat / worse defensive stat
   const isCritical = attackerInput.isCritical ?? false;
   if (isCritical) {
@@ -114,9 +123,18 @@ export function calculate(
   }
 
   // Move power: use star move base power if star move
-  const power = moveData.isStar && moveData.starBasePower
+  let power = moveData.isStar && moveData.starBasePower
     ? moveData.starBasePower
     : moveData.basePower;
+
+  // Facade: doubles power while burned, paralyzed or poisoned (burn drop ignored)
+  const attackerStatus = attackerInput.status;
+  if (
+    moveData.name === 'Facade' &&
+    (attackerStatus === 'brn' || attackerStatus === 'par' || attackerStatus === 'psn' || attackerStatus === 'tox')
+  ) {
+    power *= 2;
+  }
 
   // Calculate STAB
   const attackerTypes = [attackerData.types[0], attackerData.types[1]].filter(Boolean) as string[];
@@ -134,8 +152,11 @@ export function calculate(
     isCritical,
     attackerItem: attackerInput.item,
     attackerAbility: attackerInput.ability,
+    attackerStatus: attackerInput.status,
     defenderItem: defenderInput.item,
     defenderAbility: defenderInput.ability,
+    defenderStatus: defenderInput.status,
+    moveName: moveData.name,
     isPhysical,
     isSpecial,
     defenderSide: field.defenderSide,

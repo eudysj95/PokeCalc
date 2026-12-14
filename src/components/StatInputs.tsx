@@ -10,8 +10,8 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import { StatName, NatureName, AbilityData, NATURE_CHART } from '../engine/types';
-import { trNature, UI } from '../i18n/es';
+import { StatName, NatureName, AbilityData, NATURE_CHART, StatusName } from '../engine/types';
+import { trNature, UI, STATUS_ES } from '../i18n/es';
 import { getAllItems } from '../data/items';
 import { getAllAbilities, lookupAbilityByName } from '../data/abilities';
 import SearchPicker from './SearchPicker';
@@ -30,6 +30,8 @@ interface StatInputsProps {
   abilities?: string[];
   /** Combat stat stages (-6..+6). */
   stages?: Partial<Record<StatName, number>>;
+  /** Major status condition. */
+  status?: StatusName;
   onLevelChange: (level: number) => void;
   onNatureChange: (nature: NatureName) => void;
   onEVChange: (stat: StatName, value: number) => void;
@@ -37,6 +39,7 @@ interface StatInputsProps {
   onItemChange: (item: string) => void;
   onAbilityChange: (ability: string) => void;
   onStageChange?: (stat: StatName, value: number) => void;
+  onStatusChange?: (status: StatusName | undefined) => void;
 }
 
 const STAT_LABELS: Record<StatName, string> = {
@@ -70,6 +73,17 @@ const NATURE_OPTIONS = NATURE_NAMES.map((n) => {
 const ITEM_OPTIONS = getAllItems();
 const ABILITY_OPTIONS = getAllAbilities();
 
+// 'none' maps to undefined (no status)
+const STATUS_OPTIONS: { value: StatusName | 'none'; label: string }[] = [
+  { value: 'none', label: STATUS_ES.none },
+  { value: 'brn', label: STATUS_ES.brn },
+  { value: 'par', label: STATUS_ES.par },
+  { value: 'psn', label: STATUS_ES.psn },
+  { value: 'tox', label: STATUS_ES.tox },
+  { value: 'slp', label: STATUS_ES.slp },
+  { value: 'frz', label: STATUS_ES.frz },
+];
+
 /**
  * Stat input panel for a single Pokemon.
  * Shows level, nature, EVs (0-252 per stat, max 510 total), IVs (0-31), item, and ability.
@@ -84,6 +98,7 @@ export default function StatInputs({
   ability = '',
   abilities,
   stages,
+  status,
   onLevelChange,
   onNatureChange,
   onEVChange,
@@ -91,6 +106,7 @@ export default function StatInputs({
   onItemChange,
   onAbilityChange,
   onStageChange,
+  onStatusChange,
 }: StatInputsProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
@@ -308,6 +324,42 @@ export default function StatInputs({
           })}
         </View>
       </View>
+
+      {/* Status condition */}
+      {onStatusChange && (
+        <View style={styles.statSection}>
+          <Text style={[styles.statSectionTitle, { color: colors.text }]}>{UI.stats.condition}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.natureScroller}>
+            {STATUS_OPTIONS.map((opt) => {
+              const active = (status ?? 'none') === opt.value;
+              return (
+                <View
+                  key={opt.value}
+                  style={[
+                    styles.natureChip,
+                    {
+                      backgroundColor: active ? colors.tint : 'transparent',
+                      borderColor: active ? colors.tint : colors.tabIconDefault + '40',
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.natureChipText,
+                      { color: active ? '#fff' : colors.text },
+                    ]}
+                    onPress={() =>
+                      onStatusChange(opt.value === 'none' ? undefined : (opt.value as StatusName))
+                    }
+                  >
+                    {opt.label}
+                  </Text>
+                </View>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       {/* Item + Ability */}
       <View style={styles.itemAbilityRow}>

@@ -73,6 +73,18 @@ export const CATEGORIES_ES: Record<string, string> = {
   status: 'estado',
 };
 
+// ── Status conditions ───────────────────────────────────────────────────────
+
+export const STATUS_ES: Record<string, string> = {
+  none: 'Sin estado',
+  brn: 'Quemadura',
+  par: 'Parálisis',
+  psn: 'Veneno',
+  tox: 'Veneno tóxico',
+  slp: 'Dormido',
+  frz: 'Congelado',
+};
+
 // ── UI strings ──────────────────────────────────────────────────────────────
 
 export const UI = {
@@ -110,6 +122,7 @@ export const UI = {
     level: 'Nv',
     tapToClear: 'Quitar',
     stages: 'Estados',
+    condition: 'Condición',
   },
   sets: {
     empty: 'Aún no hay sets guardados',
@@ -184,6 +197,11 @@ export function trType(type: string): string {
 /** Translate a move category (physical/special/status) for display. */
 export function trCategory(category: string): string {
   return CATEGORIES_ES[category] ?? category;
+}
+
+/** Translate a status condition key (brn/par/...) for display. */
+export function trStatus(status: string): string {
+  return STATUS_ES[status] ?? status;
 }
 
 /**

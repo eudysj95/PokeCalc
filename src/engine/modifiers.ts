@@ -1,7 +1,7 @@
 // PokeCalc — Damage modifiers (Gen 5 / PokeMMO)
 // Each modifier returns a multiplier applied to base damage after random factor.
 
-import { TypeName, Weather, Terrain } from './types';
+import { TypeName, Weather, Terrain, StatusName } from './types';
 import { getDualTypeEffectiveness } from '../data/types-chart';
 
 export interface ModifierContext {
@@ -15,8 +15,11 @@ export interface ModifierContext {
   isCritical: boolean;
   attackerItem?: string;
   attackerAbility?: string;
+  attackerStatus?: StatusName;
   defenderItem?: string;
   defenderAbility?: string;
+  defenderStatus?: StatusName;
+  moveName?: string;
   isPhysical: boolean;
   isSpecial: boolean;
   defenderSide: {
@@ -148,6 +151,38 @@ export function getAbilityMultiplier(
 }
 
 /**
+ * Status-condition damage modifiers (verified against mmoshowdown gen56):
+ * - Burn halves physical damage, unless the attacker has Guts or uses Facade.
+ * - Guts: 1.5x Attack on physical moves while statused (and ignores burn).
+ * - Flare Boost: 1.5x on special moves while burned.
+ * - Toxic Boost: 1.5x on physical moves while poisoned.
+ * Marvel Scale (defender, 1.5x Defense while statused) lives in index.ts
+ * because it modifies the defense stat, not the damage product.
+ */
+export function getStatusModifier(
+  status: StatusName | undefined,
+  ability: string | undefined,
+  moveName: string | undefined,
+  isPhysical: boolean,
+): number {
+  if (!status) return 1;
+  const abil = (ability ?? '').toUpperCase();
+  const move = (moveName ?? '').toUpperCase();
+  let mod = 1;
+
+  if (abil === 'GUTS' && isPhysical) {
+    mod *= 1.5;
+  } else if (status === 'brn' && isPhysical && move !== 'FACADE') {
+    mod *= 0.5;
+  }
+
+  if (abil === 'FLARE BOOST' && status === 'brn' && !isPhysical) mod *= 1.5;
+  if (abil === 'TOXIC BOOST' && (status === 'psn' || status === 'tox') && isPhysical) mod *= 1.5;
+
+  return mod;
+}
+
+/**
  * Screen multipliers: 0.5x if Reflect (physical) or Light Screen (special)
  * is active on defender's side.
  */
@@ -203,6 +238,12 @@ export function calcCombinedModifier(ctx: ModifierContext): number {
     effectiveness,
   );
   mod *= getAbilityMultiplier(ctx.attackerAbility, ctx.moveType);
+  mod *= getStatusModifier(
+    ctx.attackerStatus,
+    ctx.attackerAbility,
+    ctx.moveName,
+    ctx.isPhysical,
+  );
   mod *= getScreenMultiplier(
     ctx.isPhysical,
     ctx.defenderSide?.isReflect ?? false,
