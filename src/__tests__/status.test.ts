@@ -9,7 +9,6 @@
 import { calculate } from '../engine/index';
 import { getStatusModifier } from '../engine/modifiers';
 import { PokemonInput, DEFAULT_FIELD } from '../engine/types';
-
 const garchompAtk: PokemonInput = {
   speciesId: 445, // Garchomp
   level: 50,
@@ -65,20 +64,6 @@ describe('getStatusModifier', () => {
 
   it('Facade ignores the burn drop', () => {
     expect(getStatusModifier('brn', undefined, 'Facade', true)).toBe(1);
-  });
-
-  it('Flare Boost boosts special while burned', () => {
-    expect(getStatusModifier('brn', 'Flare Boost', 'Tackle', false)).toBe(1.5);
-    expect(getStatusModifier(undefined, 'Flare Boost', 'Tackle', false)).toBe(1);
-  });
-
-  it('Toxic Boost boosts physical while poisoned', () => {
-    expect(getStatusModifier('psn', 'Toxic Boost', 'Tackle', true)).toBe(1.5);
-    expect(getStatusModifier('tox', 'Toxic Boost', 'Tackle', true)).toBe(1.5);
-  });
-
-  it('Toxic Boost does not apply to burn (burn penalty stands)', () => {
-    expect(getStatusModifier('brn', 'Toxic Boost', 'Tackle', true)).toBe(0.5);
   });
 });
 

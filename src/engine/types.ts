@@ -132,7 +132,25 @@ export interface MoveData {
   priority: number;
   isStar?: boolean;
   starBasePower?: number;
+  /** Battle flags from Showdown data (punch/slicing/contact/...). */
+  flags?: MoveFlags;
+  /** Move has a secondary effect (Sheer Force marker). */
+  hasSecondary?: boolean;
   description?: string;
+}
+
+/** Subset of Showdown move flags used by the engine. */
+export interface MoveFlags {
+  contact?: boolean;
+  punch?: boolean;
+  bullet?: boolean;
+  sound?: boolean;
+  slicing?: boolean;
+  pulse?: boolean;
+  bite?: boolean;
+  recoil?: boolean;
+  /** Jump Kick / High Jump Kick crash damage (Reckless marker). */
+  crash?: boolean;
 }
 
 export interface ItemData {

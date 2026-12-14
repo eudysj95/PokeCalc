@@ -1,7 +1,7 @@
 // PokeCalc — Damage modifiers (Gen 5 / PokeMMO)
 // Each modifier returns a multiplier applied to base damage after random factor.
 
-import { TypeName, Weather, Terrain, StatusName } from './types';
+import { TypeName, Weather, Terrain, StatusName, MoveFlags } from './types';
 import { getDualTypeEffectiveness } from '../data/types-chart';
 
 export interface ModifierContext {
@@ -13,6 +13,8 @@ export interface ModifierContext {
   terrain?: Terrain;
   isSTAB: boolean;
   isCritical: boolean;
+  /** Effective move power (star/Facade overrides already applied). */
+  basePower?: number;
   attackerItem?: string;
   attackerAbility?: string;
   attackerStatus?: StatusName;
@@ -20,6 +22,8 @@ export interface ModifierContext {
   defenderAbility?: string;
   defenderStatus?: StatusName;
   moveName?: string;
+  moveFlags?: MoveFlags;
+  hasSecondary?: boolean;
   isPhysical: boolean;
   isSpecial: boolean;
   defenderSide: {
@@ -81,6 +85,7 @@ export function getItemMultiplier(
   isPhysical: boolean,
   isSpecial: boolean,
   effectiveness: number,
+  moveFlags?: MoveFlags,
 ): number {
   if (!item) return 1;
 
@@ -92,7 +97,8 @@ export function getItemMultiplier(
   if (itemUpper === 'EXPERT BELT' && effectiveness > 1) return 1.2;
   if (itemUpper === 'MUSCLE BAND' && isPhysical) return 1.1;
   if (itemUpper === 'WISE GLASSES' && isSpecial) return 1.1;
-  if (itemUpper === 'PUNCHING GLOVE') return 1.1;
+  // Punching Glove: 1.1x but only for punch moves (gen56 checks move.flags.punch)
+  if (itemUpper === 'PUNCHING GLOVE' && moveFlags?.punch) return 1.1;
 
   // Type-boosting items: 1.2x for matching type
   const typeBoostItems: Partial<Record<string, TypeName>> = {
@@ -144,18 +150,15 @@ export function getAbilityMultiplier(
   const boostType = typeBoostAbilities[abil];
   if (boostType && moveType === boostType) return 1.3;
 
-  // Sheer Force: 1.3x for moves with secondary effects (simplified)
-  if (abil === 'SHEER FORCE') return 1.3;
-
   return 1;
 }
 
 /**
- * Status-condition damage modifiers (verified against mmoshowdown gen56):
+ * Status-condition attack modifiers (verified against mmoshowdown gen56):
  * - Burn halves physical damage, unless the attacker has Guts or uses Facade.
  * - Guts: 1.5x Attack on physical moves while statused (and ignores burn).
- * - Flare Boost: 1.5x on special moves while burned.
- * - Toxic Boost: 1.5x on physical moves while poisoned.
+ * Flare Boost / Toxic Boost live in getBpModifier because the calc keeps them
+ * in the same mutually-exclusive base-power chain as Technician.
  * Marvel Scale (defender, 1.5x Defense while statused) lives in index.ts
  * because it modifies the defense stat, not the damage product.
  */
@@ -176,8 +179,53 @@ export function getStatusModifier(
     mod *= 0.5;
   }
 
-  if (abil === 'FLARE BOOST' && status === 'brn' && !isPhysical) mod *= 1.5;
-  if (abil === 'TOXIC BOOST' && (status === 'psn' || status === 'tox') && isPhysical) mod *= 1.5;
+  return mod;
+}
+
+/**
+ * Base-power ability modifiers (gen56 bpMods chains).
+ *
+ * Chain 1 is mutually exclusive — only the first match applies:
+ *   Technician (BP <= 60) | Flare Boost (burned, special) |
+ *   Toxic Boost (poisoned, physical) | Sand Force (sand, Rock/Ground/Steel) |
+ *   Reckless (recoil/crash) | Iron Fist (punch)
+ * Sheer Force and Sharpness are separate modifiers that stack with the chain.
+ */
+export function getBpModifier(ctx: {
+  ability?: string;
+  status?: StatusName;
+  basePower?: number;
+  moveType: TypeName;
+  weather?: Weather;
+  isPhysical: boolean;
+  isSpecial: boolean;
+  moveFlags?: MoveFlags;
+  hasSecondary?: boolean;
+}): number {
+  const abil = (ctx.ability ?? '').toUpperCase();
+  let mod = 1;
+
+  if (
+    (abil === 'TECHNICIAN' && ctx.basePower != null && ctx.basePower <= 60) ||
+    (abil === 'FLARE BOOST' && ctx.status === 'brn' && !ctx.isPhysical) ||
+    (abil === 'TOXIC BOOST' && (ctx.status === 'psn' || ctx.status === 'tox') && ctx.isPhysical)
+  ) {
+    mod *= 1.5;
+  } else if (
+    abil === 'SAND FORCE' &&
+    ctx.weather === 'sand' &&
+    (ctx.moveType === 'ROCK' || ctx.moveType === 'GROUND' || ctx.moveType === 'STEEL')
+  ) {
+    mod *= 1.5;
+  } else if (
+    (abil === 'RECKLESS' && (ctx.moveFlags?.recoil || ctx.moveFlags?.crash)) ||
+    (abil === 'IRON FIST' && ctx.moveFlags?.punch)
+  ) {
+    mod *= 1.2;
+  }
+
+  if (abil === 'SHEER FORCE' && ctx.hasSecondary) mod *= 1.3;
+  if (abil === 'SHARPNESS' && ctx.moveFlags?.slicing) mod *= 1.5;
 
   return mod;
 }
@@ -236,8 +284,20 @@ export function calcCombinedModifier(ctx: ModifierContext): number {
     ctx.isPhysical,
     ctx.isSpecial,
     effectiveness,
+    ctx.moveFlags,
   );
   mod *= getAbilityMultiplier(ctx.attackerAbility, ctx.moveType);
+  mod *= getBpModifier({
+    ability: ctx.attackerAbility,
+    status: ctx.attackerStatus,
+    basePower: ctx.basePower,
+    moveType: ctx.moveType,
+    weather: ctx.weather,
+    isPhysical: ctx.isPhysical,
+    isSpecial: ctx.isSpecial,
+    moveFlags: ctx.moveFlags,
+    hasSecondary: ctx.hasSecondary,
+  });
   mod *= getStatusModifier(
     ctx.attackerStatus,
     ctx.attackerAbility,

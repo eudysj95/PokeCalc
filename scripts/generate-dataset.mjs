@@ -118,6 +118,27 @@ function loadObjectConst(file, constName) {
   throw new Error(`unbalanced literal for ${constName}`);
 }
 
+// Battle flags carried into moves.json (stable across gens for BW moves).
+// Source: modern Showdown data — includes PokeMMO's slicing/bullet patches.
+const MOVE_FLAG_KEYS = ['contact', 'punch', 'bullet', 'sound', 'slicing', 'pulse', 'bite'];
+
+function extractMoveFlags(modern) {
+  const flags = {};
+  for (const key of MOVE_FLAG_KEYS) {
+    if (modern.flags?.[key]) flags[key] = true;
+  }
+  if (modern.recoil) flags.recoil = true;
+  if (modern.hasCrashDamage) flags.crash = true;
+  return flags;
+}
+
+/** True when the move has a secondary effect (Sheer Force marker). */
+function hasSecondaryEffect(modern) {
+  return Boolean(
+    modern.secondary || (Array.isArray(modern.secondaries) && modern.secondaries.length > 0),
+  );
+}
+
 function writeJson(relPath, data) {
   const abs = path.join(ROOT, relPath);
   fs.writeFileSync(abs, JSON.stringify(data, null, 2) + '\n');
@@ -269,6 +290,9 @@ async function main() {
       if (typeof modern.accuracy === 'number') move.accuracy = modern.accuracy;
       if (typeof modern.pp === 'number') move.pp = modern.pp;
       if (typeof modern.priority === 'number') move.priority = modern.priority;
+      const flags = extractMoveFlags(modern);
+      if (Object.keys(flags).length > 0) move.flags = flags;
+      if (hasSecondaryEffect(modern)) move.hasSecondary = true;
     }
     moves.push(move);
     moveByName.set(toID(name), move);
@@ -300,6 +324,9 @@ async function main() {
         pp: typeof modern.pp === 'number' ? modern.pp : 5,
         priority: typeof modern.priority === 'number' ? modern.priority : 0,
       };
+      const flags = extractMoveFlags(modern);
+      if (Object.keys(flags).length > 0) entry.flags = flags;
+      if (hasSecondaryEffect(modern)) entry.hasSecondary = true;
       moves.push(entry);
       moveByName.set(toID(modern.name), entry);
       seenMoveIds.add(modern.num);
@@ -326,6 +353,8 @@ async function main() {
       priority: base.priority,
       isStar: true,
       starBasePower: 140,
+      ...(base.flags ? { flags: base.flags } : {}),
+      ...(base.hasSecondary ? { hasSecondary: true } : {}),
       ...(star.description ? { description: star.description } : {}),
     });
   }
