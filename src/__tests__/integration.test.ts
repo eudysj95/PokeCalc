@@ -197,6 +197,8 @@ describe('KO% calculation', () => {
     if (result.min > 0) {
       expect(result.koPct).toBe(100);
     }
+    // Pikachu lvl 50, 31 IVs, 0 EVs → floor((70+31)*50/100)+60 = 110 HP
+    expect(result.defenderHp).toBe(110);
   });
 
   it('0% KO when even max roll cannot kill', () => {
@@ -209,6 +211,8 @@ describe('KO% calculation', () => {
 
     // Level 5 Pikachu vs max defense Snorlax — should be 0% KO
     expect(result.koPct).toBe(0);
+    // Snorlax lvl 100, 31 IVs, 252 HP EVs → floor((320+31+63))+110 = 524 HP
+    expect(result.defenderHp).toBe(524);
   });
 
   it('KO% is between 0 and 100', () => {

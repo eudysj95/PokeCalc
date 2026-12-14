@@ -100,6 +100,7 @@ export interface DamageResult {
   min: number;
   max: number;
   koPct: number;      // 0–100
+  defenderHp: number; // Defender's max HP (0 when unknown)
   description: string;
 }
 

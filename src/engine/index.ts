@@ -80,14 +80,17 @@ export function calculate(
   const moveData = lookupMove(moveInput.moveId, moveInput.isStar);
 
   if (!attackerData) {
-    return { rolls: [], min: 0, max: 0, koPct: 0, description: `Unknown Pokemon #${attackerInput.speciesId}` };
+    return { rolls: [], min: 0, max: 0, koPct: 0, defenderHp: 0, description: `Unknown Pokemon #${attackerInput.speciesId}` };
   }
   if (!defenderData) {
-    return { rolls: [], min: 0, max: 0, koPct: 0, description: `Unknown defender #${defenderInput.speciesId}` };
+    return { rolls: [], min: 0, max: 0, koPct: 0, defenderHp: 0, description: `Unknown defender #${defenderInput.speciesId}` };
   }
   if (!moveData) {
-    return { rolls: [], min: 0, max: 0, koPct: 0, description: `Unknown move #${moveInput.moveId}` };
+    return { rolls: [], min: 0, max: 0, koPct: 0, defenderHp: 0, description: `Unknown move #${moveInput.moveId}` };
   }
+
+  // Defender max HP (used for KO% and the HP/% display)
+  const defenderHp = resolveStat('hp', defenderData, defenderInput);
 
   // Resolve stats
   const isPhysical = moveData.category === 'physical';
@@ -144,6 +147,7 @@ export function calculate(
       min: 0,
       max: 0,
       koPct: 0,
+      defenderHp,
       description: `${attackerData.name} ${moveData.name} has no effect on ${defenderData.name}!`,
     };
   }
@@ -160,13 +164,12 @@ export function calculate(
   const max = rolls[rolls.length - 1];
 
   // Defender HP for KO calc
-  const defenderHp = resolveStat('hp', defenderData, defenderInput);
   const koPct = calcKoPct(rolls, defenderHp);
 
   // Build description
   const description = buildDescription(attackerData, defenderData, moveData, attackerInput);
 
-  return { rolls, min, max, koPct, description };
+  return { rolls, min, max, koPct, defenderHp, description };
 }
 
 // Re-export types for consumers

@@ -1,5 +1,5 @@
 // PokeCalc — Damage result display
-// Shows min/max damage, all 16 rolls, and KO percentage
+// Shows min/max damage (with % of defender HP), all 16 rolls, and KO percentage
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -16,7 +16,8 @@ interface DamageResultProps {
  * Damage result display panel.
  * Shows:
  * - Description line (e.g. "Garchomp Earthquake vs. Heatran")
- * - Min — Max damage range
+ * - Min — Max damage range with % of the defender's max HP
+ * - Defender's max HP
  * - KO percentage with visual bar
  * - All 16 damage rolls in a grid
  */
@@ -44,6 +45,9 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
   }
 
   const koColor = result.koPct >= 100 ? '#FF4444' : result.koPct >= 50 ? '#FFaa00' : result.koPct > 0 ? '#FFD700' : colors.tabIconDefault;
+  const defenderHp = result.defenderHp ?? 0;
+  const minPct = defenderHp > 0 ? Math.round((result.min / defenderHp) * 100) : 0;
+  const maxPct = defenderHp > 0 ? Math.round((result.max / defenderHp) * 100) : 0;
 
   return (
     <View style={[styles.container, { borderColor: colors.tabIconDefault + '30' }]}>
@@ -57,6 +61,13 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
         </Text>
         <Text style={[styles.damageLabel, { color: colors.tabIconDefault }]}>{UI.result.damage}</Text>
       </View>
+
+      {/* Defender HP + damage as % of max HP */}
+      {defenderHp > 0 && (
+        <Text style={[styles.hpText, { color: colors.tabIconDefault }]}>
+          {UI.result.defenderHp}: {defenderHp} {UI.result.hpUnit} · {minPct}–{maxPct}% {UI.result.hpPercent}
+        </Text>
+      )}
 
       {/* KO% */}
       <View style={styles.koSection}>
@@ -132,6 +143,12 @@ const styles = StyleSheet.create({
   },
   damageLabel: {
     fontSize: 13,
+  },
+  hpText: {
+    fontSize: 13,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+    marginTop: -4,
   },
   koSection: {
     gap: 6,
