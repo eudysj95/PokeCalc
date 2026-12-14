@@ -21,10 +21,10 @@ export interface CalculatorState {
   result: DamageResult | null;
 }
 
-// Default attacker/defender with sensible defaults (level 100, no EVs/IVs)
+// Default attacker/defender — level 50, the standard for PokeMMO PvP
 const defaultAttacker: PokemonInput = {
   speciesId: 0,
-  level: 100,
+  level: 50,
   nature: 'hardy',
   evs: {},
   ivs: {},
@@ -32,7 +32,7 @@ const defaultAttacker: PokemonInput = {
 
 const defaultDefender: PokemonInput = {
   speciesId: 0,
-  level: 100,
+  level: 50,
   nature: 'hardy',
   evs: {},
   ivs: {},
