@@ -15,7 +15,7 @@ import { OverlayProvider } from './OverlayContext';
 import CalculatorPanel from '../components/CalculatorPanel';
 import Colors from '@/constants/Colors';
 // Bump on every overlay fix round — proves which code the device runs.
-const CODE_VERSION = 'r4';
+const CODE_VERSION = 'r5';
 console.log(`[OverlayBubble] code ${CODE_VERSION} loaded`);
 
 import { useColorScheme } from '@/components/useColorScheme';
@@ -123,12 +123,21 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
   }, [expanded]);
 
   useEffect(() => {
-    try {
-      setBubbleFocusable(bubbleId, expanded);
-    } catch (e) {
-      console.log('[OverlayBubble] setBubbleFocusable failed:', String(e));
-    }
+    const applyFocusable = () => {
+      try {
+        setBubbleFocusable(bubbleId, expanded);
+      } catch (e) {
+        console.log('[OverlayBubble] setBubbleFocusable failed:', String(e));
+      }
+    };
+    applyFocusable();
+    // The first native pass runs while the size animation still reports the
+    // collapsed view, so the window never re-measures the expanded content —
+    // the first tap "does nothing" until a drag forces another updateViewLayout.
+    // A delayed second pass resizes the window right after the animation.
+    const relayoutTimer = setTimeout(applyFocusable, 350);
     return () => {
+      clearTimeout(relayoutTimer);
       try {
         setBubbleFocusable(bubbleId, false);
       } catch (e) {
