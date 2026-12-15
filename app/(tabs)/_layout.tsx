@@ -35,6 +35,23 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="teams"
+        options={{
+          title: UI.tabs.teams,
+          tabBarIcon: ({ color }) => (
+            <SymbolView
+              name={{
+                ios: 'person.3',
+                android: 'people',
+                web: 'people',
+              }}
+              tintColor={color}
+              size={28}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="sets"
         options={{
           title: UI.tabs.sets,
