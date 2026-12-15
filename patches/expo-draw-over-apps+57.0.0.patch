@@ -80,6 +80,19 @@ index cbb156a..1693541 100644
      const val BUBBLE_COMPONENT_NAME = "ExpoDrawOverAppsBubble"
      private const val DEFAULT_BUBBLE_ID = "default"
      private const val MAX_BUBBLE_ID_LENGTH = 80
+diff --git a/node_modules/expo-draw-over-apps/build/ExpoDrawOverAppsWindowContainers.js b/node_modules/expo-draw-over-apps/build/ExpoDrawOverAppsWindowContainers.js
+index d83bac2..587f987 100644
+--- a/node_modules/expo-draw-over-apps/build/ExpoDrawOverAppsWindowContainers.js
++++ b/node_modules/expo-draw-over-apps/build/ExpoDrawOverAppsWindowContainers.js
+@@ -98,7 +98,7 @@ export function ReactNativeWindowContainer({ children, width, height, borderRadi
+     const resolvedColorScheme = useResolvedColorScheme(colorScheme);
+     const surfaceColor = getSurfaceColor(backgroundColor, style, resolvedColorScheme);
+     const animatedStyle = useWindowAnimatedStyle(style, width, height, borderRadius, animationConfig);
+-    return (_jsx(Animated.View, { ...viewProps, ...getNativeWindProps(className), collapsable: false, renderToHardwareTextureAndroid: true, needsOffscreenAlphaCompositing: true, style: [styles.windowSurface, { backgroundColor: surfaceColor }, style, animatedStyle], children: _jsx(View, { ...getNativeWindProps(contentClassName), style: [styles.contentContainer, contentContainerStyle], children: children }) }));
++    return (_jsx(Animated.View, { ...viewProps, ...getNativeWindProps(className), collapsable: false, renderToHardwareTextureAndroid: false, needsOffscreenAlphaCompositing: false, style: [styles.windowSurface, { backgroundColor: surfaceColor }, style, animatedStyle], children: _jsx(View, { ...getNativeWindProps(contentClassName), style: [styles.contentContainer, contentContainerStyle], children: children }) }));
+ }
+ /**
+  * SDK 56+ native floating-window container with React Native children.
 diff --git a/node_modules/expo-draw-over-apps/build/index.d.ts b/node_modules/expo-draw-over-apps/build/index.d.ts
 index c795db9..b53ce56 100644
 --- a/node_modules/expo-draw-over-apps/build/index.d.ts
