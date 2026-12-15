@@ -311,7 +311,8 @@ export default function StatInputs({
         </View>
       </View>
 
-      {/* Combat stages */}
+      {/* Combat stages — hidden when no handler (e.g. team set editor) */}
+      {onStageChange && (
       <View style={styles.statSection}>
         <Text style={[styles.statSectionTitle, { color: colors.text }]}>{UI.stats.stages}</Text>
         <View style={styles.statGrid}>
@@ -369,6 +370,7 @@ export default function StatInputs({
           })}
         </View>
       </View>
+      )}
 
       {/* Status condition */}
       {onStatusChange && (

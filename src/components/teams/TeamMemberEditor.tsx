@@ -1,0 +1,301 @@
+// PokeCalc — Team member editor
+// Modal form to register one Pokemon slot of a team: species, set stats
+// (level/nature/EVs/IVs/item/ability) and its 4 moves.
+
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  View,
+  Text,
+  Modal,
+  TouchableOpacity,
+  ScrollView,
+  StyleSheet,
+} from 'react-native';
+import type { NatureName, StatName, PokemonInput, MoveInput } from '../../engine/types';
+import { lookupPokemon } from '../../data/pokemon';
+import { MAX_TEAM_MOVES, saveTeamMember, type TeamMember } from '../../storage/teams';
+import PokemonSelector from '../PokemonSelector';
+import StatInputs from '../StatInputs';
+import MovePicker from '../MovePicker';
+import { UI } from '../../i18n/es';
+import Colors from '@/constants/Colors';
+import { useColorScheme } from '@/components/useColorScheme';
+
+interface TeamMemberEditorProps {
+  visible: boolean;
+  teamId: number;
+  /** Slot being edited (1..6). */
+  slot: number;
+  /** Existing member for the slot, or null when adding a new one. */
+  initialMember: TeamMember | null;
+  onClose: () => void;
+}
+
+interface EditorState {
+  speciesId: number;
+  level: number;
+  nature: NatureName;
+  evs: Partial<Record<StatName, number>>;
+  ivs: Partial<Record<StatName, number>>;
+  item: string;
+  ability: string;
+  moves: number[];
+}
+
+const EMPTY_STATE: EditorState = {
+  speciesId: 0,
+  level: 50,
+  nature: 'hardy',
+  evs: {},
+  ivs: {},
+  item: '',
+  ability: '',
+  moves: [0, 0, 0, 0],
+};
+
+function toEditorState(member: TeamMember | null): EditorState {
+  if (!member) return { ...EMPTY_STATE, moves: [0, 0, 0, 0] };
+  const moves = [...member.moves.map((m) => m.moveId)];
+  while (moves.length < MAX_TEAM_MOVES) moves.push(0);
+  return {
+    speciesId: member.pokemon.speciesId,
+    level: member.pokemon.level,
+    nature: member.pokemon.nature,
+    evs: { ...member.pokemon.evs },
+    ivs: { ...member.pokemon.ivs },
+    item: member.pokemon.item ?? '',
+    ability: member.pokemon.ability ?? '',
+    moves: moves.slice(0, MAX_TEAM_MOVES),
+  };
+}
+
+export default function TeamMemberEditor({
+  visible,
+  teamId,
+  slot,
+  initialMember,
+  onClose,
+}: TeamMemberEditorProps) {
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme];
+  const [state, setState] = useState<EditorState>(() => toEditorState(initialMember));
+
+  // Re-hydrate every time the modal opens (slot or member may differ).
+  useEffect(() => {
+    if (visible) setState(toEditorState(initialMember));
+  }, [visible, initialMember]);
+
+  const species = state.speciesId > 0 ? lookupPokemon(state.speciesId) : undefined;
+
+  const learnset = useMemo(
+    () => (species && species.learnset.length > 0 ? new Set(species.learnset) : undefined),
+    [species],
+  );
+
+  const handleSpeciesSelect = useCallback((pokemon: { id: number; abilities: string[] }) => {
+    setState((prev) => ({
+      ...prev,
+      speciesId: pokemon.id,
+      // Default to the species' first ability so no stale ability carries over.
+      ability: pokemon.abilities[0] ?? '',
+      moves: [0, 0, 0, 0],
+    }));
+  }, []);
+
+  const handleMoveSelect = useCallback((index: number, moveId: number) => {
+    setState((prev) => {
+      const moves = [...prev.moves];
+      moves[index] = moveId;
+      return { ...prev, moves };
+    });
+  }, []);
+
+  const handleSave = useCallback(() => {
+    if (state.speciesId === 0) return;
+    const pokemon: PokemonInput = {
+      speciesId: state.speciesId,
+      level: state.level,
+      nature: state.nature,
+      evs: state.evs,
+      ivs: state.ivs,
+      ...(state.item ? { item: state.item } : {}),
+      ...(state.ability ? { ability: state.ability } : {}),
+    };
+    const moves: MoveInput[] = state.moves
+      .filter((id) => id > 0)
+      .map((moveId) => ({ moveId }));
+    saveTeamMember(teamId, slot, { pokemon, moves });
+    onClose();
+  }, [state, teamId, slot, onClose]);
+
+  const canSave = state.speciesId > 0;
+
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={[styles.header, { borderBottomColor: colors.tabIconDefault + '30' }]}>
+          <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Text style={[styles.headerAction, { color: colors.tabIconDefault }]}>
+              {UI.teams.cancel}
+            </Text>
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
+            {initialMember ? UI.teams.editorEdit : UI.teams.editorNew}
+            {' · '}
+            {UI.teams.slotLabel.replace('{n}', String(slot))}
+          </Text>
+          <TouchableOpacity
+            onPress={handleSave}
+            disabled={!canSave}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Text
+              style={[
+                styles.headerAction,
+                { color: canSave ? colors.tint : colors.tabIconDefault + '60', fontWeight: '700' },
+              ]}
+            >
+              {UI.teams.save}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          {!canSave && (
+            <Text style={[styles.hint, { color: colors.tabIconDefault }]}>
+              {UI.teams.noSpecies}
+            </Text>
+          )}
+
+          <PokemonSelector
+            selectedId={state.speciesId}
+            onSelect={handleSpeciesSelect}
+            placeholder={UI.calculator.searchAttacker}
+          />
+
+          {canSave && species && (
+            <>
+              <StatInputs
+                label=""
+                level={state.level}
+                nature={state.nature}
+                evs={state.evs}
+                ivs={state.ivs}
+                item={state.item}
+                ability={state.ability}
+                abilities={species.abilities}
+                onLevelChange={(level) => setState((prev) => ({ ...prev, level }))}
+                onNatureChange={(nature) => setState((prev) => ({ ...prev, nature }))}
+                onEVChange={(stat, value) =>
+                  setState((prev) => ({ ...prev, evs: { ...prev.evs, [stat]: value } }))
+                }
+                onIVChange={(stat, value) =>
+                  setState((prev) => ({ ...prev, ivs: { ...prev.ivs, [stat]: value } }))
+                }
+                onItemChange={(item) => setState((prev) => ({ ...prev, item }))}
+                onAbilityChange={(ability) => setState((prev) => ({ ...prev, ability }))}
+              />
+
+              <View style={styles.movesSection}>
+                <Text style={[styles.movesTitle, { color: colors.text }]}>
+                  {UI.teams.movesSection}
+                </Text>
+                {state.moves.map((moveId, index) => (
+                  <View key={index} style={styles.moveRow}>
+                    <View style={styles.movePicker}>
+                      <Text style={[styles.moveSlotLabel, { color: colors.tabIconDefault }]}>
+                        {UI.teams.moveSlot.replace('{n}', String(index + 1))}
+                      </Text>
+                      <MovePicker
+                        selectedId={moveId}
+                        isStar={false}
+                        onSelect={(move) => handleMoveSelect(index, move.id)}
+                        placeholder={UI.calculator.searchMove}
+                        learnset={learnset}
+                      />
+                    </View>
+                    {moveId > 0 && (
+                      <TouchableOpacity
+                        style={styles.clearMove}
+                        onPress={() => handleMoveSelect(index, 0)}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityLabel={UI.teams.clearMove}
+                      >
+                        <Text style={[styles.clearMoveText, { color: '#FF4444' }]}>×</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                ))}
+              </View>
+            </>
+          )}
+        </ScrollView>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  headerTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  headerAction: {
+    fontSize: 14,
+  },
+  content: {
+    padding: 16,
+    gap: 16,
+    paddingBottom: 48,
+  },
+  hint: {
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  movesSection: {
+    gap: 10,
+  },
+  movesTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+  },
+  moveRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
+  },
+  movePicker: {
+    flex: 1,
+    gap: 4,
+  },
+  moveSlotLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  clearMove: {
+    paddingBottom: 12,
+    paddingHorizontal: 6,
+  },
+  clearMoveText: {
+    fontSize: 22,
+    lineHeight: 24,
+    fontWeight: '700',
+  },
+});
