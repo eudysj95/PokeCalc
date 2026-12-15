@@ -49,13 +49,15 @@ interface ChipRowProps {
   options: { key: string; label: string }[];
   isActive: (key: string) => boolean;
   onPress: (key: string) => void;
-  tint: string;
-  textColor: string;
-  borderColor: string;
+  colors: (typeof Colors)['light'];
 }
 
-/** Horizontal chip selector shared by field and Hidden Power rows. */
-function ChipRow({ options, isActive, onPress, tint, textColor, borderColor }: ChipRowProps) {
+/**
+ * Horizontal chip selector shared by field and Hidden Power rows.
+ * Active text uses the palette background: in dark mode tint is #fff, so a
+ * hardcoded white label would be invisible on the active chip.
+ */
+function ChipRow({ options, isActive, onPress, colors }: ChipRowProps) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       {options.map((opt) => {
@@ -66,13 +68,13 @@ function ChipRow({ options, isActive, onPress, tint, textColor, borderColor }: C
             style={[
               styles.chip,
               {
-                backgroundColor: active ? tint : 'transparent',
-                borderColor: active ? tint : borderColor,
+                backgroundColor: active ? colors.tint : 'transparent',
+                borderColor: active ? colors.tint : colors.tabIconDefault + '40',
               },
             ]}
           >
             <Text
-              style={[styles.chipText, { color: active ? '#fff' : textColor }]}
+              style={[styles.chipText, { color: active ? colors.background : colors.text }]}
               onPress={() => onPress(opt.key)}
             >
               {opt.label}
@@ -304,9 +306,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
               options={HIDDEN_POWER_TYPES.map((t) => ({ key: t, label: trType(t) }))}
               isActive={(key) => state.move.hiddenPowerType === key}
               onPress={(key) => setMove({ hiddenPowerType: key as TypeName })}
-              tint={colors.tint}
-              textColor={colors.text}
-              borderColor={colors.tabIconDefault + '40'}
+              colors={colors}
             />
           </View>
         )}
@@ -326,9 +326,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             onPress={(key) =>
               setField({ weather: key === 'none' ? undefined : (key as Weather) })
             }
-            tint={colors.tint}
-            textColor={colors.text}
-            borderColor={colors.tabIconDefault + '40'}
+            colors={colors}
           />
           {state.field.weather === 'hail' && (
             <Text style={[styles.chipNote, { color: colors.tabIconDefault }]}>
@@ -347,9 +345,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             onPress={(key) =>
               setField({ terrain: key === 'none' ? undefined : (key as Terrain) })
             }
-            tint={colors.tint}
-            textColor={colors.text}
-            borderColor={colors.tabIconDefault + '40'}
+            colors={colors}
           />
         </View>
 
@@ -371,9 +367,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
                 defenderSide: { ...state.field.defenderSide, [k]: !state.field.defenderSide[k] },
               });
             }}
-            tint={colors.tint}
-            textColor={colors.text}
-            borderColor={colors.tabIconDefault + '40'}
+            colors={colors}
           />
         </View>
 
@@ -408,9 +402,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
                 });
               }
             }}
-            tint={colors.tint}
-            textColor={colors.text}
-            borderColor={colors.tabIconDefault + '40'}
+            colors={colors}
           />
         </View>
       </View>

@@ -10,9 +10,11 @@ import {
   Text,
   StyleSheet,
   Keyboard,
+  ScrollView,
 } from 'react-native';
 import { UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
+import { useIsOverlay } from '../overlay/OverlayContext';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -58,6 +60,7 @@ export default function SearchPicker({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
+  const isOverlay = useIsOverlay();
 
   const selected: PickerOption | null = value
     ? options.find((o) => o.name === value) ?? { name: value }
@@ -181,10 +184,11 @@ export default function SearchPicker({
       )}
 
       {showDropdown && (
-        <View
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
           style={[
             styles.dropdown,
-            dropUp ? styles.dropdownUp : styles.dropdownDown,
+            isOverlay || dropUp ? styles.dropdownUp : styles.dropdownDown,
             { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
           ]}
         >
@@ -207,7 +211,7 @@ export default function SearchPicker({
               ) : null}
             </TouchableOpacity>
           ))}
-        </View>
+        </ScrollView>
       )}
     </View>
   );

@@ -229,7 +229,7 @@ export default function StatInputs({
                 <Text
                   style={[
                     styles.natureChipText,
-                    { color: nature === opt.value ? '#fff' : colors.text },
+                    { color: nature === opt.value ? colors.background : colors.text },
                   ]}
                   onPress={() => onNatureChange(opt.value as NatureName)}
                 >
@@ -388,15 +388,15 @@ export default function StatInputs({
                     },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.natureChipText,
-                      { color: active ? '#fff' : colors.text },
-                    ]}
-                    onPress={() =>
-                      onStatusChange(opt.value === 'none' ? undefined : (opt.value as StatusName))
-                    }
-                  >
+            <Text
+              style={[
+                styles.natureChipText,
+                { color: active ? colors.background : colors.text },
+              ]}
+              onPress={() =>
+                onStatusChange(opt.value === 'none' ? undefined : (opt.value as StatusName))
+              }
+            >
                     {opt.label}
                   </Text>
                 </View>

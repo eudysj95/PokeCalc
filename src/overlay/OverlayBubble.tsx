@@ -3,16 +3,21 @@
 // separate React root that floats over other apps).
 // Collapsed: a small "PC" bubble. Expanded: the calculator in a window.
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   ReactNativeWindowContainer,
   setBubbleFocusable,
   type BubbleRendererProps,
 } from 'expo-draw-over-apps';
 import { CalculatorProvider } from '../context/CalculatorContext';
+import { OverlayProvider } from './OverlayContext';
 import CalculatorPanel from '../components/CalculatorPanel';
 import Colors from '@/constants/Colors';
+// Bump on every overlay fix round — proves which code the device runs.
+const CODE_VERSION = 'r4';
+console.log(`[OverlayBubble] code ${CODE_VERSION} loaded`);
+
 import { useColorScheme } from '@/components/useColorScheme';
 
 const BUBBLE_SIZE = 56;
@@ -29,7 +34,16 @@ const BRAND_BLUE = '#2f95dc';
  */
 function BubbleContent({ onPress }: { onPress: () => void }) {
   return (
-    <TouchableOpacity style={styles.bubbleTouch} onPress={onPress} activeOpacity={0.85}>
+    <TouchableOpacity
+      style={styles.bubbleTouch}
+      onPressIn={() => console.log('[OverlayBubble] onPressIn')}
+      onPressOut={() => console.log('[OverlayBubble] onPressOut')}
+      onPress={() => {
+        console.log('[OverlayBubble] TouchableOpacity onPress fired');
+        onPress();
+      }}
+      activeOpacity={0.85}
+    >
       <Text style={styles.bubbleText}>PC</Text>
     </TouchableOpacity>
   );
@@ -97,12 +111,45 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
   // The expanded calculator needs a focusable window so TextInputs can show
   // the soft keyboard; the collapsed bubble must stay non-focusable so it
   // never steals focus from the game behind it.
+  //
+  // The native action goes through startService, which Android12+ rejects
+  // while the app is backgrounded (BackgroundServiceStartNotAllowedException)
+  // — the overlay is used precisely while backgrounded, so failures are
+  // expected and swallowed here, then re-applied when the app returns to
+  // the foreground (AppState listener below).
+  const expandedRef = useRef(expanded);
   useEffect(() => {
-    setBubbleFocusable(bubbleId, expanded);
+    expandedRef.current = expanded;
+  }, [expanded]);
+
+  useEffect(() => {
+    try {
+      setBubbleFocusable(bubbleId, expanded);
+    } catch (e) {
+      console.log('[OverlayBubble] setBubbleFocusable failed:', String(e));
+    }
     return () => {
-      setBubbleFocusable(bubbleId, false);
+      try {
+        setBubbleFocusable(bubbleId, false);
+      } catch (e) {
+        console.log('[OverlayBubble] setBubbleFocusable cleanup failed:', String(e));
+      }
     };
   }, [bubbleId, expanded]);
+
+  // Self-heal: re-apply the desired focusable state whenever the app is back
+  // in the foreground (service starts are allowed then).
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') return;
+      try {
+        setBubbleFocusable(bubbleId, expandedRef.current);
+      } catch (e) {
+        console.log('[OverlayBubble] setBubbleFocusable re-apply failed:', String(e));
+      }
+    });
+    return () => sub.remove();
+  }, [bubbleId]);
 
   const handleExpand = useCallback(() => setExpanded(true), []);
   const handleMinimize = useCallback(() => setExpanded(false), []);
@@ -129,9 +176,11 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
             onClose={close}
           />
           <View style={[styles.calculator, { backgroundColor: colors.background }]}>
-            <CalculatorProvider>
-              <CalculatorPanel />
-            </CalculatorProvider>
+            <OverlayProvider>
+              <CalculatorProvider>
+                <CalculatorPanel />
+              </CalculatorProvider>
+            </OverlayProvider>
           </View>
         </View>
       ) : (

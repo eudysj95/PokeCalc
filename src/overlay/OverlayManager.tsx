@@ -93,7 +93,9 @@ export async function showOverlay(): Promise<boolean> {
   }
 
   try {
-    return await showBubble(OVERLAY_BUBBLE_ID, { edgeHideEnabled: true });
+    // edgeHideEnabled off: docking to the screen edge consumed the first tap
+    // (restore-dock gesture) so the bubble seemed to ignore the first touch.
+    return await showBubble(OVERLAY_BUBBLE_ID, { edgeHideEnabled: false });
   } catch {
     return false;
   }

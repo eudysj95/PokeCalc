@@ -9,11 +9,13 @@ import {
   Text,
   StyleSheet,
   Keyboard,
+  ScrollView,
 } from 'react-native';
 import { searchMoves, getAllMoves, hasStarVariant, getStarMoves } from '../data/moves';
 import { MoveData, TypeName } from '../engine/types';
 import { trMove, trType, trCategory, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
+import { useIsOverlay } from '../overlay/OverlayContext';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -68,6 +70,7 @@ export default function MovePicker({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
+  const isOverlay = useIsOverlay();
 
   const selectedMove = selectedId > 0 ? getAllMoves().find((m) => m.id === selectedId) : null;
   const effectiveMove = selectedMove
@@ -168,10 +171,11 @@ export default function MovePicker({
 
       {/* Autocomplete dropdown */}
       {showDropdown && (
-        <View
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
           style={[
             styles.dropdown,
-            dropUp ? styles.dropdownUp : styles.dropdownDown,
+            isOverlay || dropUp ? styles.dropdownUp : styles.dropdownDown,
             { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
           ]}
         >
@@ -193,7 +197,7 @@ export default function MovePicker({
               </Text>
             </TouchableOpacity>
           ))}
-        </View>
+        </ScrollView>
       )}
     </View>
   );
