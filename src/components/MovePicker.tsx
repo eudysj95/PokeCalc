@@ -1,7 +1,7 @@
 // PokeCalc — Move selector with type/power display
 // Uses the data layer's searchMoves for lookup
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   TextInput,
@@ -15,6 +15,7 @@ import { searchMoves, getAllMoves, hasStarVariant, getStarMoves } from '../data/
 import { MoveData, TypeName } from '../engine/types';
 import { trMove, trType, trCategory, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
+import { useOverlayDropUp } from '../hooks/useOverlayDropUp';
 import { useIsOverlay } from '../overlay/OverlayContext';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -70,6 +71,8 @@ export default function MovePicker({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
+  const { overlayDropUp, repositionOverlay } = useOverlayDropUp(inputRef);
+  const containerRef = useRef<View>(null);
   const isOverlay = useIsOverlay();
 
   const selectedMove = selectedId > 0 ? getAllMoves().find((m) => m.id === selectedId) : null;
@@ -103,10 +106,11 @@ export default function MovePicker({
   const handleFocus = useCallback(() => {
     setIsFocused(true);
     onDropdownFocus();
+    repositionOverlay();
     if (query.length > 0) {
       setResults(searchMoves(query, learnset));
     }
-  }, [query, onDropdownFocus, learnset]);
+  }, [query, onDropdownFocus, repositionOverlay, learnset]);
 
   const handleBlur = useCallback(() => {
     setTimeout(() => setIsFocused(false), 150);
@@ -115,7 +119,7 @@ export default function MovePicker({
   const showDropdown = isFocused && results.length > 0;
 
   return (
-    <View style={styles.container}>
+    <View ref={containerRef} style={styles.container}>
       {/* Display selected move or search input */}
       {effectiveMove && !isFocused ? (
         <TouchableOpacity
@@ -173,9 +177,19 @@ export default function MovePicker({
       {showDropdown && (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          onLayout={(e) => {
+            console.log(
+              `[MOVE-DBG] dropdown layout x=${Math.round(e.nativeEvent.layout.x)} y=${Math.round(e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
+            );
+            containerRef.current?.measureInWindow((cx, cy) =>
+              console.log(
+                `[MOVE-DBG] dropdown inWindow x=${Math.round(cx + e.nativeEvent.layout.x)} y=${Math.round(cy + e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
+              ),
+            );
+          }}
           style={[
             styles.dropdown,
-            isOverlay || dropUp ? styles.dropdownUp : styles.dropdownDown,
+            (isOverlay ? overlayDropUp : dropUp) ? styles.dropdownUp : styles.dropdownDown,
             { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
           ]}
         >

@@ -1,7 +1,7 @@
 // PokeCalc — Searchable Pokemon picker with autocomplete
 // Uses the data layer's searchPokemon for <200ms lookup
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   TextInput,
@@ -15,10 +15,11 @@ import { searchPokemon, getAllPokemon } from '../data/pokemon';
 import { PokemonData } from '../engine/types';
 import { trType, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
+import { useOverlayDropUp } from '../hooks/useOverlayDropUp';
 import { useIsOverlay } from '../overlay/OverlayContext';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-const CODE_VERSION = 'r4';
+const CODE_VERSION = 'r5';
 console.log(`[PKSEL-DBG] code ${CODE_VERSION} loaded`);
 
 
@@ -47,6 +48,8 @@ export default function PokemonSelector({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
+  const { overlayDropUp, repositionOverlay } = useOverlayDropUp(inputRef);
+  const containerRef = useRef<View>(null);
   const isOverlay = useIsOverlay();
 
   // Selected Pokemon name for display
@@ -79,10 +82,16 @@ export default function PokemonSelector({
     console.log('[PKSEL-DBG] focus');
     setIsFocused(true);
     onDropdownFocus();
+    repositionOverlay();
+    inputRef.current?.measureInWindow((x, y, w, h) =>
+      console.log(
+        `[PKSEL-DBG] input inWindow x=${Math.round(x)} y=${Math.round(y)} w=${Math.round(w)} h=${Math.round(h)}`,
+      ),
+    );
     if (query.length > 0) {
       setResults(searchPokemon(query));
     }
-  }, [query, onDropdownFocus]);
+  }, [query, onDropdownFocus, repositionOverlay, inputRef]);
 
   const handleBlur = useCallback(() => {
     console.log('[PKSEL-DBG] blur');
@@ -95,7 +104,7 @@ export default function PokemonSelector({
 
 
   return (
-    <View style={styles.container}>
+    <View ref={containerRef} style={styles.container}>
       {/* Display selected Pokemon or search input */}
       {selectedPokemon && !isFocused ? (
         <TouchableOpacity
@@ -143,14 +152,19 @@ export default function PokemonSelector({
       {showDropdown && (
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          onLayout={(e) =>
+          onLayout={(e) => {
             console.log(
               `[PKSEL-DBG] dropdown layout x=${Math.round(e.nativeEvent.layout.x)} y=${Math.round(e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
-            )
-          }
+            );
+            containerRef.current?.measureInWindow((cx, cy) =>
+              console.log(
+                `[PKSEL-DBG] dropdown inWindow x=${Math.round(cx + e.nativeEvent.layout.x)} y=${Math.round(cy + e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
+              ),
+            );
+          }}
           style={[
             styles.dropdown,
-            isOverlay || dropUp ? styles.dropdownUp : styles.dropdownDown,
+            (isOverlay ? overlayDropUp : dropUp) ? styles.dropdownUp : styles.dropdownDown,
             { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
           ]}
         >
