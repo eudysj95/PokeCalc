@@ -15,7 +15,6 @@ import { searchMoves, getAllMoves, hasStarVariant, getStarMoves } from '../data/
 import { MoveData, TypeName } from '../engine/types';
 import { trMove, trType, trCategory, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
-import { useOverlayDropUp } from '../hooks/useOverlayDropUp';
 import { useIsOverlay } from '../overlay/OverlayContext';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -71,7 +70,6 @@ export default function MovePicker({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
-  const { overlayDropUp, repositionOverlay } = useOverlayDropUp(inputRef);
   const containerRef = useRef<View>(null);
   const isOverlay = useIsOverlay();
 
@@ -106,17 +104,35 @@ export default function MovePicker({
   const handleFocus = useCallback(() => {
     setIsFocused(true);
     onDropdownFocus();
-    repositionOverlay();
     if (query.length > 0) {
       setResults(searchMoves(query, learnset));
     }
-  }, [query, onDropdownFocus, repositionOverlay, learnset]);
+  }, [query, onDropdownFocus, learnset]);
 
   const handleBlur = useCallback(() => {
     setTimeout(() => setIsFocused(false), 150);
   }, []);
 
   const showDropdown = isFocused && results.length > 0;
+
+  const resultRows = results.map((item) => (
+    <TouchableOpacity
+      key={item.isStar ? `star-${item.id}` : item.id.toString()}
+      style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+      onPress={() => handleSelect(item)}
+      activeOpacity={0.6}
+    >
+      <View style={styles.resultRow}>
+        <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[item.type] }]}>
+          <Text style={styles.typeText}>{trType(item.type)}</Text>
+        </View>
+        <Text style={[styles.resultName, { color: colors.text }]}>{trMove(item.name)}</Text>
+      </View>
+      <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
+        {item.basePower} BP · {trCategory(item.category)}
+      </Text>
+    </TouchableOpacity>
+  ));
 
   return (
     <View ref={containerRef} style={styles.container}>
@@ -173,10 +189,10 @@ export default function MovePicker({
         />
       )}
 
-      {/* Autocomplete dropdown */}
-      {showDropdown && (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
+      {/* Results — inline in the overlay (absolute lists get clipped there),
+          floating dropdown in the main app. */}
+      {showDropdown && isOverlay && (
+        <View
           onLayout={(e) => {
             console.log(
               `[MOVE-DBG] dropdown layout x=${Math.round(e.nativeEvent.layout.x)} y=${Math.round(e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
@@ -188,29 +204,23 @@ export default function MovePicker({
             );
           }}
           style={[
-            styles.dropdown,
-            (isOverlay ? overlayDropUp : dropUp) ? styles.dropdownUp : styles.dropdownDown,
+            styles.dropdownInline,
             { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
           ]}
         >
-          {results.map((item) => (
-            <TouchableOpacity
-              key={item.isStar ? `star-${item.id}` : item.id.toString()}
-              style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
-              onPress={() => handleSelect(item)}
-              activeOpacity={0.6}
-            >
-              <View style={styles.resultRow}>
-                <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[item.type] }]}>
-                  <Text style={styles.typeText}>{trType(item.type)}</Text>
-                </View>
-                <Text style={[styles.resultName, { color: colors.text }]}>{trMove(item.name)}</Text>
-              </View>
-              <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
-                {item.basePower} BP · {trCategory(item.category)}
-              </Text>
-            </TouchableOpacity>
-          ))}
+          {resultRows}
+        </View>
+      )}
+      {showDropdown && !isOverlay && (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={[
+            styles.dropdown,
+            dropUp ? styles.dropdownUp : styles.dropdownDown,
+            { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
+          ]}
+        >
+          {resultRows}
         </ScrollView>
       )}
     </View>
@@ -276,6 +286,13 @@ const styles = StyleSheet.create({
     maxHeight: 200,
     overflow: 'hidden',
     zIndex: 10,
+  },
+  dropdownInline: {
+    marginTop: 4,
+    borderWidth: 1,
+    borderRadius: 8,
+    maxHeight: 200,
+    overflow: 'hidden',
   },
   dropdownDown: {
     top: '100%',

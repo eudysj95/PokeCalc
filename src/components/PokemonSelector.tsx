@@ -15,11 +15,10 @@ import { searchPokemon, getAllPokemon } from '../data/pokemon';
 import { PokemonData } from '../engine/types';
 import { trType, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
-import { useOverlayDropUp } from '../hooks/useOverlayDropUp';
 import { useIsOverlay } from '../overlay/OverlayContext';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-const CODE_VERSION = 'r5';
+const CODE_VERSION = 'r6';
 console.log(`[PKSEL-DBG] code ${CODE_VERSION} loaded`);
 
 
@@ -48,7 +47,6 @@ export default function PokemonSelector({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
-  const { overlayDropUp, repositionOverlay } = useOverlayDropUp(inputRef);
   const containerRef = useRef<View>(null);
   const isOverlay = useIsOverlay();
 
@@ -82,7 +80,6 @@ export default function PokemonSelector({
     console.log('[PKSEL-DBG] focus');
     setIsFocused(true);
     onDropdownFocus();
-    repositionOverlay();
     inputRef.current?.measureInWindow((x, y, w, h) =>
       console.log(
         `[PKSEL-DBG] input inWindow x=${Math.round(x)} y=${Math.round(y)} w=${Math.round(w)} h=${Math.round(h)}`,
@@ -91,7 +88,7 @@ export default function PokemonSelector({
     if (query.length > 0) {
       setResults(searchPokemon(query));
     }
-  }, [query, onDropdownFocus, repositionOverlay, inputRef]);
+  }, [query, onDropdownFocus, inputRef]);
 
   const handleBlur = useCallback(() => {
     console.log('[PKSEL-DBG] blur');
@@ -101,6 +98,20 @@ export default function PokemonSelector({
 
   const showDropdown = isFocused && results.length > 0;
   console.log(`[PKSEL-DBG] render focused=${isFocused} results=${results.length} show=${showDropdown} overlay=${isOverlay}`);
+
+  const resultRows = results.map((item) => (
+    <TouchableOpacity
+      key={item.id.toString()}
+      style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+      onPress={() => handleSelect(item)}
+      activeOpacity={0.6}
+    >
+      <Text style={[styles.resultName, { color: colors.text }]}>{item.nameEs ?? item.name}</Text>
+      <Text style={[styles.resultTypes, { color: colors.tabIconDefault }]}>
+        {item.types.map(trType).join(' / ')}
+      </Text>
+    </TouchableOpacity>
+  ));
 
 
   return (
@@ -148,10 +159,10 @@ export default function PokemonSelector({
         />
       )}
 
-      {/* Autocomplete dropdown */}
-      {showDropdown && (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
+      {/* Results — inline in the overlay (absolute lists get clipped there),
+          floating dropdown in the main app. */}
+      {showDropdown && isOverlay && (
+        <View
           onLayout={(e) => {
             console.log(
               `[PKSEL-DBG] dropdown layout x=${Math.round(e.nativeEvent.layout.x)} y=${Math.round(e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
@@ -163,24 +174,23 @@ export default function PokemonSelector({
             );
           }}
           style={[
-            styles.dropdown,
-            (isOverlay ? overlayDropUp : dropUp) ? styles.dropdownUp : styles.dropdownDown,
+            styles.dropdownInline,
             { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
           ]}
         >
-          {results.map((item) => (
-            <TouchableOpacity
-              key={item.id.toString()}
-              style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
-              onPress={() => handleSelect(item)}
-              activeOpacity={0.6}
-            >
-              <Text style={[styles.resultName, { color: colors.text }]}>{item.nameEs ?? item.name}</Text>
-              <Text style={[styles.resultTypes, { color: colors.tabIconDefault }]}>
-                {item.types.map(trType).join(' / ')}
-              </Text>
-            </TouchableOpacity>
-          ))}
+          {resultRows}
+        </View>
+      )}
+      {showDropdown && !isOverlay && (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={[
+            styles.dropdown,
+            dropUp ? styles.dropdownUp : styles.dropdownDown,
+            { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
+          ]}
+        >
+          {resultRows}
         </ScrollView>
       )}
     </View>
@@ -226,6 +236,13 @@ const styles = StyleSheet.create({
     maxHeight: 200,
     overflow: 'hidden',
     zIndex: 10,
+  },
+  dropdownInline: {
+    marginTop: 4,
+    borderWidth: 1,
+    borderRadius: 8,
+    maxHeight: 200,
+    overflow: 'hidden',
   },
   dropdownDown: {
     top: '100%',
