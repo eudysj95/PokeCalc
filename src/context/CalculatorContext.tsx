@@ -10,6 +10,7 @@ import {
   DEFAULT_FIELD,
 } from '../engine/types';
 import { calculate } from '../engine';
+import type { TeamMember } from '../storage/teams';
 
 // ── State ──────────────────────────────────────────────────────────────────
 
@@ -19,6 +20,11 @@ export interface CalculatorState {
   move: MoveInput;
   field: FieldState;
   result: DamageResult | null;
+  /**
+   * Moves of the team member loaded as attacker (undefined = the attacker was
+   * picked manually, so the move list falls back to the species learnset).
+   */
+  attackerTeamMoves?: MoveInput[];
 }
 
 // Default attacker/defender — level 50, the standard for PokeMMO PvP
@@ -61,15 +67,27 @@ type Action =
   | { type: 'SET_ATTACKER_IVS'; payload: Partial<Record<string, number>> }
   | { type: 'SET_DEFENDER_EVS'; payload: Partial<Record<string, number>> }
   | { type: 'SET_DEFENDER_IVS'; payload: Partial<Record<string, number>> }
+  | { type: 'LOAD_TEAM_MEMBER'; payload: { side: 'attacker' | 'defender'; member: TeamMember } }
   | { type: 'CALCULATE' }
   | { type: 'RESET' };
 
 // ── Reducer ────────────────────────────────────────────────────────────────
 
-function reducer(state: CalculatorState, action: Action): CalculatorState {
+// Exported for unit tests (LOAD_TEAM_MEMBER semantics).
+export function reducer(state: CalculatorState, action: Action): CalculatorState {
   switch (action.type) {
-    case 'SET_ATTACKER':
-      return { ...state, attacker: { ...state.attacker, ...action.payload } };
+    case 'SET_ATTACKER': {
+      // A manual species change leaves the team set behind: the move list
+      // goes back to the species learnset.
+      const speciesChanged =
+        action.payload.speciesId !== undefined &&
+        action.payload.speciesId !== state.attacker.speciesId;
+      return {
+        ...state,
+        attacker: { ...state.attacker, ...action.payload },
+        ...(speciesChanged ? { attackerTeamMoves: undefined } : {}),
+      };
+    }
 
     case 'SET_DEFENDER':
       return { ...state, defender: { ...state.defender, ...action.payload } };
@@ -104,6 +122,27 @@ function reducer(state: CalculatorState, action: Action): CalculatorState {
         defender: { ...state.defender, ivs: { ...state.defender.ivs, ...action.payload } },
       };
 
+    case 'LOAD_TEAM_MEMBER': {
+      const { side, member } = action.payload;
+      // Stages/status/current HP belong to the previous battle, never to a
+      // freshly loaded set.
+      const pokemon: PokemonInput = {
+        ...member.pokemon,
+        stages: undefined,
+        status: undefined,
+        currentHp: undefined,
+      };
+
+      if (side === 'defender') {
+        return withResult({ ...state, defender: pokemon });
+      }
+
+      const teamMoves = member.moves.length > 0 ? member.moves : undefined;
+      const moveInSet = teamMoves?.some((m) => m.moveId === state.move.moveId) ?? false;
+      const move: MoveInput = teamMoves && !moveInSet ? { ...teamMoves[0] } : state.move;
+      return withResult({ ...state, attacker: pokemon, attackerTeamMoves: teamMoves, move });
+    }
+
     case 'CALCULATE': {
       // Only calculate if both attacker and defender have a species selected
       if (state.attacker.speciesId === 0 || state.defender.speciesId === 0 || state.move.moveId === 0) {
@@ -119,6 +158,14 @@ function reducer(state: CalculatorState, action: Action): CalculatorState {
     default:
       return state;
   }
+}
+
+/** Recompute the result for a state whose inputs may have just changed. */
+function withResult(state: CalculatorState): CalculatorState {
+  if (state.attacker.speciesId === 0 || state.defender.speciesId === 0 || state.move.moveId === 0) {
+    return { ...state, result: null };
+  }
+  return { ...state, result: calculate(state.attacker, state.defender, state.move, state.field) };
 }
 
 // ── Context ────────────────────────────────────────────────────────────────
@@ -197,6 +244,12 @@ export function useCalculatorActions() {
     [dispatch],
   );
 
+  const loadTeamMember = useCallback(
+    (side: 'attacker' | 'defender', member: TeamMember) =>
+      dispatch({ type: 'LOAD_TEAM_MEMBER', payload: { side, member } }),
+    [dispatch],
+  );
+
   const doCalculate = useCallback(() => dispatch({ type: 'CALCULATE' }), [dispatch]);
 
   const reset = useCallback(() => dispatch({ type: 'RESET' }), [dispatch]);
@@ -211,6 +264,7 @@ export function useCalculatorActions() {
     setAttackerIVs,
     setDefenderEVs,
     setDefenderIVs,
+    loadTeamMember,
     doCalculate,
     reset,
   };
