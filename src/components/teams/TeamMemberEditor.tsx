@@ -139,25 +139,12 @@ export default function TeamMemberEditor({
               {UI.teams.cancel}
             </Text>
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>
+          <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
             {initialMember ? UI.teams.editorEdit : UI.teams.editorNew}
             {' · '}
             {UI.teams.slotLabel.replace('{n}', String(slot))}
           </Text>
-          <TouchableOpacity
-            onPress={handleSave}
-            disabled={!canSave}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text
-              style={[
-                styles.headerAction,
-                { color: canSave ? colors.tint : colors.tabIconDefault + '60', fontWeight: '700' },
-              ]}
-            >
-              {UI.teams.save}
-            </Text>
-          </TouchableOpacity>
+          <View style={styles.headerSpacer} />
         </View>
 
         <ScrollView
@@ -233,6 +220,20 @@ export default function TeamMemberEditor({
             </>
           )}
         </ScrollView>
+
+        <View style={[styles.footer, { borderTopColor: colors.tabIconDefault + '30' }]}>
+          <TouchableOpacity
+            style={[
+              styles.saveBtn,
+              { backgroundColor: colors.tint, opacity: canSave ? 1 : 0.4 },
+            ]}
+            onPress={handleSave}
+            disabled={!canSave}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.saveBtnText}>{UI.teams.save}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </Modal>
   );
@@ -251,11 +252,32 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerTitle: {
+    flex: 1,
+    textAlign: 'center',
     fontSize: 15,
     fontWeight: '700',
+    marginHorizontal: 8,
   },
   headerAction: {
     fontSize: 14,
+  },
+  headerSpacer: {
+    width: 56,
+  },
+  footer: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  saveBtn: {
+    borderRadius: 10,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  saveBtnText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
   },
   content: {
     padding: 16,
