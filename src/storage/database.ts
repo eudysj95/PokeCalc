@@ -4,7 +4,7 @@
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 const DATABASE_NAME = 'pokecalc.db';
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 
 // ── Schema ──────────────────────────────────────────────────────────────────
 
@@ -31,6 +31,25 @@ const SCHEMA_V1 = `
     field_json TEXT NOT NULL,
     result_json TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+`;
+
+const SCHEMA_V2 = `
+  CREATE TABLE IF NOT EXISTS teams (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS team_members (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    team_id INTEGER NOT NULL,
+    slot INTEGER NOT NULL CHECK (slot BETWEEN 1 AND 6),
+    member_json TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (team_id, slot)
   );
 `;
 
@@ -71,6 +90,10 @@ function migrateDb(db: SQLiteDatabase): void {
 
   if (currentVersion === 0) {
     db.execSync(SCHEMA_V1);
+  }
+
+  if (currentVersion <= 1) {
+    db.execSync(SCHEMA_V2);
   }
 
   // Future migrations:
