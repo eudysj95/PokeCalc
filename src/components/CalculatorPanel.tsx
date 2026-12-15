@@ -3,8 +3,8 @@
 // Calculator tab and the Android floating overlay. Assumes it is rendered
 // inside a CalculatorProvider.
 
-import React, { useCallback, useEffect, useMemo } from 'react';
-import { View, ScrollView, StyleSheet, Text } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { View, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useCalculatorActions } from '../context/CalculatorContext';
 import {
   PokemonData,
@@ -22,6 +22,7 @@ import PokemonSelector from './PokemonSelector';
 import MovePicker from './MovePicker';
 import StatInputs from './StatInputs';
 import DamageResultDisplay from './DamageResult';
+import TeamPickerModal from './teams/TeamPickerModal';
 import { trType, UI } from '../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -110,6 +111,9 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     setDefenderIVs,
     doCalculate,
   } = useCalculatorActions();
+
+  // Which side's "Mi equipo" picker is open (null = closed).
+  const [teamPickerSide, setTeamPickerSide] = useState<'attacker' | 'defender' | null>(null);
 
   // Recalculate whenever inputs change
   useEffect(() => {
@@ -246,7 +250,17 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     [attackerData],
   );
 
+  // A team member loaded as attacker offers exactly its registered moves.
+  const teamMoveSet = useMemo(
+    () =>
+      state.attackerTeamMoves && state.attackerTeamMoves.length > 0
+        ? new Set(state.attackerTeamMoves.map((m) => m.moveId))
+        : undefined,
+    [state.attackerTeamMoves],
+  );
+
   return (
+    <>
     <ScrollView
       style={styles.scroll}
       contentContainerStyle={styles.content}
@@ -254,7 +268,16 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     >
       {/* Attacker section */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.attacker}</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.attacker}</Text>
+          <TouchableOpacity
+            style={[styles.teamButton, { borderColor: colors.tint + '60' }]}
+            onPress={() => setTeamPickerSide('attacker')}
+            accessibilityLabel={UI.teams.myTeam}
+          >
+            <Text style={[styles.teamButtonText, { color: colors.tint }]}>{UI.teams.myTeam}</Text>
+          </TouchableOpacity>
+        </View>
         <PokemonSelector
           selectedId={state.attacker.speciesId}
           onSelect={handleAttackerPokemonSelect}
@@ -295,7 +318,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
           isStar={state.move.isStar ?? false}
           onSelect={handleMoveSelect}
           placeholder={UI.calculator.searchMove}
-          learnset={attackerLearnset}
+          learnset={teamMoveSet ?? attackerLearnset}
         />
         {isHiddenPower && (
           <View style={styles.chipGroup}>
@@ -414,7 +437,16 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
 
       {/* Defender section */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.defender}</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.defender}</Text>
+          <TouchableOpacity
+            style={[styles.teamButton, { borderColor: colors.tint + '60' }]}
+            onPress={() => setTeamPickerSide('defender')}
+            accessibilityLabel={UI.teams.myTeam}
+          >
+            <Text style={[styles.teamButtonText, { color: colors.tint }]}>{UI.teams.myTeam}</Text>
+          </TouchableOpacity>
+        </View>
         <PokemonSelector
           selectedId={state.defender.speciesId}
           onSelect={handleDefenderPokemonSelect}
@@ -447,6 +479,13 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
         )}
       </View>
     </ScrollView>
+
+    <TeamPickerModal
+      visible={teamPickerSide !== null}
+      side={teamPickerSide ?? 'attacker'}
+      onClose={() => setTeamPickerSide(null)}
+    />
+    </>
   );
 }
 
@@ -461,6 +500,21 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: 10,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  teamButton: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  teamButtonText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   sectionTitle: {
     fontSize: 16,
