@@ -52,6 +52,22 @@ describe('Species dataset', () => {
     expect(rotomWash!.types).toEqual(['ELECTRIC', 'WATER']);
     expect(rotomWash!.id).toBeGreaterThanOrEqual(7000);
   });
+
+  it('uses PokeMMO appliance names for Rotom forms', () => {
+    const expected: Record<string, string> = {
+      'Rotom-Heat': 'Rotom Microondas',
+      'Rotom-Wash': 'Rotom Lavadora',
+      'Rotom-Frost': 'Rotom Nevera',
+      'Rotom-Fan': 'Rotom Ventilador',
+      'Rotom-Mow': 'Rotom Podadora',
+    };
+
+    for (const [name, nameEs] of Object.entries(expected)) {
+      const rotom = lookupPokemonByName(name);
+      expect(rotom).toBeDefined();
+      expect(rotom!.nameEs).toBe(nameEs);
+    }
+  });
 });
 
 // ─── Moves ───────────────────────────────────────────────────────

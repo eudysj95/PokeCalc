@@ -58194,7 +58194,7 @@
   {
     "id": 7011,
     "name": "Rotom-Frost",
-    "nameEs": "Rotom Frío",
+    "nameEs": "Rotom Nevera",
     "types": [
       "ELECTRIC",
       "ICE"
@@ -58268,7 +58268,7 @@
   {
     "id": 7012,
     "name": "Rotom-Heat",
-    "nameEs": "Rotom Calor",
+    "nameEs": "Rotom Microondas",
     "types": [
       "ELECTRIC",
       "FIRE"
@@ -58342,7 +58342,7 @@
   {
     "id": 7013,
     "name": "Rotom-Mow",
-    "nameEs": "Rotom Corte",
+    "nameEs": "Rotom Podadora",
     "types": [
       "ELECTRIC",
       "GRASS"
@@ -58416,7 +58416,7 @@
   {
     "id": 7014,
     "name": "Rotom-Wash",
-    "nameEs": "Rotom Lavado",
+    "nameEs": "Rotom Lavadora",
     "types": [
       "ELECTRIC",
       "WATER"

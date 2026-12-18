@@ -50,6 +50,17 @@ const POKE_MMO_ITEMS = [
 // PokeMMO-added abilities (same source).
 const POKE_MMO_ABILITIES = ['Sharpness', 'Competitive', 'Neutralizing Gas'];
 
+// PokeMMO community names for Rotom appliances. Showdown uses the official
+// Spanish translations (Rotom Calor, Rotom Lavado, ...), but PokeMMO players
+// identify the forms by the appliance itself.
+const POKEMMO_SPECIES_NAME_ES = {
+  'Rotom-Heat': 'Rotom Microondas',
+  'Rotom-Wash': 'Rotom Lavadora',
+  'Rotom-Frost': 'Rotom Nevera',
+  'Rotom-Fan': 'Rotom Ventilador',
+  'Rotom-Mow': 'Rotom Podadora',
+};
+
 const warnings = [];
 const warn = (msg) => warnings.push(msg);
 
@@ -202,7 +213,7 @@ async function main() {
       if (mv && mv.num > 0) learnsetNums.add(mv.num);
     }
 
-    const esName = esPokedex[key]?.name;
+    const esName = POKEMMO_SPECIES_NAME_ES[e.species] ?? esPokedex[key]?.name;
     return {
       name: e.species,
       ...(esName && esName !== e.species ? { nameEs: esName } : {}),
