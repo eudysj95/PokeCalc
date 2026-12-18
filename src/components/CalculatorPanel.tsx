@@ -23,6 +23,7 @@ import MovePicker from './MovePicker';
 import StatInputs from './StatInputs';
 import DamageResultDisplay from './DamageResult';
 import TeamPickerModal from './teams/TeamPickerModal';
+import DropdownLayer from './DropdownLayer';
 import { trType, UI } from '../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -267,7 +268,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
       keyboardShouldPersistTaps="handled"
     >
       {/* Attacker section */}
-      <View style={styles.section}>
+      <DropdownLayer style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.attacker}</Text>
           <TouchableOpacity
@@ -308,10 +309,10 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             onCurrentHpChange={(hp) => setAttacker({ currentHp: hp })}
           />
         )}
-      </View>
+      </DropdownLayer>
 
       {/* Move section */}
-      <View style={styles.section}>
+      <DropdownLayer style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.move}</Text>
         <MovePicker
           selectedId={state.move.moveId}
@@ -333,7 +334,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             />
           </View>
         )}
-      </View>
+      </DropdownLayer>
 
       {/* Field section */}
       <View style={styles.section}>
@@ -436,7 +437,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
       </View>
 
       {/* Defender section */}
-      <View style={styles.section}>
+      <DropdownLayer style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.defender}</Text>
           <TouchableOpacity
@@ -477,7 +478,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             onCurrentHpChange={(hp) => setDefender({ currentHp: hp })}
           />
         )}
-      </View>
+      </DropdownLayer>
     </ScrollView>
 
     <TeamPickerModal

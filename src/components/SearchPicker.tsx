@@ -15,6 +15,7 @@ import {
 import { UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
 import { useIsOverlay } from '../overlay/OverlayContext';
+import DropdownLayer from './DropdownLayer';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -123,7 +124,7 @@ export default function SearchPicker({
   const selectedEsDiffers = selected != null && selected.nameEs != null && selected.nameEs !== selected.name;
 
   return (
-    <View style={styles.container}>
+    <DropdownLayer active={showDropdown} style={styles.container}>
       {selected && !isFocused ? (
         <View
           style={[
@@ -213,7 +214,7 @@ export default function SearchPicker({
           ))}
         </ScrollView>
       )}
-    </View>
+    </DropdownLayer>
   );
 }
 
@@ -269,6 +270,7 @@ const styles = StyleSheet.create({
     maxHeight: 200,
     overflow: 'hidden',
     zIndex: 10,
+    elevation: 12,
   },
   dropdownDown: {
     top: '100%',

@@ -1,7 +1,7 @@
 // PokeCalc — Searchable Pokemon picker with autocomplete
 // Uses the data layer's searchPokemon for <200ms lookup
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   TextInput,
@@ -16,6 +16,7 @@ import { PokemonData } from '../engine/types';
 import { trType, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
 import { useIsOverlay } from '../overlay/OverlayContext';
+import DropdownLayer from './DropdownLayer';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 const CODE_VERSION = 'r6';
@@ -47,7 +48,6 @@ export default function PokemonSelector({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
-  const containerRef = useRef<View>(null);
   const isOverlay = useIsOverlay();
 
   // Selected Pokemon name for display
@@ -115,7 +115,7 @@ export default function PokemonSelector({
 
 
   return (
-    <View ref={containerRef} style={styles.container}>
+    <DropdownLayer active={showDropdown} style={styles.container}>
       {/* Display selected Pokemon or search input */}
       {selectedPokemon && !isFocused ? (
         <TouchableOpacity
@@ -193,7 +193,7 @@ export default function PokemonSelector({
           {resultRows}
         </ScrollView>
       )}
-    </View>
+    </DropdownLayer>
   );
 }
 
@@ -236,6 +236,7 @@ const styles = StyleSheet.create({
     maxHeight: 200,
     overflow: 'hidden',
     zIndex: 10,
+    elevation: 12,
   },
   dropdownInline: {
     marginTop: 4,

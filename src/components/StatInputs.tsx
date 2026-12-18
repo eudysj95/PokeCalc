@@ -15,6 +15,7 @@ import { trNature, UI, STATUS_ES } from '../i18n/es';
 import { getAllItems } from '../data/items';
 import { getAllAbilities, lookupAbilityByName } from '../data/abilities';
 import SearchPicker from './SearchPicker';
+import DropdownLayer from './DropdownLayer';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -196,7 +197,7 @@ export default function StatInputs({
   );
 
   return (
-    <View style={styles.container}>
+    <DropdownLayer style={styles.container}>
       <Text style={[styles.sectionLabel, { color: colors.text }]}>{label}</Text>
 
       {/* Level + Nature row */}
@@ -409,8 +410,8 @@ export default function StatInputs({
       )}
 
       {/* Item + Ability */}
-      <View style={styles.itemAbilityRow}>
-        <View style={styles.itemContainer}>
+      <DropdownLayer style={styles.itemAbilityRow}>
+        <DropdownLayer style={styles.itemContainer}>
           <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.item}</Text>
           <SearchPicker
             options={ITEM_OPTIONS}
@@ -418,8 +419,8 @@ export default function StatInputs({
             onChange={onItemChange}
             placeholder={UI.stats.itemPlaceholder}
           />
-        </View>
-        <View style={styles.abilityContainer}>
+        </DropdownLayer>
+        <DropdownLayer style={styles.abilityContainer}>
           <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.ability}</Text>
           <SearchPicker
             options={abilityOptions}
@@ -427,9 +428,9 @@ export default function StatInputs({
             onChange={onAbilityChange}
             placeholder={UI.stats.abilityPlaceholder}
           />
-        </View>
-      </View>
-    </View>
+        </DropdownLayer>
+      </DropdownLayer>
+    </DropdownLayer>
   );
 }
 

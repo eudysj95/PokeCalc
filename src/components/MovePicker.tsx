@@ -1,7 +1,7 @@
 // PokeCalc — Move selector with type/power display
 // Uses the data layer's searchMoves for lookup
 
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   TextInput,
@@ -16,6 +16,7 @@ import { MoveData, TypeName } from '../engine/types';
 import { trMove, trType, trCategory, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
 import { useIsOverlay } from '../overlay/OverlayContext';
+import DropdownLayer from './DropdownLayer';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -70,7 +71,6 @@ export default function MovePicker({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
-  const containerRef = useRef<View>(null);
   const isOverlay = useIsOverlay();
 
   const selectedMove = selectedId > 0 ? getAllMoves().find((m) => m.id === selectedId) : null;
@@ -135,7 +135,7 @@ export default function MovePicker({
   ));
 
   return (
-    <View ref={containerRef} style={styles.container}>
+    <DropdownLayer active={showDropdown} style={styles.container}>
       {/* Display selected move or search input */}
       {effectiveMove && !isFocused ? (
         <TouchableOpacity
@@ -223,7 +223,7 @@ export default function MovePicker({
           {resultRows}
         </ScrollView>
       )}
-    </View>
+    </DropdownLayer>
   );
 }
 
@@ -286,6 +286,7 @@ const styles = StyleSheet.create({
     maxHeight: 200,
     overflow: 'hidden',
     zIndex: 10,
+    elevation: 12,
   },
   dropdownInline: {
     marginTop: 4,

@@ -16,6 +16,7 @@ import { lookupPokemon } from '../../data/pokemon';
 import { MAX_TEAM_MOVES, saveTeamMember, type TeamMember } from '../../storage/teams';
 import PokemonSelector from '../PokemonSelector';
 import StatInputs from '../StatInputs';
+import DropdownLayer from '../DropdownLayer';
 import MovePicker from '../MovePicker';
 import { UI } from '../../i18n/es';
 import Colors from '@/constants/Colors';
@@ -186,13 +187,13 @@ export default function TeamMemberEditor({
                 onAbilityChange={(ability) => setState((prev) => ({ ...prev, ability }))}
               />
 
-              <View style={styles.movesSection}>
+              <DropdownLayer style={styles.movesSection}>
                 <Text style={[styles.movesTitle, { color: colors.text }]}>
                   {UI.teams.movesSection}
                 </Text>
                 {state.moves.map((moveId, index) => (
-                  <View key={index} style={styles.moveRow}>
-                    <View style={styles.movePicker}>
+                  <DropdownLayer key={index} style={styles.moveRow}>
+                    <DropdownLayer style={styles.movePicker}>
                       <Text style={[styles.moveSlotLabel, { color: colors.tabIconDefault }]}>
                         {UI.teams.moveSlot.replace('{n}', String(index + 1))}
                       </Text>
@@ -203,7 +204,7 @@ export default function TeamMemberEditor({
                         placeholder={UI.calculator.searchMove}
                         learnset={learnset}
                       />
-                    </View>
+                    </DropdownLayer>
                     {moveId > 0 && (
                       <TouchableOpacity
                         style={styles.clearMove}
@@ -214,9 +215,9 @@ export default function TeamMemberEditor({
                         <Text style={[styles.clearMoveText, { color: '#FF4444' }]}>×</Text>
                       </TouchableOpacity>
                     )}
-                  </View>
+                  </DropdownLayer>
                 ))}
-              </View>
+              </DropdownLayer>
             </>
           )}
         </ScrollView>
