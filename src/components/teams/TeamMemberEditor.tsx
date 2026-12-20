@@ -22,12 +22,6 @@ import MovePicker from '../MovePicker';
 import { UI } from '../../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-import {
-  onSetSaved,
-  DEFAULT_FREQUENCY_CAP,
-} from '../../ads/InterstitialAd';
-import { INTERSTITIAL_AD_UNIT_ID } from '../../ads/adUnits';
-import { useIsOverlay } from '../../overlay/OverlayContext';
 
 interface TeamMemberEditorProps {
   visible: boolean;
@@ -86,7 +80,6 @@ export default function TeamMemberEditor({
 }: TeamMemberEditorProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
-  const isOverlay = useIsOverlay();
   const [state, setState] = useState<EditorState>(() => toEditorState(initialMember));
 
   // Re-hydrate every time the modal opens (slot or member may differ).
@@ -134,11 +127,8 @@ export default function TeamMemberEditor({
       .filter((id) => id > 0)
       .map((moveId) => ({ moveId }));
     saveTeamMember(teamId, slot, { pokemon, moves });
-    // Interstitial frequency cap: every N saves, never inside the overlay.
-    // Fire-and-forget — ad failures must not block the save flow.
-    onSetSaved(INTERSTITIAL_AD_UNIT_ID, DEFAULT_FREQUENCY_CAP, isOverlay);
     onClose();
-  }, [state, teamId, slot, isOverlay, onClose]);
+  }, [state, teamId, slot, onClose]);
 
   const canSave = state.speciesId > 0;
 

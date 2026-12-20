@@ -5,8 +5,6 @@ import React, { useCallback, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Text, BackHandler } from 'react-native';
 import { CalculatorProvider } from '@/src/context/CalculatorContext';
 import CalculatorPanel from '@/src/components/CalculatorPanel';
-import BannerAd from '@/src/ads/BannerAd';
-import { BANNER_AD_UNIT_ID } from '@/src/ads/adUnits';
 import { showOverlay, isOverlaySupported } from '@/src/overlay/OverlayManager';
 import { UI } from '@/src/i18n/es';
 import Colors from '@/constants/Colors';
@@ -50,8 +48,6 @@ export default function CalculatorScreen() {
         )}
 
         <CalculatorPanel />
-        {/* AdMob banner — pinned to bottom, layout-safe */}
-        <BannerAd adUnitID={BANNER_AD_UNIT_ID} />
       </View>
     </CalculatorProvider>
   );

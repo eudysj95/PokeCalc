@@ -222,10 +222,9 @@ export const UI = {
     importUnavailable:
       'La importación desde formato Smogon estará disponible en una actualización futura.',
     ok: 'Aceptar',
-    adsSection: 'Publicidad',
-    showAds: 'Mostrar publicidad',
-    showAdsDesc: 'Ayuda al desarrollo con publicidad banner e interstitial',
-    adsDisabled: 'La publicidad está desactivada para pruebas.',
+    coffeeSection: 'Colaborá',
+    coffeeTitle: 'Regálame un café',
+    coffeeDesc: 'Si PokeCalc te sirvió, invitame a un café',
     aboutSection: 'Acerca de',
     aboutDescription: 'Calculadora de daño para PokeMMO — v1.0.0',
   },

@@ -1,7 +1,7 @@
 // PokeCalc — Settings screen
-// Overlay toggle, export placeholder, ads preference
+// Overlay toggle, export placeholder, Ko-fi support
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
@@ -11,44 +11,22 @@ import {
   Platform,
   TouchableOpacity,
   Alert,
+  Linking,
 } from 'react-native';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-import { OVERLAY_ENABLED, ADS_ENABLED } from '@/src/config/featureFlags';
+import { OVERLAY_ENABLED } from '@/src/config/featureFlags';
 import { useOverlay } from '@/src/overlay/OverlayManager';
 import { UI } from '@/src/i18n/es';
-import {
-  DEFAULT_SETTINGS,
-  loadSettings,
-  saveSettings,
-  type SettingsState,
-} from '@/src/storage/settings';
+
+const COFFEE_URL = 'https://ko-fi.com/eudysj95';
 
 // ── Settings screen ────────────────────────────────────────────────────────
 
 export default function SettingsScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
-  const [settings, setSettings] = useState<SettingsState>(DEFAULT_SETTINGS);
-  const [loaded, setLoaded] = useState(false);
   const overlay = useOverlay();
-
-  // Load settings on mount
-  useEffect(() => {
-    loadSettings().then((s) => {
-      setSettings(s);
-      setLoaded(true);
-    });
-  }, []);
-
-  const updateSetting = async <K extends keyof SettingsState>(
-    key: K,
-    value: SettingsState[K],
-  ) => {
-    const next = { ...settings, [key]: value };
-    setSettings(next);
-    await saveSettings(next);
-  };
 
   const handleOverlayToggle = useCallback(async () => {
     if (overlay.isVisible) {
@@ -73,14 +51,6 @@ export default function SettingsScreen() {
       [{ text: UI.settings.ok }],
     );
   };
-
-  if (!loaded) {
-    return (
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <Text style={[styles.loadingText, { color: colors.tabIconDefault }]}>{UI.settings.loading}</Text>
-      </View>
-    );
-  }
 
   return (
     <ScrollView
@@ -170,32 +140,25 @@ export default function SettingsScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* ── Ads section ─────────────────────────────────────────────── */}
+      {/* ── Support section ─────────────────────────────────────────── */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.settings.adsSection}</Text>
+        <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.settings.coffeeSection}</Text>
 
-        <View style={[styles.row, { borderBottomColor: colors.tabIconDefault + '30' }]}>
+        <TouchableOpacity
+          style={[styles.row, { borderBottomColor: colors.tabIconDefault + '30' }]}
+          onPress={() => {
+            Linking.openURL(COFFEE_URL).catch(() => {});
+          }}
+          activeOpacity={0.6}
+        >
           <View style={styles.rowContent}>
-            <Text style={[styles.rowLabel, { color: colors.text }]}>{UI.settings.showAds}</Text>
+            <Text style={[styles.rowLabel, { color: colors.text }]}>{UI.settings.coffeeTitle}</Text>
             <Text style={[styles.rowDescription, { color: colors.tabIconDefault }]}>
-              {UI.settings.showAdsDesc}
+              {UI.settings.coffeeDesc}
             </Text>
           </View>
-          <Switch
-            value={settings.adsEnabled}
-            onValueChange={(v) => updateSetting('adsEnabled', v)}
-            trackColor={{ false: colors.tabIconDefault, true: colors.tint + '80' }}
-            thumbColor={settings.adsEnabled ? colors.tint : '#f4f3f4'}
-          />
-        </View>
-
-        {!ADS_ENABLED && (
-          <View style={[styles.infoBox, { backgroundColor: colors.tint + '10' }]}>
-            <Text style={[styles.infoText, { color: colors.tint }]}>
-              {UI.settings.adsDisabled}
-            </Text>
-          </View>
-        )}
+          <Text style={[styles.rowArrow, { color: colors.tabIconDefault }]}>›</Text>
+        </TouchableOpacity>
       </View>
 
       {/* ── About section ───────────────────────────────────────────── */}
@@ -222,11 +185,6 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingVertical: 16,
-  },
-  loadingText: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginTop: 40,
   },
   section: {
     marginBottom: 24,
