@@ -10,17 +10,24 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import type { NatureName, StatName, PokemonInput, MoveInput } from '../../engine/types';
 import { lookupPokemon } from '../../data/pokemon';
 import { MAX_TEAM_MOVES, saveTeamMember, type TeamMember } from '../../storage/teams';
 import PokemonSelector from '../PokemonSelector';
 import StatInputs from '../StatInputs';
-import DropdownLayer from '../DropdownLayer';
 import MovePicker from '../MovePicker';
 import { UI } from '../../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import {
+  onSetSaved,
+  DEFAULT_FREQUENCY_CAP,
+} from '../../ads/InterstitialAd';
+import { INTERSTITIAL_AD_UNIT_ID } from '../../ads/adUnits';
+import { useIsOverlay } from '../../overlay/OverlayContext';
 
 interface TeamMemberEditorProps {
   visible: boolean;
@@ -79,6 +86,7 @@ export default function TeamMemberEditor({
 }: TeamMemberEditorProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const isOverlay = useIsOverlay();
   const [state, setState] = useState<EditorState>(() => toEditorState(initialMember));
 
   // Re-hydrate every time the modal opens (slot or member may differ).
@@ -126,13 +134,20 @@ export default function TeamMemberEditor({
       .filter((id) => id > 0)
       .map((moveId) => ({ moveId }));
     saveTeamMember(teamId, slot, { pokemon, moves });
+    // Interstitial frequency cap: every N saves, never inside the overlay.
+    // Fire-and-forget — ad failures must not block the save flow.
+    onSetSaved(INTERSTITIAL_AD_UNIT_ID, DEFAULT_FREQUENCY_CAP, isOverlay);
     onClose();
-  }, [state, teamId, slot, onClose]);
+  }, [state, teamId, slot, isOverlay, onClose]);
 
   const canSave = state.speciesId > 0;
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={[styles.header, { borderBottomColor: colors.tabIconDefault + '30' }]}>
           <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -187,13 +202,13 @@ export default function TeamMemberEditor({
                 onAbilityChange={(ability) => setState((prev) => ({ ...prev, ability }))}
               />
 
-              <DropdownLayer style={styles.movesSection}>
+              <View style={styles.movesSection}>
                 <Text style={[styles.movesTitle, { color: colors.text }]}>
                   {UI.teams.movesSection}
                 </Text>
                 {state.moves.map((moveId, index) => (
-                  <DropdownLayer key={index} style={styles.moveRow}>
-                    <DropdownLayer style={styles.movePicker}>
+                  <View key={index} style={styles.moveRow}>
+                    <View style={styles.movePicker}>
                       <Text style={[styles.moveSlotLabel, { color: colors.tabIconDefault }]}>
                         {UI.teams.moveSlot.replace('{n}', String(index + 1))}
                       </Text>
@@ -204,7 +219,7 @@ export default function TeamMemberEditor({
                         placeholder={UI.calculator.searchMove}
                         learnset={learnset}
                       />
-                    </DropdownLayer>
+                    </View>
                     {moveId > 0 && (
                       <TouchableOpacity
                         style={styles.clearMove}
@@ -215,9 +230,9 @@ export default function TeamMemberEditor({
                         <Text style={[styles.clearMoveText, { color: '#FF4444' }]}>×</Text>
                       </TouchableOpacity>
                     )}
-                  </DropdownLayer>
+                  </View>
                 ))}
-              </DropdownLayer>
+              </View>
             </>
           )}
         </ScrollView>
@@ -232,10 +247,11 @@ export default function TeamMemberEditor({
             disabled={!canSave}
             activeOpacity={0.8}
           >
-            <Text style={styles.saveBtnText}>{UI.teams.save}</Text>
+            <Text style={[styles.saveBtnText, { color: colors.background }]}>{UI.teams.save}</Text>
           </TouchableOpacity>
         </View>
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -276,7 +292,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   saveBtnText: {
-    color: '#fff',
     fontSize: 16,
     fontWeight: '700',
   },

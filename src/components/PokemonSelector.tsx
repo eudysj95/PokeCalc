@@ -1,7 +1,7 @@
 // PokeCalc — Searchable Pokemon picker with autocomplete
 // Uses the data layer's searchPokemon for <200ms lookup
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
   TextInput,
@@ -11,16 +11,13 @@ import {
   Keyboard,
   ScrollView,
 } from 'react-native';
-import { searchPokemon, getAllPokemon } from '../data/pokemon';
+import { searchPokemon, lookupPokemon } from '../data/pokemon';
 import { PokemonData } from '../engine/types';
 import { trType, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
-import { useIsOverlay } from '../overlay/OverlayContext';
-import DropdownLayer from './DropdownLayer';
+import { useOverlayRepaint } from '../overlay/useOverlayRepaint';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-const CODE_VERSION = 'r6';
-console.log(`[PKSEL-DBG] code ${CODE_VERSION} loaded`);
 
 
 interface PokemonSelectorProps {
@@ -42,25 +39,22 @@ export default function PokemonSelector({
   onSelect,
   placeholder = UI.calculator.searchAttacker,
 }: PokemonSelectorProps) {
+  useOverlayRepaint();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PokemonData[]>([]);
   const [isFocused, setIsFocused] = useState(false);
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
-  const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
-  const isOverlay = useIsOverlay();
+  const { inputRef, onFocus: onDropdownFocus } = useDropdownPosition();
 
-  // Selected Pokemon name for display
-  const selectedPokemon = selectedId > 0 ? getAllPokemon().find((p) => p.id === selectedId) : null;
+  // Selected Pokemon name for display (O(1) Map lookup instead of array scan)
+  const selectedPokemon = selectedId > 0 ? lookupPokemon(selectedId) : null;
 
   const handleChangeText = useCallback((text: string) => {
     setQuery(text);
     if (text.length > 0) {
-      const matches = searchPokemon(text);
-      console.log(`[PKSEL-DBG] change q="${text}" results=${matches.length}`);
-      setResults(matches);
+      setResults(searchPokemon(text));
     } else {
-      console.log('[PKSEL-DBG] change q="" cleared');
       setResults([]);
     }
   }, []);
@@ -76,54 +70,79 @@ export default function PokemonSelector({
     [onSelect],
   );
 
+  const blurTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearBlurTimer = useCallback(() => {
+    if (blurTimerRef.current != null) {
+      clearTimeout(blurTimerRef.current);
+      blurTimerRef.current = null;
+    }
+  }, []);
+
+  // Cancel any pending blur timer when the component unmounts.
+  useEffect(() => clearBlurTimer, [clearBlurTimer]);
+
+  // Focus the input after it mounts when entering edit mode from the badge.
+  const pendingFocusRef = React.useRef(false);
+
+  useEffect(() => {
+    if (pendingFocusRef.current && isFocused && inputRef.current) {
+      pendingFocusRef.current = false;
+      inputRef.current.focus();
+    }
+  }, [isFocused]);
+
   const handleFocus = useCallback(() => {
-    console.log('[PKSEL-DBG] focus');
+    if (__DEV__) console.log('[PKPICK] focus (pokemon)');
+    clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
-    inputRef.current?.measureInWindow((x, y, w, h) =>
-      console.log(
-        `[PKSEL-DBG] input inWindow x=${Math.round(x)} y=${Math.round(y)} w=${Math.round(w)} h=${Math.round(h)}`,
-      ),
-    );
     if (query.length > 0) {
       setResults(searchPokemon(query));
     }
-  }, [query, onDropdownFocus, inputRef]);
+  }, [query, onDropdownFocus, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
-    console.log('[PKSEL-DBG] blur');
-    // Delay to allow tap on list item to register
-    setTimeout(() => setIsFocused(false), 150);
-  }, []);
+    if (__DEV__) console.log('[PKPICK] blur (pokemon) (arming 150ms timer)');
+    clearBlurTimer();
+    blurTimerRef.current = setTimeout(() => {
+      blurTimerRef.current = null;
+      if (__DEV__) console.log('[PKPICK] blur timer fired (pokemon) -> input released');
+      setIsFocused(false);
+    }, 150);
+  }, [clearBlurTimer]);
 
   const showDropdown = isFocused && results.length > 0;
-  console.log(`[PKSEL-DBG] render focused=${isFocused} results=${results.length} show=${showDropdown} overlay=${isOverlay}`);
 
-  const resultRows = results.map((item) => (
-    <TouchableOpacity
-      key={item.id.toString()}
-      style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
-      onPress={() => handleSelect(item)}
-      activeOpacity={0.6}
-    >
-      <Text style={[styles.resultName, { color: colors.text }]}>{item.nameEs ?? item.name}</Text>
-      <Text style={[styles.resultTypes, { color: colors.tabIconDefault }]}>
-        {item.types.map(trType).join(' / ')}
-      </Text>
-    </TouchableOpacity>
-  ));
+  const resultRows = useMemo(
+    () =>
+      results.map((item) => (
+        <TouchableOpacity
+          key={item.id.toString()}
+          style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+          onPress={() => handleSelect(item)}
+          activeOpacity={0.6}
+        >
+          <Text style={[styles.resultName, { color: colors.text }]}>{item.nameEs ?? item.name}</Text>
+          <Text style={[styles.resultTypes, { color: colors.tabIconDefault }]}>
+            {item.types.map(trType).join(' / ')}
+          </Text>
+        </TouchableOpacity>
+      )),
+    [results, colors, handleSelect],
+  );
 
 
   return (
-    <DropdownLayer active={showDropdown} style={styles.container}>
+    <View style={styles.container}>
       {/* Display selected Pokemon or search input */}
       {selectedPokemon && !isFocused ? (
         <TouchableOpacity
           style={[styles.selectedBadge, { backgroundColor: colors.tint + '20', borderColor: colors.tint }]}
           onPress={() => {
             setQuery('');
+            setResults([]);
+            pendingFocusRef.current = true;
             setIsFocused(true);
-            inputRef.current?.focus();
           }}
           activeOpacity={0.7}
         >
@@ -159,41 +178,19 @@ export default function PokemonSelector({
         />
       )}
 
-      {/* Results — inline in the overlay (absolute lists get clipped there),
-          floating dropdown in the main app. */}
-      {showDropdown && isOverlay && (
-        <View
-          onLayout={(e) => {
-            console.log(
-              `[PKSEL-DBG] dropdown layout x=${Math.round(e.nativeEvent.layout.x)} y=${Math.round(e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
-            );
-            containerRef.current?.measureInWindow((cx, cy) =>
-              console.log(
-                `[PKSEL-DBG] dropdown inWindow x=${Math.round(cx + e.nativeEvent.layout.x)} y=${Math.round(cy + e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
-              ),
-            );
-          }}
+      {showDropdown && (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled
           style={[
             styles.dropdownInline,
             { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
           ]}
         >
           {resultRows}
-        </View>
-      )}
-      {showDropdown && !isOverlay && (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          style={[
-            styles.dropdown,
-            dropUp ? styles.dropdownUp : styles.dropdownDown,
-            { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
-          ]}
-        >
-          {resultRows}
         </ScrollView>
       )}
-    </DropdownLayer>
+    </View>
   );
 }
 
@@ -227,31 +224,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 2,
   },
-  dropdown: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    borderWidth: 1,
-    borderRadius: 8,
-    maxHeight: 200,
-    overflow: 'hidden',
-    zIndex: 10,
-    elevation: 12,
-  },
   dropdownInline: {
     marginTop: 4,
     borderWidth: 1,
     borderRadius: 8,
     maxHeight: 200,
     overflow: 'hidden',
-  },
-  dropdownDown: {
-    top: '100%',
-    marginTop: 4,
-  },
-  dropdownUp: {
-    bottom: '100%',
-    marginBottom: 4,
   },
   resultItem: {
     paddingHorizontal: 12,

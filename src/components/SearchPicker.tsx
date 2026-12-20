@@ -2,7 +2,7 @@
 // Shows the selected value as a badge; tapping opens a search input with
 // an autocomplete dropdown (English or Spanish query).
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
   TextInput,
@@ -14,8 +14,6 @@ import {
 } from 'react-native';
 import { UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
-import { useIsOverlay } from '../overlay/OverlayContext';
-import DropdownLayer from './DropdownLayer';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -60,8 +58,7 @@ export default function SearchPicker({
   const [isFocused, setIsFocused] = useState(false);
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
-  const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
-  const isOverlay = useIsOverlay();
+  const { inputRef, onFocus: onDropdownFocus } = useDropdownPosition();
 
   const selected: PickerOption | null = value
     ? options.find((o) => o.name === value) ?? { name: value }
@@ -109,22 +106,78 @@ export default function SearchPicker({
     setResults([]);
   }, [onChange]);
 
+  const blurTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearBlurTimer = useCallback(() => {
+    if (blurTimerRef.current != null) {
+      clearTimeout(blurTimerRef.current);
+      blurTimerRef.current = null;
+    }
+  }, []);
+
+  // Cancel any pending blur timer when the component unmounts.
+  useEffect(() => clearBlurTimer, [clearBlurTimer]);
+
   const handleFocus = useCallback(() => {
+    if (__DEV__) console.log('[PKPICK] focus');
+    clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
     if (query.length > 0) runSearch(query);
-  }, [query, runSearch, onDropdownFocus]);
+  }, [query, runSearch, onDropdownFocus, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
-    // Delay so a tap on a dropdown row registers before it unmounts
-    setTimeout(() => setIsFocused(false), 150);
-  }, []);
+    if (__DEV__) console.log('[PKPICK] blur (arming 150ms timer)');
+    // Delay so a tap on a dropdown row registers before it unmounts.
+    // Cancelled on refocus/unmount — otherwise a transient blur kills the input.
+    clearBlurTimer();
+    blurTimerRef.current = setTimeout(() => {
+      blurTimerRef.current = null;
+      if (__DEV__) console.log('[PKPICK] blur timer fired -> input released');
+      setIsFocused(false);
+    }, 150);
+  }, [clearBlurTimer]);
+
+  // Focus the input after it mounts when entering edit mode from the badge.
+  // The old approach (inputRef.current?.focus() in onPress) ran before the
+  // TextInput existed, so the keyboard never opened.
+  const pendingFocusRef = React.useRef(false);
+
+  useEffect(() => {
+    if (pendingFocusRef.current && isFocused && inputRef.current) {
+      pendingFocusRef.current = false;
+      inputRef.current.focus();
+    }
+  }, [isFocused]);
 
   const showDropdown = isFocused && results.length > 0;
   const selectedEsDiffers = selected != null && selected.nameEs != null && selected.nameEs !== selected.name;
 
+  const resultRows = useMemo(
+    () =>
+      results.map((option) => (
+        <TouchableOpacity
+          key={option.name}
+          style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+          onPress={() => handleSelect(option)}
+          activeOpacity={0.6}
+        >
+          <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>
+            {displayName(option)}
+          </Text>
+          {(option.nameEs != null && option.nameEs !== option.name) || option.description ? (
+            <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]} numberOfLines={1}>
+              {option.nameEs != null && option.nameEs !== option.name
+                ? option.name
+                : option.description}
+            </Text>
+          ) : null}
+        </TouchableOpacity>
+      )),
+    [results, colors, handleSelect],
+  );
+
   return (
-    <DropdownLayer active={showDropdown} style={styles.container}>
+    <View style={styles.container}>
       {selected && !isFocused ? (
         <View
           style={[
@@ -137,8 +190,9 @@ export default function SearchPicker({
             activeOpacity={0.7}
             onPress={() => {
               setQuery('');
+              setResults([]);
+              pendingFocusRef.current = true;
               setIsFocused(true);
-              inputRef.current?.focus();
             }}
           >
             <Text style={[styles.selectedText, { color: colors.tint }]} numberOfLines={1}>
@@ -187,34 +241,16 @@ export default function SearchPicker({
       {showDropdown && (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled
           style={[
-            styles.dropdown,
-            isOverlay || dropUp ? styles.dropdownUp : styles.dropdownDown,
+            styles.dropdownInline,
             { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
           ]}
         >
-          {results.map((option) => (
-            <TouchableOpacity
-              key={option.name}
-              style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
-              onPress={() => handleSelect(option)}
-              activeOpacity={0.6}
-            >
-              <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>
-                {displayName(option)}
-              </Text>
-              {(option.nameEs != null && option.nameEs !== option.name) || option.description ? (
-                <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]} numberOfLines={1}>
-                  {option.nameEs != null && option.nameEs !== option.name
-                    ? option.name
-                    : option.description}
-                </Text>
-              ) : null}
-            </TouchableOpacity>
-          ))}
+          {resultRows}
         </ScrollView>
       )}
-    </DropdownLayer>
+    </View>
   );
 }
 
@@ -261,24 +297,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     lineHeight: 24,
   },
-  dropdown: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
+  dropdownInline: {
+    marginTop: 4,
     borderWidth: 1,
     borderRadius: 8,
     maxHeight: 200,
     overflow: 'hidden',
-    zIndex: 10,
-    elevation: 12,
-  },
-  dropdownDown: {
-    top: '100%',
-    marginTop: 4,
-  },
-  dropdownUp: {
-    bottom: '100%',
-    marginBottom: 4,
   },
   resultItem: {
     paddingHorizontal: 12,

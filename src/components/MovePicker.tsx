@@ -1,7 +1,7 @@
 // PokeCalc — Move selector with type/power display
 // Uses the data layer's searchMoves for lookup
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
   TextInput,
@@ -11,12 +11,11 @@ import {
   Keyboard,
   ScrollView,
 } from 'react-native';
-import { searchMoves, getAllMoves, hasStarVariant, getStarMoves } from '../data/moves';
+import { searchMoves, lookupMove, hasStarVariant, getStarMoves } from '../data/moves';
 import { MoveData, TypeName } from '../engine/types';
 import { trMove, trType, trCategory, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
-import { useIsOverlay } from '../overlay/OverlayContext';
-import DropdownLayer from './DropdownLayer';
+import { useOverlayRepaint } from '../overlay/useOverlayRepaint';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -65,15 +64,16 @@ export default function MovePicker({
   placeholder = UI.calculator.searchMove,
   learnset,
 }: MovePickerProps) {
+  useOverlayRepaint();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MoveData[]>([]);
   const [isFocused, setIsFocused] = useState(false);
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
-  const { inputRef, dropUp, onFocus: onDropdownFocus } = useDropdownPosition();
-  const isOverlay = useIsOverlay();
+  const { inputRef, onFocus: onDropdownFocus } = useDropdownPosition();
 
-  const selectedMove = selectedId > 0 ? getAllMoves().find((m) => m.id === selectedId) : null;
+  // O(1) Map lookup instead of array scan + sort on every render
+  const selectedMove = selectedId > 0 ? lookupMove(selectedId) : null;
   const effectiveMove = selectedMove
     ? isStar && hasStarVariant(selectedMove.id)
       ? getStarMoves(selectedMove.id)[0] ?? selectedMove
@@ -101,41 +101,74 @@ export default function MovePicker({
     [onSelect, isStar],
   );
 
+  const blurTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearBlurTimer = useCallback(() => {
+    if (blurTimerRef.current != null) {
+      clearTimeout(blurTimerRef.current);
+      blurTimerRef.current = null;
+    }
+  }, []);
+
+  // Cancel any pending blur timer when the component unmounts.
+  useEffect(() => clearBlurTimer, [clearBlurTimer]);
+
+  // Focus the input after it mounts when entering edit mode from the badge.
+  const pendingFocusRef = React.useRef(false);
+
+  useEffect(() => {
+    if (pendingFocusRef.current && isFocused && inputRef.current) {
+      pendingFocusRef.current = false;
+      inputRef.current.focus();
+    }
+  }, [isFocused]);
+
   const handleFocus = useCallback(() => {
+    if (__DEV__) console.log('[PKPICK] focus (move)');
+    clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
     if (query.length > 0) {
       setResults(searchMoves(query, learnset));
     }
-  }, [query, onDropdownFocus, learnset]);
+  }, [query, onDropdownFocus, learnset, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
-    setTimeout(() => setIsFocused(false), 150);
-  }, []);
+    if (__DEV__) console.log('[PKPICK] blur (move) (arming 150ms timer)');
+    clearBlurTimer();
+    blurTimerRef.current = setTimeout(() => {
+      blurTimerRef.current = null;
+      if (__DEV__) console.log('[PKPICK] blur timer fired (move) -> input released');
+      setIsFocused(false);
+    }, 150);
+  }, [clearBlurTimer]);
 
   const showDropdown = isFocused && results.length > 0;
 
-  const resultRows = results.map((item) => (
-    <TouchableOpacity
-      key={item.isStar ? `star-${item.id}` : item.id.toString()}
-      style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
-      onPress={() => handleSelect(item)}
-      activeOpacity={0.6}
-    >
-      <View style={styles.resultRow}>
-        <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[item.type] }]}>
-          <Text style={styles.typeText}>{trType(item.type)}</Text>
-        </View>
-        <Text style={[styles.resultName, { color: colors.text }]}>{trMove(item.name)}</Text>
-      </View>
-      <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
-        {item.basePower} BP · {trCategory(item.category)}
-      </Text>
-    </TouchableOpacity>
-  ));
+  const resultRows = useMemo(
+    () =>
+      results.map((item) => (
+        <TouchableOpacity
+          key={item.isStar ? `star-${item.id}` : item.id.toString()}
+          style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+          onPress={() => handleSelect(item)}
+          activeOpacity={0.6}
+        >
+          <View style={styles.resultRow}>
+            <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[item.type] }]}>
+              <Text style={styles.typeText}>{trType(item.type)}</Text>
+            </View>
+            <Text style={[styles.resultName, { color: colors.text }]}>{trMove(item.name)}</Text>
+          </View>
+          <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
+            {item.basePower} BP · {trCategory(item.category)}
+          </Text>
+        </TouchableOpacity>
+      )),
+    [results, colors, handleSelect],
+  );
 
   return (
-    <DropdownLayer active={showDropdown} style={styles.container}>
+    <View style={styles.container}>
       {/* Display selected move or search input */}
       {effectiveMove && !isFocused ? (
         <TouchableOpacity
@@ -145,8 +178,9 @@ export default function MovePicker({
           ]}
           onPress={() => {
             setQuery('');
+            setResults([]);
+            pendingFocusRef.current = true;
             setIsFocused(true);
-            inputRef.current?.focus();
           }}
           activeOpacity={0.7}
         >
@@ -189,41 +223,19 @@ export default function MovePicker({
         />
       )}
 
-      {/* Results — inline in the overlay (absolute lists get clipped there),
-          floating dropdown in the main app. */}
-      {showDropdown && isOverlay && (
-        <View
-          onLayout={(e) => {
-            console.log(
-              `[MOVE-DBG] dropdown layout x=${Math.round(e.nativeEvent.layout.x)} y=${Math.round(e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
-            );
-            containerRef.current?.measureInWindow((cx, cy) =>
-              console.log(
-                `[MOVE-DBG] dropdown inWindow x=${Math.round(cx + e.nativeEvent.layout.x)} y=${Math.round(cy + e.nativeEvent.layout.y)} w=${Math.round(e.nativeEvent.layout.width)} h=${Math.round(e.nativeEvent.layout.height)}`,
-              ),
-            );
-          }}
+      {showDropdown && (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled
           style={[
             styles.dropdownInline,
             { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
           ]}
         >
           {resultRows}
-        </View>
-      )}
-      {showDropdown && !isOverlay && (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          style={[
-            styles.dropdown,
-            dropUp ? styles.dropdownUp : styles.dropdownDown,
-            { backgroundColor: colors.background, borderColor: colors.tabIconDefault },
-          ]}
-        >
-          {resultRows}
         </ScrollView>
       )}
-    </DropdownLayer>
+    </View>
   );
 }
 
@@ -277,31 +289,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textTransform: 'uppercase',
   },
-  dropdown: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    borderWidth: 1,
-    borderRadius: 8,
-    maxHeight: 200,
-    overflow: 'hidden',
-    zIndex: 10,
-    elevation: 12,
-  },
   dropdownInline: {
     marginTop: 4,
     borderWidth: 1,
     borderRadius: 8,
     maxHeight: 200,
     overflow: 'hidden',
-  },
-  dropdownDown: {
-    top: '100%',
-    marginTop: 4,
-  },
-  dropdownUp: {
-    bottom: '100%',
-    marginBottom: 4,
   },
   resultItem: {
     paddingHorizontal: 12,
