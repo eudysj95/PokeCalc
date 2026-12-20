@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
+import { useOverlayRepaint } from '../overlay/useOverlayRepaint';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -53,6 +54,7 @@ export default function SearchPicker({
   onChange,
   placeholder,
 }: SearchPickerProps) {
+  useOverlayRepaint();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PickerOption[]>([]);
   const [isFocused, setIsFocused] = useState(false);
