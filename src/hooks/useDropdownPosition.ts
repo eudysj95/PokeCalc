@@ -45,12 +45,10 @@ export function useDropdownPosition(): DropdownPosition {
 
   useEffect(() => {
     const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
-      if (__DEV__) console.log('[PKPICK] keyboardDidShow');
       keyboardTopRef.current = e.endCoordinates.screenY;
       reposition();
     });
     const hideSub = Keyboard.addListener('keyboardDidHide', () => {
-      if (__DEV__) console.log('[PKPICK] keyboardDidHide');
       keyboardTopRef.current = null;
       setDropUp(false);
     });

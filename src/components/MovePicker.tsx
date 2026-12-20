@@ -123,7 +123,6 @@ export default function MovePicker({
   }, [isFocused]);
 
   const handleFocus = useCallback(() => {
-    if (__DEV__) console.log('[PKPICK] focus (move)');
     clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
@@ -133,11 +132,9 @@ export default function MovePicker({
   }, [query, onDropdownFocus, learnset, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
-    if (__DEV__) console.log('[PKPICK] blur (move) (arming 150ms timer)');
     clearBlurTimer();
     blurTimerRef.current = setTimeout(() => {
       blurTimerRef.current = null;
-      if (__DEV__) console.log('[PKPICK] blur timer fired (move) -> input released');
       setIsFocused(false);
     }, 150);
   }, [clearBlurTimer]);

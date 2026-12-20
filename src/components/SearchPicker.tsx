@@ -118,7 +118,6 @@ export default function SearchPicker({
   useEffect(() => clearBlurTimer, [clearBlurTimer]);
 
   const handleFocus = useCallback(() => {
-    if (__DEV__) console.log('[PKPICK] focus');
     clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
@@ -126,13 +125,11 @@ export default function SearchPicker({
   }, [query, runSearch, onDropdownFocus, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
-    if (__DEV__) console.log('[PKPICK] blur (arming 150ms timer)');
     // Delay so a tap on a dropdown row registers before it unmounts.
     // Cancelled on refocus/unmount — otherwise a transient blur kills the input.
     clearBlurTimer();
     blurTimerRef.current = setTimeout(() => {
       blurTimerRef.current = null;
-      if (__DEV__) console.log('[PKPICK] blur timer fired -> input released');
       setIsFocused(false);
     }, 150);
   }, [clearBlurTimer]);

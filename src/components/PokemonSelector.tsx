@@ -92,7 +92,6 @@ export default function PokemonSelector({
   }, [isFocused]);
 
   const handleFocus = useCallback(() => {
-    if (__DEV__) console.log('[PKPICK] focus (pokemon)');
     clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
@@ -102,11 +101,9 @@ export default function PokemonSelector({
   }, [query, onDropdownFocus, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
-    if (__DEV__) console.log('[PKPICK] blur (pokemon) (arming 150ms timer)');
     clearBlurTimer();
     blurTimerRef.current = setTimeout(() => {
       blurTimerRef.current = null;
-      if (__DEV__) console.log('[PKPICK] blur timer fired (pokemon) -> input released');
       setIsFocused(false);
     }, 150);
   }, [clearBlurTimer]);
