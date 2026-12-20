@@ -15,7 +15,6 @@ import { trNature, UI, STATUS_ES } from '../i18n/es';
 import { getAllItems } from '../data/items';
 import { getAllAbilities, lookupAbilityByName } from '../data/abilities';
 import SearchPicker from './SearchPicker';
-import DropdownLayer from './DropdownLayer';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -46,6 +45,10 @@ interface StatInputsProps {
   onStageChange?: (stat: StatName, value: number) => void;
   onStatusChange?: (status: StatusName | undefined) => void;
   onCurrentHpChange?: (hp: number | undefined) => void;
+  /** Hide nature/EV/IV editors, combat stages and status condition (overlay
+   *  quick mode: spreads come from the team or the reference scenarios).
+   *  Keeps level, current HP, item and ability. */
+  hideSpread?: boolean;
 }
 
 const STAT_LABELS: Record<StatName, string> = {
@@ -116,6 +119,7 @@ export default function StatInputs({
   onStageChange,
   onStatusChange,
   onCurrentHpChange,
+  hideSpread,
 }: StatInputsProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
@@ -197,7 +201,7 @@ export default function StatInputs({
   );
 
   return (
-    <DropdownLayer style={styles.container}>
+    <View style={styles.container}>
       <Text style={[styles.sectionLabel, { color: colors.text }]}>{label}</Text>
 
       {/* Level + Nature row */}
@@ -213,6 +217,7 @@ export default function StatInputs({
           />
         </View>
 
+        {!hideSpread && (
         <View style={styles.natureContainer}>
           <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.nature}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.natureScroller}>
@@ -240,6 +245,23 @@ export default function StatInputs({
             ))}
           </ScrollView>
         </View>
+        )}
+
+        {hideSpread && (
+          <View style={styles.natureContainer}>
+            <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.nature}</Text>
+            <View
+              style={[
+                styles.natureChip,
+                { alignSelf: 'flex-start', backgroundColor: colors.tint, borderColor: colors.tint },
+              ]}
+            >
+              <Text style={[styles.natureChipText, { color: colors.background }]}>
+                {trNature(nature)}
+              </Text>
+            </View>
+          </View>
+        )}
       </View>
 
       {/* Current HP (full HP when left at max) */}
@@ -264,6 +286,7 @@ export default function StatInputs({
         </View>
       )}
 
+      {!hideSpread && <>
       {/* EVs section */}
       <View style={styles.statSection}>
         <View style={styles.statHeader}>
@@ -312,8 +335,9 @@ export default function StatInputs({
         </View>
       </View>
 
-      {/* Combat stages — hidden when no handler (e.g. team set editor) */}
-      {onStageChange && (
+      </>}
+      {/* Combat stages — hidden when no handler (e.g. team set editor) or in quick mode */}
+      {onStageChange && !hideSpread && (
       <View style={styles.statSection}>
         <Text style={[styles.statSectionTitle, { color: colors.text }]}>{UI.stats.stages}</Text>
         <View style={styles.statGrid}>
@@ -374,7 +398,7 @@ export default function StatInputs({
       )}
 
       {/* Status condition */}
-      {onStatusChange && (
+      {onStatusChange && !hideSpread && (
         <View style={styles.statSection}>
           <Text style={[styles.statSectionTitle, { color: colors.text }]}>{UI.stats.condition}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.natureScroller}>
@@ -410,8 +434,8 @@ export default function StatInputs({
       )}
 
       {/* Item + Ability */}
-      <DropdownLayer style={styles.itemAbilityRow}>
-        <DropdownLayer style={styles.itemContainer}>
+      <View style={styles.itemAbilityRow}>
+        <View style={styles.itemContainer}>
           <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.item}</Text>
           <SearchPicker
             options={ITEM_OPTIONS}
@@ -419,8 +443,8 @@ export default function StatInputs({
             onChange={onItemChange}
             placeholder={UI.stats.itemPlaceholder}
           />
-        </DropdownLayer>
-        <DropdownLayer style={styles.abilityContainer}>
+        </View>
+        <View style={styles.abilityContainer}>
           <Text style={[styles.fieldLabel, { color: colors.tabIconDefault }]}>{UI.stats.ability}</Text>
           <SearchPicker
             options={abilityOptions}
@@ -428,9 +452,9 @@ export default function StatInputs({
             onChange={onAbilityChange}
             placeholder={UI.stats.abilityPlaceholder}
           />
-        </DropdownLayer>
-      </DropdownLayer>
-    </DropdownLayer>
+        </View>
+      </View>
+    </View>
   );
 }
 

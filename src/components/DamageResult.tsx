@@ -10,6 +10,8 @@ import { useColorScheme } from '@/components/useColorScheme';
 
 interface DamageResultProps {
   result: DamageResultType | null;
+  /** Optional reference damage lines (e.g. defender max bulk vs no bulk). */
+  scenarios?: { key: string; label: string; result: DamageResultType }[];
 }
 
 /**
@@ -21,7 +23,7 @@ interface DamageResultProps {
  * - KO percentage with visual bar
  * - All 16 damage rolls in a grid
  */
-export default function DamageResultDisplay({ result }: DamageResultProps) {
+export default function DamageResultDisplay({ result, scenarios }: DamageResultProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
 
@@ -82,6 +84,36 @@ export default function DamageResultDisplay({ result }: DamageResultProps) {
             ? UI.result.tie
             : `${UI.result.first}: ${result.fasterName ?? ''}`}
         </Text>
+      )}
+
+      {/* Reference spreads (defender max bulk vs no defensive investment) */}
+      {scenarios && scenarios.length > 0 && (
+        <View style={styles.scenarios}>
+          <Text style={[styles.scenarioTitle, { color: colors.tabIconDefault }]}>
+            {UI.result.scenariosTitle}
+          </Text>
+          {scenarios.map((scenario) => {
+            if (scenario.result.rolls.length === 0) {
+              return (
+                <View key={scenario.key} style={styles.scenarioRow}>
+                  <Text style={[styles.scenarioLabel, { color: colors.text }]}>{scenario.label}</Text>
+                  <Text style={[styles.scenarioValue, { color: '#FF4444' }]}>{UI.result.noEffect}</Text>
+                </View>
+              );
+            }
+            const dHp = scenario.result.defenderHp ?? 0;
+            const pMin = dHp > 0 ? Math.round((scenario.result.min / dHp) * 100) : 0;
+            const pMax = dHp > 0 ? Math.round((scenario.result.max / dHp) * 100) : 0;
+            return (
+              <View key={scenario.key} style={styles.scenarioRow}>
+                <Text style={[styles.scenarioLabel, { color: colors.text }]}>{scenario.label}</Text>
+                <Text style={[styles.scenarioValue, { color: colors.text }]}>
+                  {scenario.result.min}–{scenario.result.max} · {pMin}–{pMax}%
+                </Text>
+              </View>
+            );
+          })}
+        </View>
       )}
 
       {/* KO% */}
@@ -165,10 +197,37 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     marginTop: -4,
   },
+  scenarios: {
+    gap: 4,
+    paddingVertical: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(128,128,128,0.3)',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(128,128,128,0.3)',
+  },
+  scenarioTitle: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  scenarioRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  scenarioLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  scenarioValue: {
+    fontSize: 13,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
   koSection: {
     gap: 6,
-  },
-  koHeader: {
+  },  koHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

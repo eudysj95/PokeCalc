@@ -6,12 +6,30 @@
 import React, { createContext, useContext } from 'react';
 
 const OverlayContext = createContext(false);
+const OverlayBubbleIdContext = createContext<string | undefined>(undefined);
 
-export function OverlayProvider({ children }: { children: React.ReactNode }) {
-  return <OverlayContext.Provider value={true}>{children}</OverlayContext.Provider>;
+export function OverlayProvider({
+  children,
+  bubbleId,
+}: {
+  children: React.ReactNode;
+  bubbleId?: string;
+}) {
+  return (
+    <OverlayContext.Provider value={true}>
+      <OverlayBubbleIdContext.Provider value={bubbleId}>
+        {children}
+      </OverlayBubbleIdContext.Provider>
+    </OverlayContext.Provider>
+  );
 }
 
 /** True when running inside the floating overlay window. */
 export function useIsOverlay(): boolean {
   return useContext(OverlayContext);
+}
+
+/** Native bubble id of the enclosing overlay window, when inside one. */
+export function useOverlayBubbleId(): string | undefined {
+  return useContext(OverlayBubbleIdContext);
 }

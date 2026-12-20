@@ -1,24 +1,104 @@
+diff --git a/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/DraggableOverlayLayout.kt b/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/DraggableOverlayLayout.kt
+index 20775d7..07d47f4 100644
+--- a/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/DraggableOverlayLayout.kt
++++ b/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/DraggableOverlayLayout.kt
+@@ -56,8 +56,18 @@ class DraggableOverlayLayout(
+   private var isDragging = false
+   private var isLongPressActive = false
+   private var isDocked = false
++  private var isDragEnabled = true
++  // Restrict where a drag may start (px from the container top). -1 = anywhere.
++  // Expanded windows set this to the header height so the content can scroll
++  // while the blue header bar still drags the window.
++  private var dragHandleHeightPx = -1
++  private var downInHandle = true
+ 
+   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
++    if (!isDragEnabled) {
++      return super.dispatchTouchEvent(event)
++    }
++
+     gestureDetector.onTouchEvent(event)
+ 
+     when (event.actionMasked) {
+@@ -68,6 +78,7 @@ class DraggableOverlayLayout(
+         lastRawY = downRawY
+         isDragging = false
+         isLongPressActive = false
++        downInHandle = dragHandleHeightPx < 0 || event.y <= dragHandleHeightPx
+       }
+ 
+       MotionEvent.ACTION_MOVE -> {
+@@ -84,7 +95,7 @@ class DraggableOverlayLayout(
+           return true
+         }
+ 
+-        if (!isDragging && !isLongPressActive && (movedX > touchSlop || movedY > touchSlop)) {
++        if (!isDragging && !isLongPressActive && downInHandle && (movedX > touchSlop || movedY > touchSlop)) {
+           isDragging = true
+           cancelChildTouch(event)
+           parent?.requestDisallowInterceptTouchEvent(true)
+@@ -144,6 +155,23 @@ class DraggableOverlayLayout(
+     }
+   }
+ 
++  // When disabled, touch events pass straight through to the children so an
++  // expanded window can scroll its own content instead of being hijacked as a
++  // window drag. Re-enable for the collapsed bubble so it can still be moved.
++  fun setDragEnabled(enabled: Boolean) {
++    isDragEnabled = enabled
++    if (!enabled) {
++      isDragging = false
++      isLongPressActive = false
++    }
++  }
++
++  // Height (px from the container top) in which a touch may start a drag.
++  // Pass a negative value to allow dragging from anywhere in the window.
++  fun setDragHandleHeight(px: Int) {
++    dragHandleHeightPx = px
++  }
++
+   companion object {
+     private const val MENU_REMOVE = 1
+   }
 diff --git a/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/ExpoDrawOverAppsModule.kt b/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/ExpoDrawOverAppsModule.kt
-index f9cec7c..cac2cd2 100644
+index f9cec7c..73e03ce 100644
 --- a/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/ExpoDrawOverAppsModule.kt
 +++ b/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/ExpoDrawOverAppsModule.kt
-@@ -127,6 +127,15 @@ class ExpoDrawOverAppsModule : Module() {
+@@ -127,6 +127,31 @@ class ExpoDrawOverAppsModule : Module() {
        true
      }
  
 +    Function("setBubbleFocusable") { bubbleId: String, focusable: Boolean ->
-+      startOverlayAction(
-+        ExpoDrawOverAppsOverlayService.ACTION_SET_FOCUSABLE,
-+        bubbleId,
-+        focusable
-+      )
++      ExpoDrawOverAppsOverlayService.setBubbleFocusableDirect(bubbleId, focusable)
++      true
++    }
++
++    Function("nudgeBubbleRedraw") { bubbleId: String ->
++      ExpoDrawOverAppsOverlayService.nudgeBubbleRedraw(bubbleId)
++      true
++    }
++
++    Function("setBubbleDraggable") { bubbleId: String, draggable: Boolean ->
++      ExpoDrawOverAppsOverlayService.setBubbleDraggable(bubbleId, draggable)
++      true
++    }
++
++    Function("setBubbleDragHandle") { bubbleId: String, heightPx: Int ->
++      ExpoDrawOverAppsOverlayService.setBubbleDragHandleHeight(bubbleId, heightPx)
++      true
++    }
++
++    Function("setBubbleSize") { bubbleId: String, widthPx: Int, heightPx: Int ->
++      ExpoDrawOverAppsOverlayService.setBubbleSize(bubbleId, widthPx, heightPx)
 +      true
 +    }
 +
      Function("hideBubble") {
        startOverlayAction(ExpoDrawOverAppsOverlayService.ACTION_CLOSE_BUBBLE)
        setBubbleVisibilityInternal(false, DEFAULT_BUBBLE_ID, SOURCE_APP)
-@@ -208,12 +217,15 @@ class ExpoDrawOverAppsModule : Module() {
+@@ -208,12 +233,15 @@ class ExpoDrawOverAppsModule : Module() {
      }
    }
  
@@ -36,7 +116,7 @@ index f9cec7c..cac2cd2 100644
      context.startService(serviceIntent)
    }
 diff --git a/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/ExpoDrawOverAppsOverlayService.kt b/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/ExpoDrawOverAppsOverlayService.kt
-index cbb156a..1693541 100644
+index cbb156a..1f0dbf3 100644
 --- a/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/ExpoDrawOverAppsOverlayService.kt
 +++ b/node_modules/expo-draw-over-apps/android/src/main/java/expo/modules/drawoverapps/ExpoDrawOverAppsOverlayService.kt
 @@ -98,6 +98,10 @@ class ExpoDrawOverAppsOverlayService : Service(), LifecycleOwner, SavedStateRegi
@@ -70,7 +150,39 @@ index cbb156a..1693541 100644
    private fun hideBubble(bubbleId: String, source: String) {
      val overlayInstance = overlayInstances.remove(bubbleId) ?: run {
        ExpoDrawOverAppsModule.setBubbleVisibilityInternal(false, bubbleId, source)
-@@ -521,7 +538,9 @@ class ExpoDrawOverAppsOverlayService : Service(), LifecycleOwner, SavedStateRegi
+@@ -469,6 +486,31 @@ class ExpoDrawOverAppsOverlayService : Service(), LifecycleOwner, SavedStateRegi
+     }
+   }
+ 
++  // Android does not reliably run the traversal that redraws a background
++  // overlay window when only the React view hierarchy changes (invalidate()
++  // and same-params updateViewLayout are dropped while the host Activity is
++  // paused). A real window position change is the one path that forces
++  // WindowManager to schedule a traversal, so we nudge x by 1px and restore
++  // it on the next frame. Net movement is zero; only the redraw side effect
++  // matters.
++  private fun nudgeWindow(overlayInstance: OverlayInstance) {
++    val container = overlayInstance.container
++    val params = overlayInstance.layoutParams
++    container.post {
++      val originalX = params.x
++      params.x = originalX + 1
++      runCatching {
++        windowManager.updateViewLayout(container, params)
++      }
++      container.postDelayed({
++        params.x = originalX
++        runCatching {
++          windowManager.updateViewLayout(container, params)
++        }
++      }, 16L)
++    }
++  }
++
+   private fun dpToPx(value: Int): Int {
+     return (value * resources.displayMetrics.density).toInt()
+   }
+@@ -521,7 +563,9 @@ class ExpoDrawOverAppsOverlayService : Service(), LifecycleOwner, SavedStateRegi
      const val ACTION_HIDE_ALL_BUBBLES = "expo.modules.drawoverapps.action.HIDE_ALL_BUBBLES"
      const val ACTION_CLOSE_BUBBLE = "expo.modules.drawoverapps.action.CLOSE_BUBBLE"
      const val ACTION_CLOSE_ALL_BUBBLES = "expo.modules.drawoverapps.action.CLOSE_ALL_BUBBLES"
@@ -80,6 +192,67 @@ index cbb156a..1693541 100644
      const val BUBBLE_COMPONENT_NAME = "ExpoDrawOverAppsBubble"
      private const val DEFAULT_BUBBLE_ID = "default"
      private const val MAX_BUBBLE_ID_LENGTH = 80
+@@ -561,6 +605,60 @@ class ExpoDrawOverAppsOverlayService : Service(), LifecycleOwner, SavedStateRegi
+       }
+     }
+ 
++    internal fun nudgeBubbleRedraw(bubbleId: String? = null) {
++      val service = serviceReference.get() ?: return
++      val bubbleIds =
++        if (bubbleId.isNullOrBlank()) {
++          service.overlayInstances.keys.toList()
++        } else {
++          listOf(normalizeBubbleId(bubbleId))
++        }
++
++      for (targetBubbleId in bubbleIds) {
++        val overlayInstance = service.overlayInstances[targetBubbleId] ?: continue
++        service.nudgeWindow(overlayInstance)
++      }
++    }
++
++    internal fun setBubbleDraggable(bubbleId: String, draggable: Boolean) {
++      val service = serviceReference.get() ?: return
++      val overlayInstance = service.overlayInstances[normalizeBubbleId(bubbleId)] ?: return
++      overlayInstance.container.setDragEnabled(draggable)
++    }
++
++    internal fun setBubbleDragHandleHeight(bubbleId: String, heightPx: Int) {
++      val service = serviceReference.get() ?: return
++      val overlayInstance = service.overlayInstances[normalizeBubbleId(bubbleId)] ?: return
++      overlayInstance.container.setDragHandleHeight(heightPx)
++    }
++
++    // Direct (no startService) focusable toggle: startService is rejected while
++    // the app is backgrounded on Android 12+, which left the expanded window
++    // focusable even after collapsing to the bubble (stealing key input).
++    internal fun setBubbleFocusableDirect(bubbleId: String, focusable: Boolean) {
++      val service = serviceReference.get() ?: return
++      val normalizedBubbleId = normalizeBubbleId(bubbleId)
++      val overlayInstance = service.overlayInstances[normalizedBubbleId] ?: return
++      overlayInstance.container.post {
++        service.setBubbleFocusable(normalizedBubbleId, focusable)
++      }
++    }
++
++    // Explicit window size in px, so the WRAP_CONTENT surface can never leave an
++    // invisible touch-eating strip below the visible content.
++    internal fun setBubbleSize(bubbleId: String, widthPx: Int, heightPx: Int) {
++      val service = serviceReference.get() ?: return
++      val overlayInstance = service.overlayInstances[normalizeBubbleId(bubbleId)] ?: return
++      overlayInstance.container.post {
++        val params = overlayInstance.layoutParams
++        params.width = widthPx
++        params.height = heightPx
++        runCatching {
++          service.windowManager.updateViewLayout(overlayInstance.container, params)
++        }
++      }
++    }
++
+     internal fun setEdgeHideEnabled(bubbleId: String, enabled: Boolean) {
+       val normalizedBubbleId = normalizeBubbleId(bubbleId)
+       edgeHideEnabledStates[normalizedBubbleId] = enabled
 diff --git a/node_modules/expo-draw-over-apps/build/ExpoDrawOverAppsWindowContainers.js b/node_modules/expo-draw-over-apps/build/ExpoDrawOverAppsWindowContainers.js
 index d83bac2..587f987 100644
 --- a/node_modules/expo-draw-over-apps/build/ExpoDrawOverAppsWindowContainers.js
@@ -94,10 +267,10 @@ index d83bac2..587f987 100644
  /**
   * SDK 56+ native floating-window container with React Native children.
 diff --git a/node_modules/expo-draw-over-apps/build/index.d.ts b/node_modules/expo-draw-over-apps/build/index.d.ts
-index c795db9..b53ce56 100644
+index c795db9..13dbc80 100644
 --- a/node_modules/expo-draw-over-apps/build/index.d.ts
 +++ b/node_modules/expo-draw-over-apps/build/index.d.ts
-@@ -17,6 +17,12 @@ export declare function requestPermission(): Promise<boolean>;
+@@ -17,6 +17,30 @@ export declare function requestPermission(): Promise<boolean>;
   * Enables or disables edge-hide behavior for one named bubble.
   */
  export declare function setEdgeHideEnabled(enabled: boolean, bubbleId?: string): boolean;
@@ -107,14 +280,32 @@ index c795db9..b53ce56 100644
 + * but may steal focus from the host app while visible.
 + */
 +export declare function setBubbleFocusable(bubbleId?: string, focusable?: boolean): boolean;
++/**
++ * Forces the named bubble's overlay window to repaint its current React tree.
++ */
++export declare function nudgeBubbleRedraw(bubbleId?: string): boolean;
++/**
++ * Enables or disables dragging the named bubble's window.
++ */
++export declare function setBubbleDraggable(bubbleId?: string, draggable?: boolean): boolean;
++/**
++ * Restricts where a drag may start, in px from the window top. Pass a negative
++ * value to allow dragging from anywhere.
++ */
++export declare function setBubbleDragHandle(bubbleId?: string, heightPx?: number): boolean;
++/**
++ * Gives the named bubble an explicit window size in px. Pass 0 to fall back to
++ * WRAP_CONTENT for a dimension.
++ */
++export declare function setBubbleSize(bubbleId?: string, widthPx?: number, heightPx?: number): boolean;
  /**
   * Shows a named floating bubble and optionally applies display options first.
   */
 diff --git a/node_modules/expo-draw-over-apps/build/index.js b/node_modules/expo-draw-over-apps/build/index.js
-index 8a4fdf3..919775b 100644
+index 8a4fdf3..d87a8b5 100644
 --- a/node_modules/expo-draw-over-apps/build/index.js
 +++ b/node_modules/expo-draw-over-apps/build/index.js
-@@ -38,6 +38,23 @@ export function setEdgeHideEnabled(enabled, bubbleId = DEFAULT_BUBBLE_ID) {
+@@ -38,6 +38,88 @@ export function setEdgeHideEnabled(enabled, bubbleId = DEFAULT_BUBBLE_ID) {
          ? ExpoDrawOverAppsModule.setEdgeHideEnabled(enabled)
          : ExpoDrawOverAppsModule.setEdgeHideEnabledForBubble(normalizedBubbleId, enabled);
  }
@@ -133,6 +324,71 @@ index 8a4fdf3..919775b 100644
 +    if (typeof ExpoDrawOverAppsModule.setBubbleFocusable !== "function")
 +        return false;
 +    ExpoDrawOverAppsModule.setBubbleFocusable(normalizedBubbleId, focusable);
++    return true;
++}
++/**
++ * Forces the named bubble's overlay window to repaint its current React tree.
++ * Android does not always redraw a background overlay window when only its
++ * view hierarchy changes; nudging the window position makes WindowManager
++ * run a traversal so newly-mounted content becomes visible.
++ */
++export function nudgeBubbleRedraw(bubbleId = DEFAULT_BUBBLE_ID) {
++    const ExpoDrawOverAppsModule = getExpoDrawOverAppsModule();
++    if (!ExpoDrawOverAppsModule)
++        return false;
++    const normalizedBubbleId = normalizeBubbleId(bubbleId);
++    // Older native binaries (built before the patch-package patch was applied)
++    // do not export this method; degrade gracefully instead of crashing.
++    if (typeof ExpoDrawOverAppsModule.nudgeBubbleRedraw !== "function")
++        return false;
++    ExpoDrawOverAppsModule.nudgeBubbleRedraw(normalizedBubbleId);
++    return true;
++}
++/**
++ * Enables or disables dragging the named bubble's window. Disable it while the
++ * window is expanded so the content can scroll instead of the window moving.
++ */
++export function setBubbleDraggable(bubbleId = DEFAULT_BUBBLE_ID, draggable = true) {
++    const ExpoDrawOverAppsModule = getExpoDrawOverAppsModule();
++    if (!ExpoDrawOverAppsModule)
++        return false;
++    const normalizedBubbleId = normalizeBubbleId(bubbleId);
++    // Older native binaries do not export this method; degrade gracefully.
++    if (typeof ExpoDrawOverAppsModule.setBubbleDraggable !== "function")
++        return false;
++    ExpoDrawOverAppsModule.setBubbleDraggable(normalizedBubbleId, draggable);
++    return true;
++}
++/**
++ * Restricts where a drag may start, in px from the window top. Pass a negative
++ * value to allow dragging from anywhere. Lets an expanded window drag via its
++ * header while the content scrolls.
++ */
++export function setBubbleDragHandle(bubbleId = DEFAULT_BUBBLE_ID, heightPx = -1) {
++    const ExpoDrawOverAppsModule = getExpoDrawOverAppsModule();
++    if (!ExpoDrawOverAppsModule)
++        return false;
++    const normalizedBubbleId = normalizeBubbleId(bubbleId);
++    // Older native binaries do not export this method; degrade gracefully.
++    if (typeof ExpoDrawOverAppsModule.setBubbleDragHandle !== "function")
++        return false;
++    ExpoDrawOverAppsModule.setBubbleDragHandle(normalizedBubbleId, heightPx);
++    return true;
++}
++/**
++ * Gives the named bubble an explicit window size in px, preventing the
++ * WRAP_CONTENT overlay from leaving an invisible strip around the content.
++ * Pass 0 for either dimension to fall back to WRAP_CONTENT.
++ */
++export function setBubbleSize(bubbleId = DEFAULT_BUBBLE_ID, widthPx = 0, heightPx = 0) {
++    const ExpoDrawOverAppsModule = getExpoDrawOverAppsModule();
++    if (!ExpoDrawOverAppsModule)
++        return false;
++    const normalizedBubbleId = normalizeBubbleId(bubbleId);
++    // Older native binaries do not export this method; degrade gracefully.
++    if (typeof ExpoDrawOverAppsModule.setBubbleSize !== "function")
++        return false;
++    ExpoDrawOverAppsModule.setBubbleSize(normalizedBubbleId, widthPx, heightPx);
 +    return true;
 +}
  /**

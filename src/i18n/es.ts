@@ -116,7 +116,7 @@ export const UI = {
     none: 'Ninguno',
     rain: 'Lluvia',
     sun: 'Sol',
-    sand: 'Tormenta',
+    sand: 'Arena',
     hail: 'Granizo',
     snow: 'Nieve',
     electric: 'Eléctrico',
@@ -136,6 +136,10 @@ export const UI = {
     speed: 'Velocidad',
     first: 'Primero',
     tie: 'Empate (50/50)',
+    scenariosTitle: 'Defensor',
+    scenarioMaxPhysDef: 'Full def. física',
+    scenarioMaxSpecDef: 'Full def. especial',
+    scenarioNoDef: 'Sin defensa',
   },
   stats: {
     nature: 'Naturaleza',
@@ -228,6 +232,10 @@ export const UI = {
   overlay: {
     open: 'Abrir',
     title: 'PokeCalc',
+    goToPvP: 'Ir al PvP',
+    goToPvPDesc: 'Minimiza la app y muestra la calculadora flotante',
+    goToPvPNoPermission:
+      'Se necesita permiso de overlay. Se abrirán los ajustes del sistema.',
   },
 };
 

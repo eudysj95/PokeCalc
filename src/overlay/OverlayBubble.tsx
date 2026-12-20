@@ -3,21 +3,22 @@
 // separate React root that floats over other apps).
 // Collapsed: a small "PC" bubble. Expanded: the calculator in a window.
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { Profiler, useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Image, PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   ReactNativeWindowContainer,
+  nudgeBubbleRedraw,
+  setBubbleDragHandle,
+  setBubbleDraggable,
+  setBubbleSize,
   setBubbleFocusable,
   type BubbleRendererProps,
 } from 'expo-draw-over-apps';
 import { CalculatorProvider } from '../context/CalculatorContext';
 import { OverlayProvider } from './OverlayContext';
+import { setOverlayRepaintSize } from './useOverlayRepaint';
 import CalculatorPanel from '../components/CalculatorPanel';
 import Colors from '@/constants/Colors';
-// Bump on every overlay fix round — proves which code the device runs.
-const CODE_VERSION = 'r5';
-console.log(`[OverlayBubble] code ${CODE_VERSION} loaded`);
-
 import { useColorScheme } from '@/components/useColorScheme';
 
 const BUBBLE_SIZE = 56;
@@ -29,22 +30,21 @@ const EXPANDED_HEIGHT = 480;
 const BRAND_BLUE = '#2f95dc';
 
 /**
- * Bubble content shown when collapsed: a round "PC" button that expands
+ * Bubble content shown when collapsed: a round image button that expands
  * the overlay into the calculator window.
  */
 function BubbleContent({ onPress }: { onPress: () => void }) {
   return (
     <TouchableOpacity
       style={styles.bubbleTouch}
-      onPressIn={() => console.log('[OverlayBubble] onPressIn')}
-      onPressOut={() => console.log('[OverlayBubble] onPressOut')}
-      onPress={() => {
-        console.log('[OverlayBubble] TouchableOpacity onPress fired');
-        onPress();
-      }}
+      onPress={onPress}
       activeOpacity={0.85}
     >
-      <Text style={styles.bubbleText}>PC</Text>
+      <Image
+        source={require('../../assets/images/bubble.png')}
+        style={styles.bubbleImage}
+        resizeMode="cover"
+      />
     </TouchableOpacity>
   );
 }
@@ -57,14 +57,21 @@ function WindowHeader({
   onOpenApp,
   onMinimize,
   onClose,
+  onHeaderLayout,
 }: {
   title: string;
   onOpenApp: () => void;
   onMinimize: () => void;
   onClose: () => void;
+  onHeaderLayout?: (heightPx: number) => void;
 }) {
   return (
-    <View style={styles.header}>
+    <View
+      style={styles.header}
+      onLayout={(e) =>
+        onHeaderLayout?.(Math.round(e.nativeEvent.layout.height * PixelRatio.get()))
+      }
+    >
       <Text style={styles.headerTitle} numberOfLines={1}>
         {title}
       </Text>
@@ -105,6 +112,11 @@ function WindowHeader({
  */
 export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRendererProps) {
   const [expanded, setExpanded] = useState(false);
+  // Measured header height in physical px; the native drag handle only lets a
+  // drag start there when expanded, so the calculator content still scrolls.
+  const [headerHeightPx, setHeaderHeightPx] = useState(() =>
+    Math.round(44 * PixelRatio.get())
+  );
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
 
@@ -126,8 +138,8 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
     const applyFocusable = () => {
       try {
         setBubbleFocusable(bubbleId, expanded);
-      } catch (e) {
-        console.log('[OverlayBubble] setBubbleFocusable failed:', String(e));
+      } catch {
+        // Older native binaries may not support it.
       }
     };
     applyFocusable();
@@ -140,10 +152,50 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
       clearTimeout(relayoutTimer);
       try {
         setBubbleFocusable(bubbleId, false);
-      } catch (e) {
-        console.log('[OverlayBubble] setBubbleFocusable cleanup failed:', String(e));
+      } catch {
+        // ignore
       }
     };
+  }, [bubbleId, expanded]);
+
+  // Dragging: the collapsed bubble is draggable from anywhere. When expanded,
+  // only the blue header bar starts a drag (drag handle height); the content
+  // below passes through so the calculator's ScrollView can scroll. Older
+  // native binaries lack setBubbleDragHandle, so fall back to toggling drag off
+  // entirely while expanded.
+  useEffect(() => {
+    try {
+      const handleOk = setBubbleDragHandle(bubbleId, expanded ? headerHeightPx : -1);
+      if (handleOk) {
+        setBubbleDraggable(bubbleId, true);
+      } else {
+        setBubbleDraggable(bubbleId, !expanded);
+      }
+    } catch {
+      // Older native binaries may not support it.
+    }
+  }, [bubbleId, expanded, headerHeightPx]);
+
+  // Explicit window size in px: the WRAP_CONTENT overlay surface can measure
+  // larger than the visible bubble (an invisible touch-eating strip below it,
+  // which also blocked keys when the bubble sat near the keyboard). Pinning the
+  // window to the exact bubble/expanded size removes that strip.
+  useEffect(() => {
+    const dpr = PixelRatio.get();
+    const widthPx = Math.round((expanded ? EXPANDED_WIDTH : BUBBLE_SIZE) * dpr);
+    const heightPx = Math.round((expanded ? EXPANDED_HEIGHT : BUBBLE_SIZE) * dpr);
+    setOverlayRepaintSize(widthPx, heightPx);
+    const applySize = () => {
+      try {
+        setBubbleSize(bubbleId, widthPx, heightPx);
+      } catch {
+        // ignore
+      }
+    };
+    applySize();
+    // Re-apply after the inner resize animation settles.
+    const sizeTimer = setTimeout(applySize, 260);
+    return () => clearTimeout(sizeTimer);
   }, [bubbleId, expanded]);
 
   // Self-heal: re-apply the desired focusable state whenever the app is back
@@ -153,12 +205,36 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
       if (next !== 'active') return;
       try {
         setBubbleFocusable(bubbleId, expandedRef.current);
-      } catch (e) {
-        console.log('[OverlayBubble] setBubbleFocusable re-apply failed:', String(e));
+      } catch {
+        // ignore
       }
     });
     return () => sub.remove();
   }, [bubbleId]);
+
+  // Background repaint nudge. When the host Activity is paused (the overlay is
+  // used over the game), Android drops invalidate-driven traversals for this
+  // window, so React commits alone do not make it repaint — taps/search render
+  // only after a drag forces a window move. Moving the window 1px and back
+  // forces a WindowManager traversal that draws the pending content. Triggered
+  // from a React.Profiler wrapping the overlay so it fires on ANY descendant
+  // commit (typing in a child picker does not re-render OverlayBubble).
+  // Leading-edge throttled and timer-free (JS timers pause in background).
+  const lastNudgeRef = useRef(0);
+  const triggerNudge = useCallback(() => {
+    if (AppState.currentState === 'active') return;
+    const now = Date.now();
+    if (now - lastNudgeRef.current < 100) return;
+    lastNudgeRef.current = now;
+    try {
+      nudgeBubbleRedraw(bubbleId);
+    } catch {
+      // Older native binaries may not support it.
+    }
+  }, [bubbleId]);
+  useEffect(() => {
+    triggerNudge();
+  });
 
   const handleExpand = useCallback(() => setExpanded(true), []);
   const handleMinimize = useCallback(() => setExpanded(false), []);
@@ -167,35 +243,38 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
   }, [openApp]);
 
   return (
-    <ReactNativeWindowContainer
-      width={expanded ? EXPANDED_WIDTH : BUBBLE_SIZE}
-      height={expanded ? EXPANDED_HEIGHT : BUBBLE_SIZE}
-      borderRadius={expanded ? 12 : BUBBLE_SIZE / 2}
-      backgroundColor={expanded ? colors.background : BRAND_BLUE}
-      animationConfig={{ duration: 220 }}
-      style={styles.window}
-      contentContainerStyle={styles.windowContent}
-    >
-      {expanded ? (
-        <View style={styles.expanded}>
-          <WindowHeader
-            title="PokeCalc"
-            onOpenApp={handleOpenApp}
-            onMinimize={handleMinimize}
-            onClose={close}
-          />
-          <View style={[styles.calculator, { backgroundColor: colors.background }]}>
-            <OverlayProvider>
-              <CalculatorProvider>
-                <CalculatorPanel />
-              </CalculatorProvider>
-            </OverlayProvider>
+    <Profiler id="overlay-bubble" onRender={triggerNudge}>
+      <OverlayProvider bubbleId={bubbleId}>
+        <CalculatorProvider>
+      <ReactNativeWindowContainer
+        width={expanded ? EXPANDED_WIDTH : BUBBLE_SIZE}
+        height={expanded ? EXPANDED_HEIGHT : BUBBLE_SIZE}
+        borderRadius={expanded ? 12 : BUBBLE_SIZE / 2}
+        backgroundColor={expanded ? colors.background : BRAND_BLUE}
+        animationConfig={{ duration: 220 }}
+        style={styles.window}
+        contentContainerStyle={styles.windowContent}
+      >
+        {expanded ? (
+          <View style={styles.expanded}>
+            <WindowHeader
+              title="PokeCalc"
+              onOpenApp={handleOpenApp}
+              onMinimize={handleMinimize}
+              onClose={close}
+              onHeaderLayout={setHeaderHeightPx}
+            />
+            <View style={[styles.calculator, { backgroundColor: colors.background }]}>
+              <CalculatorPanel />
+            </View>
           </View>
-        </View>
-      ) : (
-        <BubbleContent onPress={handleExpand} />
-      )}
-    </ReactNativeWindowContainer>
+        ) : (
+          <BubbleContent onPress={handleExpand} />
+        )}
+      </ReactNativeWindowContainer>
+        </CalculatorProvider>
+      </OverlayProvider>
+    </Profiler>
   );
 }
 
@@ -211,10 +290,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bubbleText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '700',
+  bubbleImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: BUBBLE_SIZE / 2,
   },
   expanded: {
     flex: 1,

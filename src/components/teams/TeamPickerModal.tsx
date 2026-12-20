@@ -16,6 +16,8 @@ import { lookupPokemon } from '../../data/pokemon';
 import { lookupMove } from '../../data/moves';
 import { trMove, UI } from '../../i18n/es';
 import { useCalculatorActions } from '../../context/CalculatorContext';
+import { useIsOverlay } from '../../overlay/OverlayContext';
+import { useOverlayRepaint } from '../../overlay/useOverlayRepaint';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -42,6 +44,8 @@ function memberMoves(member: TeamMember): string {
 export default function TeamPickerModal({ visible, side, onClose }: TeamPickerModalProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const isOverlay = useIsOverlay();
+  useOverlayRepaint();
   const { loadTeamMember } = useCalculatorActions();
   const [teams, setTeams] = useState<Team[]>([]);
   const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
@@ -67,10 +71,9 @@ export default function TeamPickerModal({ visible, side, onClose }: TeamPickerMo
     [loadTeamMember, side, onClose],
   );
 
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={[styles.card, { backgroundColor: colors.background }]}>
+  const content = (
+    <View style={styles.backdrop}>
+      <View style={[styles.card, { backgroundColor: colors.background }]}>
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.text }]}>{UI.teams.pickerTitle}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -176,7 +179,17 @@ export default function TeamPickerModal({ visible, side, onClose }: TeamPickerMo
             </>
           )}
         </View>
-      </View>
+    </View>
+  );
+
+  if (isOverlay) {
+    if (!visible) return null;
+    return <View style={[StyleSheet.absoluteFill, styles.overlayHost]}>{content}</View>;
+  }
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      {content}
     </Modal>
   );
 }
@@ -187,6 +200,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#00000088',
     justifyContent: 'center',
     paddingHorizontal: 24,
+  },
+  overlayHost: {
+    zIndex: 50,
+    elevation: 20,
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   card: {
     borderRadius: 14,

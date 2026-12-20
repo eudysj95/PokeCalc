@@ -8,23 +8,25 @@ import { View, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-nati
 import { useCalculatorActions } from '../context/CalculatorContext';
 import {
   PokemonData,
+  PokemonInput,
   NatureName,
   StatName,
   TYPE_NAMES,
   TypeName,
   Weather,
-  Terrain,
 } from '../engine/types';
 import { lookupPokemon } from '../data/pokemon';
 import { lookupMove } from '../data/moves';
 import { calcStat } from '../engine/formulas';
+import { calculate } from '../engine';
 import PokemonSelector from './PokemonSelector';
 import MovePicker from './MovePicker';
 import StatInputs from './StatInputs';
 import DamageResultDisplay from './DamageResult';
 import TeamPickerModal from './teams/TeamPickerModal';
-import DropdownLayer from './DropdownLayer';
-import { trType, UI } from '../i18n/es';
+import { trMove, trType, UI } from '../i18n/es';
+import { useIsOverlay } from '../overlay/OverlayContext';
+import { useOverlayRepaint } from '../overlay/useOverlayRepaint';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -38,13 +40,6 @@ const WEATHER_OPTIONS: { key: string; label: string }[] = [
   { key: 'sand', label: UI.field.sand },
   { key: 'hail', label: UI.field.hail },
   { key: 'snow', label: UI.field.snow },
-];
-
-const TERRAIN_OPTIONS: { key: string; label: string }[] = [
-  { key: 'none', label: UI.field.none },
-  { key: 'electric', label: UI.field.electric },
-  { key: 'grassy', label: UI.field.grassy },
-  { key: 'psychic', label: UI.field.psychic },
 ];
 
 interface ChipRowProps {
@@ -100,6 +95,8 @@ interface CalculatorPanelProps {
 export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const isOverlay = useIsOverlay();
+  useOverlayRepaint();
   const {
     state,
     setAttacker,
@@ -150,6 +147,73 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     doCalculate,
     onSelectionChange,
   ]);
+
+  // Reference damage lines for the defender's spread extremes:
+  // - "Full def. física": 252 HP + 252 Def, 31 IVs, Bold nature → minimum
+  //   damage against a physically defensive wall.
+  // - "Full def. especial": 252 HP + 252 SpD, 31 IVs, Calm nature → minimum
+  //   damage against a specially defensive wall.
+  // - "Sin defensa": no defensive investment (the typical offensive attacker
+  //   spread), 31 IVs and a neutral nature → maximum damage.
+  // A physical wall leaves SpD uninvested and vice versa, so showing both
+  // lets you compare regardless of the move's category.
+  const scenarios = useMemo(() => {
+    if (
+      state.attacker.speciesId <= 0 ||
+      state.defender.speciesId <= 0 ||
+      state.move.moveId <= 0
+    ) {
+      return [];
+    }
+    const moveData = lookupMove(state.move.moveId, state.move.isStar);
+    if (!moveData || moveData.category === 'status') return [];
+    const maxIvs: Partial<Record<StatName, number>> = {
+      hp: 31,
+      attack: 31,
+      defense: 31,
+      spattack: 31,
+      spdefense: 31,
+      speed: 31,
+    };
+    const physDefender: PokemonInput = {
+      ...state.defender,
+      ivs: maxIvs,
+      evs: { hp: 252, defense: 252 },
+      nature: 'bold',
+      currentHp: undefined,
+    };
+    const specDefender: PokemonInput = {
+      ...state.defender,
+      ivs: maxIvs,
+      evs: { hp: 252, spdefense: 252 },
+      nature: 'calm',
+      currentHp: undefined,
+    };
+    const noDefenseDefender: PokemonInput = {
+      ...state.defender,
+      ivs: maxIvs,
+      evs: {},
+      nature: 'hardy',
+      currentHp: undefined,
+    };
+    return [
+      {
+        key: 'phys',
+        label: UI.result.scenarioMaxPhysDef,
+        result: calculate(state.attacker, physDefender, state.move, state.field),
+      },
+      {
+        key: 'spec',
+        label: UI.result.scenarioMaxSpecDef,
+        result: calculate(state.attacker, specDefender, state.move, state.field),
+      },
+      {
+        key: 'none',
+        label: UI.result.scenarioNoDef,
+        result: calculate(state.attacker, noDefenseDefender, state.move, state.field),
+      },
+    ];
+  }, [state.attacker, state.defender, state.move, state.field]);
 
   const handleAttackerPokemonSelect = useCallback(
     (pokemon: PokemonData) =>
@@ -268,7 +332,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
       keyboardShouldPersistTaps="handled"
     >
       {/* Attacker section */}
-      <DropdownLayer style={styles.section}>
+      <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.attacker}</Text>
           <TouchableOpacity
@@ -294,6 +358,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             item={state.attacker.item}
             ability={state.attacker.ability}
             abilities={attackerData?.abilities}
+            hideSpread={isOverlay}
             stages={state.attacker.stages}
             status={state.attacker.status}
             maxHp={attackerMaxHp}
@@ -309,11 +374,44 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             onCurrentHpChange={(hp) => setAttacker({ currentHp: hp })}
           />
         )}
-      </DropdownLayer>
+      </View>
 
       {/* Move section */}
-      <DropdownLayer style={styles.section}>
+      <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.move}</Text>
+        {/* Quick picks: the loaded team member's four registered moves, one tap each. */}
+        {state.attackerTeamMoves && state.attackerTeamMoves.length > 0 && (
+          <View style={styles.quickMoves}>
+            {state.attackerTeamMoves.map((teamMove, index) => {
+              const moveData = lookupMove(teamMove.moveId, teamMove.isStar);
+              if (!moveData) return null;
+              const active =
+                state.move.moveId === teamMove.moveId &&
+                (state.move.isStar ?? false) === (teamMove.isStar ?? false);
+              return (
+                <TouchableOpacity
+                  key={`${teamMove.moveId}-${index}`}
+                  style={[
+                    styles.quickMoveChip,
+                    {
+                      borderColor: active ? colors.tint : colors.tabIconDefault + '50',
+                      backgroundColor: active ? colors.tint + '22' : 'transparent',
+                    },
+                  ]}
+                  onPress={() => handleMoveSelect(moveData, teamMove.isStar ?? false)}
+                  activeOpacity={0.7}
+                >
+                  <Text
+                    style={[styles.quickMoveText, { color: active ? colors.tint : colors.text }]}
+                    numberOfLines={1}
+                  >
+                    {trMove(moveData.name)}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
         <MovePicker
           selectedId={state.move.moveId}
           isStar={state.move.isStar ?? false}
@@ -334,7 +432,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             />
           </View>
         )}
-      </DropdownLayer>
+      </View>
 
       {/* Field section */}
       <View style={styles.section}>
@@ -357,20 +455,6 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
               {UI.field.hailChip}
             </Text>
           )}
-        </View>
-
-        <View style={styles.chipGroup}>
-          <Text style={[styles.chipGroupLabel, { color: colors.tabIconDefault }]}>
-            {UI.field.terrain}
-          </Text>
-          <ChipRow
-            options={TERRAIN_OPTIONS}
-            isActive={(key) => (state.field.terrain ?? 'none') === key}
-            onPress={(key) =>
-              setField({ terrain: key === 'none' ? undefined : (key as Terrain) })
-            }
-            colors={colors}
-          />
         </View>
 
         <View style={styles.chipGroup}>
@@ -433,11 +517,11 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
 
       {/* Damage result */}
       <View style={styles.section}>
-        <DamageResultDisplay result={state.result} />
+        <DamageResultDisplay result={state.result} scenarios={scenarios} />
       </View>
 
       {/* Defender section */}
-      <DropdownLayer style={styles.section}>
+      <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.defender}</Text>
           <TouchableOpacity
@@ -463,6 +547,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             item={state.defender.item}
             ability={state.defender.ability}
             abilities={defenderData?.abilities}
+            hideSpread={isOverlay}
             stages={state.defender.stages}
             status={state.defender.status}
             maxHp={defenderMaxHp}
@@ -478,7 +563,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
             onCurrentHpChange={(hp) => setDefender({ currentHp: hp })}
           />
         )}
-      </DropdownLayer>
+      </View>
     </ScrollView>
 
     <TeamPickerModal
@@ -522,6 +607,21 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
+  },
+  quickMoves: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  quickMoveChip: {
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  quickMoveText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
   chipGroup: {
     gap: 6,
