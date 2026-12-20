@@ -11,7 +11,7 @@
       "supportsTablet": true
     },
     "android": {
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -47,6 +47,15 @@
         {
           "androidAppId": "ca-app-pub-9120000777283408~5937724821",
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "abiFilters": ["armeabi-v7a", "arm64-v8a"],
+            "enableProguardInReleaseBuilds": true
+          }
         }
       ]
     ],
