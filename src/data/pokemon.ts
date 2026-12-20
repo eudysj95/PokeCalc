@@ -30,19 +30,20 @@ export function lookupPokemonByName(name: string): PokemonData | undefined {
 
 /**
  * Search Pokemon by partial name match (English or Spanish).
+ * Normalizes hyphens/spaces so "rotom wash" matches "Rotom-Wash".
  * Returns results sorted alphabetically, limited to 20.
  * Target: <200ms on reasonable dataset sizes.
  */
 export function searchPokemon(query: string): PokemonData[] {
   if (!query || query.length === 0) return [];
 
-  const q = query.toLowerCase();
+  const q = normalize(query);
   const results: PokemonData[] = [];
 
   for (const pokemon of pokemonById.values()) {
     if (
-      pokemon.name.toLowerCase().includes(q) ||
-      (pokemon.nameEs && pokemon.nameEs.toLowerCase().includes(q))
+      normalize(pokemon.name).includes(q) ||
+      (pokemon.nameEs && normalize(pokemon.nameEs).includes(q))
     ) {
       results.push(pokemon);
     }
@@ -50,6 +51,11 @@ export function searchPokemon(query: string): PokemonData[] {
 
   results.sort((a, b) => a.name.localeCompare(b.name));
   return results.slice(0, 20);
+}
+
+/** Lowercase and replace hyphens with spaces for fuzzy name matching. */
+function normalize(s: string): string {
+  return s.toLowerCase().replace(/-/g, ' ');
 }
 
 /**
