@@ -11,7 +11,10 @@ export const OVERLAY_ENABLED = true;
 
 /**
  * Enables AdMob ad integration (banner + interstitial).
- * Set to false for initial Play Store testing (12 testers × 14 days).
- * Disabled: expo-ads-admob is not installed; ads need react-native-google-mobile-ads wiring (P1).
+ * Kill-switch for launch: set to false to strip every ad path at build time.
+ * Safe to leave true in JS-only reloads — without the native module
+ * (react-native-google-mobile-ads) every ad path degrades to a no-op.
+ * Requires a dev/production build that includes the ads native module;
+ * Expo Go cannot run ads.
  */
-export const ADS_ENABLED = false;
+export const ADS_ENABLED = true;

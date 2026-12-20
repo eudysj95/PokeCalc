@@ -17,46 +17,12 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { OVERLAY_ENABLED, ADS_ENABLED } from '@/src/config/featureFlags';
 import { useOverlay } from '@/src/overlay/OverlayManager';
 import { UI } from '@/src/i18n/es';
-
-// ── Settings state (simple AsyncStorage-backed for now) ────────────────────
-
-interface SettingsState {
-  adsEnabled: boolean;
-}
-
-const DEFAULT_SETTINGS: SettingsState = {
-  adsEnabled: ADS_ENABLED,
-};
-
-/**
- * Load settings from AsyncStorage.
- * Falls back to defaults if storage is unavailable.
- */
-async function loadSettings(): Promise<SettingsState> {
-  try {
-    const AsyncStorage = require('@react-native-async-storage/async-storage');
-    const raw = await AsyncStorage.getItem('pokecalc-settings');
-    if (raw) {
-      const stored = JSON.parse(raw);
-      return { ...DEFAULT_SETTINGS, ...stored };
-    }
-  } catch {
-    // AsyncStorage not available — use defaults
-  }
-  return DEFAULT_SETTINGS;
-}
-
-/**
- * Persist settings to AsyncStorage.
- */
-async function saveSettings(settings: SettingsState): Promise<void> {
-  try {
-    const AsyncStorage = require('@react-native-async-storage/async-storage');
-    await AsyncStorage.setItem('pokecalc-settings', JSON.stringify(settings));
-  } catch {
-    // Best-effort save — silently fail if storage unavailable
-  }
-}
+import {
+  DEFAULT_SETTINGS,
+  loadSettings,
+  saveSettings,
+  type SettingsState,
+} from '@/src/storage/settings';
 
 // ── Settings screen ────────────────────────────────────────────────────────
 

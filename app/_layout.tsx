@@ -6,6 +6,7 @@ import 'react-native-reanimated';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import { registerOverlayRenderer } from '@/src/overlay/OverlayManager';
+import { initializeAds } from '@/src/ads/initializeAds';
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -34,6 +35,9 @@ export default function RootLayout() {
     // Register the floating overlay bubble renderer at startup so it is
     // ready before showOverlay() is called (no-op on iOS/Web).
     registerOverlayRenderer();
+    // AdMob: UMP consent + SDK init (no-op when ADS_ENABLED is off or the
+    // native module is missing from this build). Cached — safe to call here.
+    initializeAds().catch(() => {});
   }, []);
 
   useEffect(() => {
