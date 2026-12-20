@@ -109,7 +109,7 @@ export default function TeamsScreen() {
         onPress={() => setCreateVisible(true)}
         activeOpacity={0.8}
       >
-        <Text style={styles.createBtnText}>+ {UI.teams.create}</Text>
+        <Text style={[styles.createBtnText, { color: colors.background }]}>+ {UI.teams.create}</Text>
       </TouchableOpacity>
 
       {teams.length === 0 ? (
@@ -190,7 +190,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   createBtnText: {
-    color: '#fff',
     fontSize: 15,
     fontWeight: '700',
   },

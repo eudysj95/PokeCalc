@@ -138,7 +138,7 @@ export default function TeamDetail({ teamId, onBack }: TeamDetailProps) {
                   ]}
                 >
                   <Text
-                    style={[styles.slotNumberText, { color: member ? '#fff' : colors.text }]}
+                    style={[styles.slotNumberText, { color: member ? colors.background : colors.text }]}
                   >
                     {slot}
                   </Text>
