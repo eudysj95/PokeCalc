@@ -4,7 +4,7 @@
 // Collapsed: a small "PC" bubble. Expanded: the calculator in a window.
 
 import React, { Profiler, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Image, PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AppState, Image, Keyboard, PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   ReactNativeWindowContainer,
   nudgeBubbleRedraw,
@@ -17,6 +17,7 @@ import {
 import { CalculatorProvider } from '../context/CalculatorContext';
 import { OverlayProvider } from './OverlayContext';
 import { setOverlayRepaintSize } from './useOverlayRepaint';
+import { registerOverlayFocusApplier, releaseOverlayWindowFocus } from './overlayWindowFocus';
 import CalculatorPanel from '../components/CalculatorPanel';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -134,27 +135,29 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
     expandedRef.current = expanded;
   }, [expanded]);
 
+  // The expanded window stays FLAG_NOT_FOCUSABLE except while a text input
+  // inside it is focused (see overlayWindowFocus): a focusable overlay
+  // steals window focus from the game behind it, and games commonly ignore
+  // input while unfocused. Keyboards only attach to a focusable window, so
+  // the applier flips the flag on typing and keyboardDidHide releases it
+  // the moment the IME closes — focus returns to the game automatically.
   useEffect(() => {
-    const applyFocusable = () => {
+    const applyFocusable = (focused: boolean) => {
       try {
-        setBubbleFocusable(bubbleId, expanded);
+        setBubbleFocusable(bubbleId, focused);
       } catch {
         // Older native binaries may not support it.
       }
     };
-    applyFocusable();
-    // The first native pass runs while the size animation still reports the
-    // collapsed view, so the window never re-measures the expanded content —
-    // the first tap "does nothing" until a drag forces another updateViewLayout.
-    // A delayed second pass resizes the window right after the animation.
-    const relayoutTimer = setTimeout(applyFocusable, 350);
+    applyFocusable(false);
+    registerOverlayFocusApplier(applyFocusable);
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      releaseOverlayWindowFocus();
+    });
     return () => {
-      clearTimeout(relayoutTimer);
-      try {
-        setBubbleFocusable(bubbleId, false);
-      } catch {
-        // ignore
-      }
+      hideSub.remove();
+      registerOverlayFocusApplier(null);
+      applyFocusable(false);
     };
   }, [bubbleId, expanded]);
 

@@ -15,6 +15,7 @@ import { trNature, UI, STATUS_ES } from '../i18n/es';
 import { getAllItems } from '../data/items';
 import { getAllAbilities, lookupAbilityByName } from '../data/abilities';
 import SearchPicker from './SearchPicker';
+import { overlayInputFocused } from '../overlay/overlayWindowFocus';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -118,6 +119,7 @@ function StatNumberInput({
   const [draft, setDraft] = useState<string | null>(null);
 
   const handleFocus = useCallback(() => {
+    overlayInputFocused(true);
     setDraft('');
   }, []);
 
@@ -134,6 +136,7 @@ function StatNumberInput({
   );
 
   const handleBlur = useCallback(() => {
+    overlayInputFocused(false);
     if (draft === null) return;
     const num = parseInt(draft, 10);
     if (isNaN(num)) {
@@ -251,6 +254,8 @@ export default function StatInputs({
             style={[styles.levelInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
             value={level.toString()}
             onChangeText={handleLevelChange}
+            onFocus={() => overlayInputFocused(true)}
+            onBlur={() => overlayInputFocused(false)}
             keyboardType="number-pad"
             maxLength={3}
           />
@@ -316,6 +321,8 @@ export default function StatInputs({
             ]}
             value={String(currentHp ?? maxHp)}
             onChangeText={handleCurrentHpChange}
+            onFocus={() => overlayInputFocused(true)}
+            onBlur={() => overlayInputFocused(false)}
             keyboardType="number-pad"
             maxLength={4}
           />

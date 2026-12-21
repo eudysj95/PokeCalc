@@ -15,6 +15,7 @@ import {
 import { UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
 import { useOverlayRepaint } from '../overlay/useOverlayRepaint';
+import { overlayInputFocused } from '../overlay/overlayWindowFocus';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -120,6 +121,7 @@ export default function SearchPicker({
   useEffect(() => clearBlurTimer, [clearBlurTimer]);
 
   const handleFocus = useCallback(() => {
+    overlayInputFocused(true);
     clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
@@ -127,6 +129,7 @@ export default function SearchPicker({
   }, [query, runSearch, onDropdownFocus, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
+    overlayInputFocused(false);
     // Delay so a tap on a dropdown row registers before it unmounts.
     // Cancelled on refocus/unmount — otherwise a transient blur kills the input.
     clearBlurTimer();

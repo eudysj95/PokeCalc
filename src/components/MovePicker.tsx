@@ -16,6 +16,7 @@ import { MoveData, TypeName } from '../engine/types';
 import { trMove, trType, trCategory, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
 import { useOverlayRepaint } from '../overlay/useOverlayRepaint';
+import { overlayInputFocused } from '../overlay/overlayWindowFocus';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -123,6 +124,7 @@ export default function MovePicker({
   }, [isFocused]);
 
   const handleFocus = useCallback(() => {
+    overlayInputFocused(true);
     clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
@@ -132,6 +134,7 @@ export default function MovePicker({
   }, [query, onDropdownFocus, learnset, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
+    overlayInputFocused(false);
     clearBlurTimer();
     blurTimerRef.current = setTimeout(() => {
       blurTimerRef.current = null;

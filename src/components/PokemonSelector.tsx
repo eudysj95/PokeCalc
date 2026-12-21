@@ -16,6 +16,7 @@ import { PokemonData } from '../engine/types';
 import { trType, UI } from '../i18n/es';
 import { useDropdownPosition } from '../hooks/useDropdownPosition';
 import { useOverlayRepaint } from '../overlay/useOverlayRepaint';
+import { overlayInputFocused } from '../overlay/overlayWindowFocus';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
@@ -92,6 +93,7 @@ export default function PokemonSelector({
   }, [isFocused]);
 
   const handleFocus = useCallback(() => {
+    overlayInputFocused(true);
     clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
@@ -101,6 +103,7 @@ export default function PokemonSelector({
   }, [query, onDropdownFocus, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
+    overlayInputFocused(false);
     clearBlurTimer();
     blurTimerRef.current = setTimeout(() => {
       blurTimerRef.current = null;
