@@ -1,7 +1,7 @@
 // PokeCalc — EV, IV, nature, level, item, ability inputs
 // Renders stat input fields for a single Pokemon (attacker or defender)
 
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -93,6 +93,69 @@ const STATUS_OPTIONS: { value: StatusName | 'none'; label: string }[] = [
   { value: 'frz', label: STATUS_ES.frz },
 ];
 
+interface StatNumberInputProps {
+  value: number;
+  min: number;
+  max: number;
+  maxLength: number;
+  onCommit: (value: number) => void;
+  style?: object;
+}
+
+/**
+ * Numeric field that clears on focus and restores the committed value when
+ * left empty: the default digits (0/31) never fight with typing, and a
+ * field tapped by mistake keeps its number.
+ */
+function StatNumberInput({
+  value,
+  min,
+  max,
+  maxLength,
+  onCommit,
+  style,
+}: StatNumberInputProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const handleFocus = useCallback(() => {
+    setDraft('');
+  }, []);
+
+  const handleChange = useCallback(
+    (text: string) => {
+      setDraft(text);
+      const num = parseInt(text, 10);
+      if (isNaN(num)) return; // empty while editing → keep last committed value
+      const clamped = Math.max(min, Math.min(max, num));
+      onCommit(clamped);
+      if (String(clamped) !== text) setDraft(String(clamped));
+    },
+    [min, max, onCommit],
+  );
+
+  const handleBlur = useCallback(() => {
+    if (draft === null) return;
+    const num = parseInt(draft, 10);
+    if (isNaN(num)) {
+      // Nothing typed → restore the pre-focus value: the field default for
+      // untouched fields (0/31), the current EV/IV otherwise (no data loss).
+      onCommit(value);
+    }
+    setDraft(null);
+  }, [draft, value, onCommit]);
+  return (
+    <TextInput
+      style={style}
+      value={draft ?? value.toString()}
+      onChangeText={handleChange}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      keyboardType="number-pad"
+      maxLength={maxLength}
+    />
+  );
+}
+
 /**
  * Stat input panel for a single Pokemon.
  * Shows level, nature, EVs (0-252 per stat, max 510 total), IVs (0-31), item, and ability.
@@ -135,30 +198,6 @@ export default function StatInputs({
     }
     return opts.length > 0 ? opts : ABILITY_OPTIONS;
   }, [abilities]);
-
-  const handleEVChange = useCallback(
-    (stat: StatName, text: string) => {
-      const num = parseInt(text, 10);
-      if (isNaN(num)) {
-        onEVChange(stat, 0);
-      } else {
-        onEVChange(stat, Math.max(0, Math.min(252, num)));
-      }
-    },
-    [onEVChange],
-  );
-
-  const handleIVChange = useCallback(
-    (stat: StatName, text: string) => {
-      const num = parseInt(text, 10);
-      if (isNaN(num)) {
-        onIVChange(stat, 31);
-      } else {
-        onIVChange(stat, Math.max(0, Math.min(31, num)));
-      }
-    },
-    [onIVChange],
-  );
 
   const handleLevelChange = useCallback(
     (text: string) => {
@@ -304,12 +343,13 @@ export default function StatInputs({
           {STAT_ORDER.map((stat) => (
             <View key={stat} style={styles.statCell}>
               <Text style={[styles.statLabel, { color: colors.tabIconDefault }]}>{STAT_LABELS[stat]}</Text>
-              <TextInput
-                style={[styles.statInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
-                value={(evs[stat] ?? 0).toString()}
-                onChangeText={(text) => handleEVChange(stat, text)}
-                keyboardType="number-pad"
+              <StatNumberInput
+                value={evs[stat] ?? 0}
+                min={0}
+                max={252}
                 maxLength={3}
+                onCommit={(v) => onEVChange(stat, v)}
+                style={[styles.statInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
               />
             </View>
           ))}
@@ -323,12 +363,13 @@ export default function StatInputs({
           {STAT_ORDER.map((stat) => (
             <View key={stat} style={styles.statCell}>
               <Text style={[styles.statLabel, { color: colors.tabIconDefault }]}>{STAT_LABELS[stat]}</Text>
-              <TextInput
-                style={[styles.statInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
-                value={(ivs[stat] ?? 31).toString()}
-                onChangeText={(text) => handleIVChange(stat, text)}
-                keyboardType="number-pad"
+              <StatNumberInput
+                value={ivs[stat] ?? 31}
+                min={0}
+                max={31}
                 maxLength={2}
+                onCommit={(v) => onIVChange(stat, v)}
+                style={[styles.statInput, { color: colors.text, borderColor: colors.tabIconDefault + '40' }]}
               />
             </View>
           ))}
