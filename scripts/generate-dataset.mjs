@@ -202,16 +202,43 @@ async function main() {
     Object.entries(mmoSpeciesPatch).map(([k, v]) => [toID(k), v]),
   );
 
+  // The BW2 dump lists egg/tutor/pre-evo-only moves solely on the
+  // base-stage species (Ferroseed has Leech Seed as 5E while Ferrothorn has
+  // zero egg entries; Charmander has 15 egg moves, Charizard none). An
+  // evolved Pokémon keeps those moves after hatching/evolving, so every
+  // species inherits the learnsets of its whole pre-evolution chain.
+  // Battle formes (Cherrim-Sunshine, Darmanitan-Zen) additionally union the
+  // learnset of their base species' line: the dump's forme `prevo` links can
+  // skip a stage (cherrimsunshine.prevo = cherubi, not cherrim).
+  const learnsetNumsFor = (startKeys) => {
+    const moveKeys = new Set();
+    const visited = new Set();
+    const queue = [...startKeys];
+    while (queue.length > 0) {
+      const cur = queue.pop();
+      if (!cur || visited.has(cur)) continue;
+      visited.add(cur);
+      for (const moveKey of Object.keys(learnsets[cur]?.learnset ?? {})) moveKeys.add(moveKey);
+      queue.push(pokedex[cur]?.prevo);
+    }
+    const nums = new Set();
+    for (const moveKey of moveKeys) {
+      const mv = movedex[moveKey];
+      if (mv && mv.num > 0) nums.add(mv.num);
+    }
+    return [...nums].sort((a, b) => a - b);
+  };
+
   const buildSpecies = (key, e) => {
     const abilities = [...new Set(Object.values(e.abilities ?? {}))];
     abilities.forEach((a) => abilityNamesUsed.add(a));
 
-    const ls = learnsets[key]?.learnset ?? {};
-    const learnsetNums = new Set();
-    for (const moveKey of Object.keys(ls)) {
-      const mv = movedex[moveKey];
-      if (mv && mv.num > 0) learnsetNums.add(mv.num);
+    const startKeys = [key];
+    if (e.forme) {
+      const baseKey = baseKeyByNum.get(e.num);
+      if (baseKey && baseKey !== key) startKeys.push(baseKey);
     }
+    const learnsetNums = learnsetNumsFor(startKeys);
 
     const esName = POKEMMO_SPECIES_NAME_ES[e.species] ?? esPokedex[key]?.name;
     return {
@@ -229,7 +256,7 @@ async function main() {
       // Not-fully-evolved marker (Eviolite): the species can still evolve.
       ...(e.evos && e.evos.length > 0 ? { nfe: true } : {}),
       abilities,
-      learnset: [...learnsetNums].sort((a, b) => a - b),
+      learnset: learnsetNums,
     };
   };
 
@@ -260,15 +287,7 @@ async function main() {
     const entry = buildSpecies(key, e);
     if (entry.learnset.length === 0) {
       const baseKey = baseKeyByNum.get(e.num);
-      if (baseKey) {
-        const ls = learnsets[baseKey]?.learnset ?? {};
-        const nums = new Set();
-        for (const moveKey of Object.keys(ls)) {
-          const mv = movedex[moveKey];
-          if (mv && mv.num > 0) nums.add(mv.num);
-        }
-        entry.learnset = [...nums].sort((a, b) => a - b);
-      }
+      if (baseKey) entry.learnset = learnsetNumsFor([baseKey]);
     }
     species.push({ id: formeId++, ...entry });
   }

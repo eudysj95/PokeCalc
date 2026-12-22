@@ -141,6 +141,37 @@ describe('Move dataset', () => {
     // No restriction → full search still works
     expect(searchMoves('earthquake').some((m) => m.name === 'Earthquake')).toBe(true);
   });
+
+  it('inherits pre-evolution egg moves (Ferrothorn/Leech Seed)', () => {
+    // Regression: the BW2 dump lists egg moves only on the base stage, so
+    // evolved forms used to lose them (Ferrothorn had zero egg entries).
+    const ferrothorn = lookupPokemonByName('Ferrothorn')!;
+    const leechSeed = lookupMoveByName('Leech Seed')!;
+    expect(ferrothorn.learnset).toContain(leechSeed.id);
+
+    // "Drenadoras" (ES for Leech Seed) restricted to Ferrothorn must find it
+    const results = searchMoves('drenadoras', new Set(ferrothorn.learnset));
+    expect(results.some((m) => m.name === 'Leech Seed')).toBe(true);
+  });
+
+  it('inherits egg moves across the whole evolution line and formes', () => {
+    const dragonDance = lookupMoveByName('Dragon Dance')!;
+    expect(lookupPokemonByName('Charizard')!.learnset).toContain(dragonDance.id);
+
+    const containsAll = (superset: number[], subset: number[]) =>
+      subset.every((id) => superset.includes(id));
+
+    expect(
+      containsAll(lookupPokemonByName('Venusaur')!.learnset, lookupPokemonByName('Bulbasaur')!.learnset),
+    ).toBe(true);
+    expect(
+      containsAll(lookupPokemonByName('Charizard')!.learnset, lookupPokemonByName('Charmander')!.learnset),
+    ).toBe(true);
+    // Formes keep their base species line (cherrimsunshine.prevo skips Cherrim)
+    expect(
+      containsAll(lookupPokemonByName('Darmanitan-Zen')!.learnset, lookupPokemonByName('Darmanitan')!.learnset),
+    ).toBe(true);
+  });
 });
 
 // ─── Items ───────────────────────────────────────────────────────
