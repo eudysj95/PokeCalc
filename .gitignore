@@ -42,3 +42,6 @@ yarn-error.*
 
 # dataset generator sources (downloaded/cloned on demand)
 scripts/source/
+
+# local EAS build artifacts
+build-*.apk
