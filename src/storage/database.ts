@@ -4,7 +4,7 @@
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 const DATABASE_NAME = 'pokecalc.db';
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 
 // ── Schema ──────────────────────────────────────────────────────────────────
 
@@ -53,6 +53,13 @@ const SCHEMA_V2 = `
   );
 `;
 
+const SCHEMA_V3 = `
+  CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
+`;
+
 // ── Database singleton ──────────────────────────────────────────────────────
 
 let _db: SQLiteDatabase | null = null;
@@ -94,6 +101,10 @@ function migrateDb(db: SQLiteDatabase): void {
 
   if (currentVersion <= 1) {
     db.execSync(SCHEMA_V2);
+  }
+
+  if (currentVersion <= 2) {
+    db.execSync(SCHEMA_V3);
   }
 
   // Future migrations:

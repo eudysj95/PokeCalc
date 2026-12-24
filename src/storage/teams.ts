@@ -62,6 +62,7 @@ export function getTeam(id: number, db: SQLiteDatabase = getDatabase()): Team | 
 /** Create a team with 6 empty slots. Returns the new row ID. */
 export function createTeam(name: string, db: SQLiteDatabase = getDatabase()): number {
   const result = db.runSync(`INSERT INTO teams (name) VALUES (?)`, name.trim() || 'Mi equipo');
+  notifyTeamsChanged();
   return result.lastInsertRowId;
 }
 
@@ -72,6 +73,7 @@ export function renameTeam(id: number, name: string, db: SQLiteDatabase = getDat
     name.trim() || 'Mi equipo',
     id,
   );
+  if (result.changes > 0) notifyTeamsChanged();
   return result.changes > 0;
 }
 
@@ -82,6 +84,7 @@ export function renameTeam(id: number, name: string, db: SQLiteDatabase = getDat
 export function deleteTeam(id: number, db: SQLiteDatabase = getDatabase()): boolean {
   db.runSync(`DELETE FROM team_members WHERE team_id = ?`, id);
   const result = db.runSync(`DELETE FROM teams WHERE id = ?`, id);
+  if (result.changes > 0) notifyTeamsChanged();
   return result.changes > 0;
 }
 
@@ -105,6 +108,7 @@ export function saveTeamMember(
     JSON.stringify(member),
   );
   db.runSync(`UPDATE teams SET updated_at = datetime('now') WHERE id = ?`, teamId);
+  notifyTeamsChanged();
 }
 
 /** Remove the member from a slot. Returns whether a row was deleted. */
@@ -120,8 +124,29 @@ export function clearTeamMember(
   );
   if (result.changes > 0) {
     db.runSync(`UPDATE teams SET updated_at = datetime('now') WHERE id = ?`, teamId);
+    notifyTeamsChanged();
   }
   return result.changes > 0;
+}
+
+// ── Change notification ─────────────────────────────────────────────────────
+// Teams are read synchronously, so consumers (the calculator's icon row) have
+// no way to notice edits made from the Equipos tab. This tiny bus closes that
+// gap without a reactive storage layer.
+
+type TeamsListener = () => void;
+const listeners = new Set<TeamsListener>();
+
+/** Subscribe to any team/member write. Returns the unsubscribe function. */
+export function subscribeTeamsChanges(listener: TeamsListener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function notifyTeamsChanged(): void {
+  for (const listener of [...listeners]) listener();
 }
 
 // ── Internal ────────────────────────────────────────────────────────────────

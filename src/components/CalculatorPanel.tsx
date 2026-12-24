@@ -3,7 +3,7 @@
 // Calculator tab and the Android floating overlay. Assumes it is rendered
 // inside a CalculatorProvider.
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { View, ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useCalculatorActions } from '../context/CalculatorContext';
 import {
@@ -24,6 +24,9 @@ import MovePicker from './MovePicker';
 import StatInputs from './StatInputs';
 import DamageResultDisplay from './DamageResult';
 import TeamPickerModal from './teams/TeamPickerModal';
+import TeamSwitcherModal from './teams/TeamSwitcherModal';
+import TeamIconRow from './teams/TeamIconRow';
+import { useActiveTeam } from './teams/useActiveTeam';
 import { trMove, trType, UI } from '../i18n/es';
 import { useIsOverlay } from '../overlay/OverlayContext';
 import { useOverlayRepaint } from '../overlay/useOverlayRepaint';
@@ -91,8 +94,12 @@ interface CalculatorPanelProps {
 /**
  * Self-contained calculator form. Renders inside a ScrollView so it works
  * both full-screen (Calculator tab) and inside the floating overlay window.
+ *
+ * Memoized: the overlay resizes through the parent renderer, which re-renders
+ * on every drag frame — without memo that would reconcile this whole tree on
+ * top of the game for each frame.
  */
-export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelProps) {
+function CalculatorPanel({ onSelectionChange }: CalculatorPanelProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const isOverlay = useIsOverlay();
@@ -107,11 +114,15 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     setAttackerIVs,
     setDefenderEVs,
     setDefenderIVs,
+    loadTeamMember,
     doCalculate,
   } = useCalculatorActions();
 
-  // Which side's "Mi equipo" picker is open (null = closed).
-  const [teamPickerSide, setTeamPickerSide] = useState<'attacker' | 'defender' | null>(null);
+  // The defender keeps the full member-list picker; the attacker side loads
+  // members from the icon row and only needs the short team switcher.
+  const [defenderPickerOpen, setDefenderPickerOpen] = useState(false);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const { teams, activeTeam, selectTeam } = useActiveTeam();
 
   // Recalculate whenever inputs change
   useEffect(() => {
@@ -337,12 +348,19 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
           <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.attacker}</Text>
           <TouchableOpacity
             style={[styles.teamButton, { borderColor: colors.tint + '60' }]}
-            onPress={() => setTeamPickerSide('attacker')}
+            onPress={() => setSwitcherOpen(true)}
             accessibilityLabel={UI.teams.myTeam}
           >
             <Text style={[styles.teamButtonText, { color: colors.tint }]}>{UI.teams.myTeam}</Text>
           </TouchableOpacity>
         </View>
+        {activeTeam && (
+          <TeamIconRow
+            members={activeTeam.members}
+            activeSpeciesId={state.attacker.speciesId > 0 ? state.attacker.speciesId : undefined}
+            onLoadMember={(member) => loadTeamMember('attacker', member)}
+          />
+        )}
         <PokemonSelector
           selectedId={state.attacker.speciesId}
           onSelect={handleAttackerPokemonSelect}
@@ -526,7 +544,7 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
           <Text style={[styles.sectionTitle, { color: colors.tint }]}>{UI.calculator.defender}</Text>
           <TouchableOpacity
             style={[styles.teamButton, { borderColor: colors.tint + '60' }]}
-            onPress={() => setTeamPickerSide('defender')}
+            onPress={() => setDefenderPickerOpen(true)}
             accessibilityLabel={UI.teams.myTeam}
           >
             <Text style={[styles.teamButtonText, { color: colors.tint }]}>{UI.teams.myTeam}</Text>
@@ -567,13 +585,22 @@ export default function CalculatorPanel({ onSelectionChange }: CalculatorPanelPr
     </ScrollView>
 
     <TeamPickerModal
-      visible={teamPickerSide !== null}
-      side={teamPickerSide ?? 'attacker'}
-      onClose={() => setTeamPickerSide(null)}
+      visible={defenderPickerOpen}
+      side="defender"
+      onClose={() => setDefenderPickerOpen(false)}
+    />
+    <TeamSwitcherModal
+      visible={switcherOpen}
+      teams={teams}
+      activeTeamId={activeTeam?.id ?? null}
+      onSelect={selectTeam}
+      onClose={() => setSwitcherOpen(false)}
     />
     </>
   );
 }
+
+export default memo(CalculatorPanel);
 
 const styles = StyleSheet.create({
   scroll: {

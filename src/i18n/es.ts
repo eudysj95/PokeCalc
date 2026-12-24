@@ -187,6 +187,8 @@ export const UI = {
     clearMove: 'Quitar movimiento',
     noSpecies: 'Elegí un Pokémon',
     myTeam: 'Mi equipo',
+    switcherTitle: 'Mis equipos',
+    loadAsAttacker: 'Cargar como atacante',
     pickerTitle: 'Elegir de mi equipo',
     pickerEmpty: 'Creá un equipo desde la pestaña Equipos',
     pickerLoad: 'Cargar',
