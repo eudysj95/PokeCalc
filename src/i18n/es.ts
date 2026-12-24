@@ -234,6 +234,7 @@ export const UI = {
   overlay: {
     open: 'Abrir',
     title: 'PokeCalc',
+    resizeWindow: 'Redimensionar ventana',
     goToPvP: 'Ir al PvP',
     goToPvPDesc: 'Minimiza la app y muestra la calculadora flotante',
     goToPvPNoPermission:

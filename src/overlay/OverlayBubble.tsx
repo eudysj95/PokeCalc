@@ -4,7 +4,17 @@
 // Collapsed: a small "PC" bubble. Expanded: the calculator in a window.
 
 import React, { Profiler, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Image, Keyboard, PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  AppState,
+  Dimensions,
+  Image,
+  Keyboard,
+  PixelRatio,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   ReactNativeWindowContainer,
   nudgeBubbleRedraw,
@@ -19,12 +29,20 @@ import { OverlayProvider } from './OverlayContext';
 import { setOverlayRepaintSize } from './useOverlayRepaint';
 import { registerOverlayFocusApplier, releaseOverlayWindowFocus } from './overlayWindowFocus';
 import CalculatorPanel from '../components/CalculatorPanel';
+import { getSetting, setSetting, SETTING_OVERLAY_WINDOW_SIZE } from '../storage/settings';
+import { UI } from '../i18n/es';
+import ResizeGrip from './ResizeGrip';
+import {
+  clampWindowSize,
+  decodeWindowSize,
+  DEFAULT_WINDOW_SIZE,
+  encodeWindowSize,
+  type WindowSize,
+} from './windowSize';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
 const BUBBLE_SIZE = 56;
-const EXPANDED_WIDTH = 340;
-const EXPANDED_HEIGHT = 480;
 // Brand blue for the bubble/header — fixed so it stays visible in both
 // light and dark themes (Colors.dark.tint is #fff, which would make a
 // white-on-white invisible bubble).
@@ -121,6 +139,27 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
 
+  // Expanded window size in dp, restored from settings so the window keeps the
+  // size the user picked across sessions (clamped to the current screen).
+  const [size, setSizeState] = useState<WindowSize>(() => {
+    try {
+      const saved = decodeWindowSize(getSetting(SETTING_OVERLAY_WINDOW_SIZE));
+      return saved ? clampWindowSize(saved, Dimensions.get('screen')) : DEFAULT_WINDOW_SIZE;
+    } catch {
+      return DEFAULT_WINDOW_SIZE;
+    }
+  });
+  const sizeRef = useRef(size);
+  const setSize = useCallback((next: WindowSize) => {
+    sizeRef.current = next;
+    setSizeState(next);
+  }, []);
+
+  // While a resize gesture runs, size changes must snap (no 220ms animation
+  // trailing the finger). Expand/minimize keeps the smooth transition.
+  const [resizing, setResizing] = useState(false);
+  const resizeStartRef = useRef<WindowSize>(size);
+
   // The expanded calculator needs a focusable window so TextInputs can show
   // the soft keyboard; the collapsed bubble must stay non-focusable so it
   // never steals focus from the game behind it.
@@ -183,10 +222,14 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
   // larger than the visible bubble (an invisible touch-eating strip below it,
   // which also blocked keys when the bubble sat near the keyboard). Pinning the
   // window to the exact bubble/expanded size removes that strip.
+  //
+  // This effect MUST run on every size change: setOverlayRepaintSize is what
+  // background repaints use to re-apply the window size, so a stale value would
+  // snap a resized window back to its previous dimensions.
   useEffect(() => {
     const dpr = PixelRatio.get();
-    const widthPx = Math.round((expanded ? EXPANDED_WIDTH : BUBBLE_SIZE) * dpr);
-    const heightPx = Math.round((expanded ? EXPANDED_HEIGHT : BUBBLE_SIZE) * dpr);
+    const widthPx = Math.round((expanded ? size.width : BUBBLE_SIZE) * dpr);
+    const heightPx = Math.round((expanded ? size.height : BUBBLE_SIZE) * dpr);
     setOverlayRepaintSize(widthPx, heightPx);
     const applySize = () => {
       try {
@@ -199,7 +242,39 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
     // Re-apply after the inner resize animation settles.
     const sizeTimer = setTimeout(applySize, 260);
     return () => clearTimeout(sizeTimer);
-  }, [bubbleId, expanded]);
+  }, [bubbleId, expanded, size.width, size.height]);
+
+  // Resize gesture: the grip reports deltas from the gesture start; the size is
+  // measured from the size it had when the drag began so the window tracks the
+  // finger exactly, clamped to the screen on every move.
+  const handleResizeStart = useCallback(() => {
+    resizeStartRef.current = sizeRef.current;
+    setResizing(true);
+  }, []);
+
+  const handleResizeMove = useCallback(
+    (dx: number, dy: number) => {
+      const start = resizeStartRef.current;
+      const next = clampWindowSize(
+        { width: start.width + dx, height: start.height + dy },
+        Dimensions.get('screen'),
+      );
+      if (next.width === sizeRef.current.width && next.height === sizeRef.current.height) {
+        return;
+      }
+      setSize(next);
+    },
+    [setSize],
+  );
+
+  const handleResizeEnd = useCallback(() => {
+    setResizing(false);
+    try {
+      setSetting(SETTING_OVERLAY_WINDOW_SIZE, encodeWindowSize(sizeRef.current));
+    } catch {
+      // Storage problems must never break the overlay.
+    }
+  }, []);
 
   // Self-heal: re-apply the desired focusable state whenever the app is back
   // in the foreground (service starts are allowed then).
@@ -250,11 +325,11 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
       <OverlayProvider bubbleId={bubbleId}>
         <CalculatorProvider>
       <ReactNativeWindowContainer
-        width={expanded ? EXPANDED_WIDTH : BUBBLE_SIZE}
-        height={expanded ? EXPANDED_HEIGHT : BUBBLE_SIZE}
+        width={expanded ? size.width : BUBBLE_SIZE}
+        height={expanded ? size.height : BUBBLE_SIZE}
         borderRadius={expanded ? 12 : BUBBLE_SIZE / 2}
         backgroundColor={expanded ? colors.background : BRAND_BLUE}
-        animationConfig={{ duration: 220 }}
+        animationConfig={{ duration: resizing ? 0 : 220 }}
         style={styles.window}
         contentContainerStyle={styles.windowContent}
       >
@@ -270,6 +345,13 @@ export default function OverlayBubble({ bubbleId, close, openApp }: BubbleRender
             <View style={[styles.calculator, { backgroundColor: colors.background }]}>
               <CalculatorPanel />
             </View>
+            <ResizeGrip
+              onStart={handleResizeStart}
+              onMove={handleResizeMove}
+              onEnd={handleResizeEnd}
+              color={colors.tabIconDefault}
+              accessibilityLabel={UI.overlay.resizeWindow}
+            />
           </View>
         ) : (
           <BubbleContent onPress={handleExpand} />
