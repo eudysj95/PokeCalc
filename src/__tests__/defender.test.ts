@@ -9,7 +9,7 @@
 //   Soul Dew 1.5x SpA/SpD for Latios/Latias
 
 import { calculate } from '../engine/index';
-import { isMoveImmune, getDefenderMultiplier, ModifierContext } from '../engine/modifiers';
+import { isMoveImmune, getAtMods, getBpMods, getFinalMods, ModifierContext } from '../engine/modifiers';
 import { PokemonInput, DEFAULT_FIELD } from '../engine/types';
 
 const garchompAtk: PokemonInput = {
@@ -106,27 +106,28 @@ describe('isMoveImmune', () => {
   });
 });
 
-describe('getDefenderMultiplier', () => {
-  it('Solid Rock reduces super-effective damage to 0.75x', () => {
-    expect(getDefenderMultiplier(ctx({ defenderAbility: 'Solid Rock' }), 2)).toBe(0.75);
-    expect(getDefenderMultiplier(ctx({ defenderAbility: 'Solid Rock' }), 1)).toBe(1);
-    expect(getDefenderMultiplier(ctx({ defenderAbility: 'Filter' }), 4)).toBe(0.75);
+describe('defender mods by stage', () => {
+  it('Solid Rock/Filter reduce super-effective damage in the final stage (3072)', () => {
+    expect(getFinalMods(ctx({ defenderAbility: 'Solid Rock', moveType: 'FIRE', defenderTypes: ['GRASS'] }))).toContain(3072);
+    expect(getFinalMods(ctx({ defenderAbility: 'Solid Rock', moveType: 'FIRE' }))).toEqual([]);
+    expect(getFinalMods(ctx({ defenderAbility: 'Filter', moveType: 'FIRE', defenderTypes: ['GRASS'] }))).toContain(3072);
   });
 
-  it('Thick Fat halves Fire and Ice damage', () => {
-    expect(getDefenderMultiplier(ctx({ defenderAbility: 'Thick Fat', moveType: 'FIRE' }), 1)).toBe(0.5);
-    expect(getDefenderMultiplier(ctx({ defenderAbility: 'Thick Fat', moveType: 'ICE' }), 1)).toBe(0.5);
-    expect(getDefenderMultiplier(ctx({ defenderAbility: 'Thick Fat', moveType: 'WATER' }), 1)).toBe(1);
+  it('Thick Fat halves Fire/Ice in the attack stage (2048)', () => {
+    expect(getAtMods(ctx({ defenderAbility: 'Thick Fat', moveType: 'FIRE' }))).toContain(2048);
+    expect(getAtMods(ctx({ defenderAbility: 'Thick Fat', moveType: 'ICE' }))).toContain(2048);
+    expect(getAtMods(ctx({ defenderAbility: 'Thick Fat', moveType: 'WATER' }))).toEqual([]);
   });
 
-  it('Heatproof halves Fire, Dry Skin boosts Fire by 1.25x', () => {
-    expect(getDefenderMultiplier(ctx({ defenderAbility: 'Heatproof', moveType: 'FIRE' }), 1)).toBe(0.5);
-    expect(getDefenderMultiplier(ctx({ defenderAbility: 'Dry Skin', moveType: 'FIRE' }), 1)).toBe(1.25);
+  it('Heatproof halves Fire / Dry Skin boosts Fire in the base-power stage', () => {
+    expect(getBpMods(ctx({ defenderAbility: 'Heatproof', moveType: 'FIRE' }))).toContain(2048);
+    expect(getBpMods(ctx({ defenderAbility: 'Dry Skin', moveType: 'FIRE' }))).toContain(5120);
+    expect(getBpMods(ctx({ defenderAbility: 'Heatproof', moveType: 'WATER' }))).toEqual([]);
   });
 
-  it('Multiscale halves damage (full-HP assumption)', () => {
-    expect(getDefenderMultiplier(ctx({ defenderAbility: 'Multiscale' }), 1)).toBe(0.5);
-    expect(getDefenderMultiplier(ctx({}), 1)).toBe(1);
+  it('Multiscale halves damage in the final stage (2048)', () => {
+    expect(getFinalMods(ctx({ defenderAbility: 'Multiscale' }))).toContain(2048);
+    expect(getFinalMods(ctx({}))).toEqual([]);
   });
 });
 

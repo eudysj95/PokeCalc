@@ -129,6 +129,7 @@ export const UI = {
     damage: 'de daño',
     koChance: 'Prob. de KO',
     allRolls: 'Todos los dados',
+    rollsPerHit: 'Dados por golpe',
     noEffect: 'Sin efecto',
     defenderHp: 'Vida del defensor',
     hpUnit: 'PS',

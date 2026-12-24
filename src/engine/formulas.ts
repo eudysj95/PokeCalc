@@ -73,17 +73,83 @@ export function getStageMultiplier(stage: number): number {
   return s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
 }
 
+// ── Gen 5 rounding helpers (ported from smogon/damage-calc util.ts) ──────────
+
 /**
- * Apply the random factor for Gen 5.
- * Each damage roll is multiplied by a random integer in [85, 100] / 100.
- * Returns all 16 possible rolls (85 through 100).
+ * Game Freak rounds DOWN on .5 (not the usual half-up).
  */
-export function getRandomRolls(baseDamage: number): number[] {
-  const rolls: number[] = [];
-  for (let i = 85; i <= 100; i++) {
-    rolls.push(Math.floor((baseDamage * i) / 100));
+export function pokeRound(num: number): number {
+  return num % 1 > 0.5 ? Math.ceil(num) : Math.floor(num);
+}
+
+/** 16-bit overflow wrap (damage cap). */
+export function OF16(n: number): number {
+  return n > 65535 ? n % 65536 : n;
+}
+
+/** 32-bit overflow wrap. */
+export function OF32(n: number): number {
+  return n > 4294967295 ? n % 4294967296 : n;
+}
+
+/**
+ * Chain integer modifier(s) with intermediate rounding (gen56 chainMods).
+ * M starts at 4096 (= 1.0); each mod folds in with round-half-up at 1/4096
+ * precision, then the result is clamped to [lowerBound, upperBound].
+ *
+ * Chain bounds used by the engine:
+ * - base power: chainMods(bpMods, 41, 2097152)
+ * - attack/defense: chainMods(statMods, 410, 131072)
+ * - final: chainMods(finalMods, 41, 131072)
+ */
+export function chainMods(mods: number[], lowerBound: number, upperBound: number): number {
+  let M = 4096;
+  for (const mod of mods) {
+    if (mod !== 4096) {
+      M = (M * mod + 2048) >> 12;
+    }
   }
-  return rolls;
+  return Math.max(Math.min(M, upperBound), lowerBound);
+}
+
+/**
+ * Per-roll final damage (gen56 getFinalDamage). ORDER MATTERS:
+ * 1. random factor floor(base * (85 + i) / 100) — applied FIRST
+ * 2. STAB (integer mod / 4096, result stays fractional until pokeRound)
+ * 3. type effectiveness: floor(pokeRound(x) * effectiveness)
+ * 4. burn: floor(x / 2)
+ * 5. final modifier chain: pokeRound(max(1, x * finalMod / 4096)), OF16-wrapped
+ *
+ * Applying the whole modifier product before the roll (the old pipeline)
+ * floors at the wrong point and drifts ±1-3 damage from Showdown.
+ */
+export function getFinalDamage(
+  baseAmount: number,
+  i: number,
+  effectiveness: number,
+  isBurned: boolean,
+  stabMod: number,
+  finalMod: number,
+): number {
+  let damageAmount = Math.floor(OF32(baseAmount * (85 + i)) / 100);
+  // Skip a no-op STAB so overflow math stays exact (DaWoblefet)
+  if (stabMod !== 4096) damageAmount = OF32(damageAmount * stabMod) / 4096;
+  damageAmount = Math.floor(OF32(pokeRound(damageAmount) * effectiveness));
+  if (isBurned) damageAmount = Math.floor(damageAmount / 2);
+  return OF16(pokeRound(Math.max(1, OF32(damageAmount * finalMod) / 4096)));
+}
+
+/**
+ * Fixed-damage moves (gen56 handleFixedDamageMoves): flat damage that
+ * ignores power, attack, STAB and the random roll. Type immunities still
+ * apply (checked before this in calculate()).
+ * Psywave is intentionally not handled — its damage is random per use.
+ */
+export function getFixedDamage(moveName: string, level: number): number {
+  if (moveName === 'Seismic Toss' || moveName === 'Night Shade') return level;
+  if (moveName === 'Dragon Rage') return 40;
+  if (moveName === 'Sonic Boom') return 20;
+  return 0;
 }
 
 /**

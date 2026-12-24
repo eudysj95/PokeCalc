@@ -318,6 +318,11 @@ async function main() {
       priority: e.priority ?? 0,
       ...(desc ? { description: desc } : {}),
     };
+    // Multi-hit moves (Showdown `multihit`). Beat Up (per-team-member BP)
+    // and Triple Kick (BP ramps 10/20/30) need custom math — excluded.
+    if (e.multihit && !['Beat Up', 'Triple Kick'].includes(name)) {
+      move.multihit = e.multihit;
+    }
     if (modern) {
       if (typeof modern.accuracy === 'number') move.accuracy = modern.accuracy;
       if (typeof modern.pp === 'number') move.pp = modern.pp;
@@ -359,6 +364,9 @@ async function main() {
       const flags = extractMoveFlags(modern);
       if (Object.keys(flags).length > 0) entry.flags = flags;
       if (hasSecondaryEffect(modern)) entry.hasSecondary = true;
+      if (modern.multihit && !['Beat Up', 'Triple Kick'].includes(entry.name)) {
+        entry.multihit = modern.multihit;
+      }
       moves.push(entry);
       moveByName.set(toID(modern.name), entry);
       seenMoveIds.add(modern.num);
@@ -387,6 +395,7 @@ async function main() {
       starBasePower: 140,
       ...(base.flags ? { flags: base.flags } : {}),
       ...(base.hasSecondary ? { hasSecondary: true } : {}),
+      ...(base.multihit ? { multihit: base.multihit } : {}),
       ...(star.description ? { description: star.description } : {}),
     });
   }

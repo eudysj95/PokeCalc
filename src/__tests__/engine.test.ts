@@ -1,16 +1,17 @@
 // PokeCalc — Engine tests
 // Verifies Gen 5 damage formula, modifiers, and data layer
 
-import { calcBaseDamage, calcStat, getRandomRolls, getStageMultiplier } from '../engine/formulas';
+import { calcBaseDamage, calcStat, getStageMultiplier, getFinalDamage } from '../engine/formulas';
 import {
-  getSTABMultiplier,
+  getStabMod,
   getTypeEffectivenessMultiplier,
   getCriticalMultiplier,
   getWeatherMultiplier,
-  getItemMultiplier,
+  getBpMods,
+  getAtMods,
+  getFinalMods,
   getScreenMultiplier,
   getTerrainMultiplier,
-  calcCombinedModifier,
   ModifierContext,
 } from '../engine/modifiers';
 import { calculate } from '../engine/index';
@@ -102,41 +103,44 @@ describe('calcStat', () => {
   });
 });
 
-// ─── Random Rolls ────────────────────────────────────────────────
+// ─── Per-roll final damage (ported gen56 getFinalDamage) ─────────
 
-describe('getRandomRolls', () => {
-  it('returns 16 rolls', () => {
-    const rolls = getRandomRolls(100);
-    expect(rolls).toHaveLength(16);
+describe('getFinalDamage', () => {
+  // Base 100, neutral type, no STAB/burn, finalMod 4096 (1.0)
+  it('applies the 85-100% random factor first', () => {
+    expect(getFinalDamage(100, 0, 1, false, 4096, 4096)).toBe(85);
+    expect(getFinalDamage(100, 15, 1, false, 4096, 4096)).toBe(100);
   });
 
-  it('first roll is minimum (85%)', () => {
-    const rolls = getRandomRolls(100);
-    expect(rolls[0]).toBe(85); // floor(100 * 85 / 100)
+  it('never returns less than 1', () => {
+    expect(getFinalDamage(1, 0, 0.5, false, 4096, 4096)).toBeGreaterThanOrEqual(1);
   });
 
-  it('last roll is maximum (100%)', () => {
-    const rolls = getRandomRolls(100);
-    expect(rolls[15]).toBe(100);
+  it('applies STAB as 6144/4096 after the roll', () => {
+    // floor(100*85/100)=85 → 85*6144/4096 = 127.5 → pokeRound → 127
+    expect(getFinalDamage(100, 0, 1, false, 6144, 4096)).toBe(127);
   });
 
-  it('rolls are monotonically non-decreasing', () => {
-    const rolls = getRandomRolls(200);
-    for (let i = 1; i < rolls.length; i++) {
-      expect(rolls[i]).toBeGreaterThanOrEqual(rolls[i - 1]);
-    }
+  it('applies burn as floor(x/2) before the final chain', () => {
+    // no-STAB roll 85 → burn → 42
+    expect(getFinalDamage(100, 0, 1, true, 4096, 4096)).toBe(42);
+  });
+
+  it('applies super effective after the roll', () => {
+    // floor(100*85/100)=85 → ×2 = 170
+    expect(getFinalDamage(100, 0, 2, false, 4096, 4096)).toBe(170);
   });
 });
 
 // ─── Modifiers ───────────────────────────────────────────────────
 
-describe('STAB multiplier', () => {
-  it('returns 1.5 when STAB applies', () => {
-    expect(getSTABMultiplier(true)).toBe(1.5);
+describe('STAB mod', () => {
+  it('returns 6144 (1.5x) when STAB applies', () => {
+    expect(getStabMod(true)).toBe(6144);
   });
 
-  it('returns 1 when no STAB', () => {
-    expect(getSTABMultiplier(false)).toBe(1);
+  it('returns 4096 (1.0x) when no STAB', () => {
+    expect(getStabMod(false)).toBe(4096);
   });
 });
 
@@ -225,29 +229,51 @@ describe('Weather multiplier', () => {
   });
 });
 
-describe('Item multiplier', () => {
-  it('Choice Band boosts physical by 1.5x', () => {
-    expect(getItemMultiplier('Choice Band', 'NORMAL', true, false, 1)).toBe(1.5);
+describe('Item mods by stage', () => {
+  const itemCtx = (patch: Partial<ModifierContext>): ModifierContext => ({
+    attackerType1: 'NORMAL',
+    moveType: 'FIRE',
+    defenderTypes: ['NORMAL'],
+    isSTAB: false,
+    isCritical: false,
+    isPhysical: true,
+    isSpecial: false,
+    defenderSide: {},
+    ...patch,
   });
 
-  it('Choice Specs boosts special by 1.5x', () => {
-    expect(getItemMultiplier('Choice Specs', 'NORMAL', false, true, 1)).toBe(1.5);
+  it('Choice Band boosts attack stage (6144)', () => {
+    expect(getAtMods(itemCtx({ attackerItem: 'Choice Band' }))).toContain(6144);
+    expect(getAtMods(itemCtx({ attackerItem: 'Choice Band', isPhysical: false, isSpecial: true }))).toEqual([]);
   });
 
-  it('Life Orb boosts all by 1.3x', () => {
-    expect(getItemMultiplier('Life Orb', 'NORMAL', true, false, 1)).toBe(1.3);
+  it('Choice Specs boosts attack stage on special (6144)', () => {
+    expect(
+      getAtMods(itemCtx({ attackerItem: 'Choice Specs', isPhysical: false, isSpecial: true })),
+    ).toContain(6144);
+    expect(getAtMods(itemCtx({ attackerItem: 'Choice Specs' }))).toEqual([]);
   });
 
-  it('GEM boosts same-type by 1.5x', () => {
-    expect(getItemMultiplier('GEM', 'FIRE', false, true, 1)).toBe(1.5);
+  it('Life Orb goes to the final stage (5324)', () => {
+    expect(getFinalMods(itemCtx({ attackerItem: 'Life Orb' }))).toContain(5324);
+    expect(getAtMods(itemCtx({ attackerItem: 'Life Orb' }))).toEqual([]);
+    expect(getBpMods(itemCtx({ attackerItem: 'Life Orb' }))).not.toContain(5324);
   });
 
-  it('Type boost item boosts matching type by 1.2x', () => {
-    expect(getItemMultiplier('Charcoal', 'FIRE', false, true, 1)).toBe(1.2);
+  it('GEM boosts the base-power stage (6144)', () => {
+    expect(getBpMods(itemCtx({ attackerItem: 'GEM' }))).toContain(6144);
+    expect(getBpMods(itemCtx({ attackerItem: 'Fire Gem', moveType: 'FIRE' }))).toContain(6144);
   });
 
-  it('No item returns 1', () => {
-    expect(getItemMultiplier(undefined, 'FIRE', true, false, 1)).toBe(1);
+  it('type-boost item boosts base-power stage (4915)', () => {
+    expect(getBpMods(itemCtx({ attackerItem: 'Charcoal', moveType: 'FIRE' }))).toContain(4915);
+    expect(getBpMods(itemCtx({ attackerItem: 'Charcoal', moveType: 'WATER' }))).toEqual([]);
+  });
+
+  it('no item adds no mods anywhere', () => {
+    expect(getAtMods(itemCtx({}))).toEqual([]);
+    expect(getBpMods(itemCtx({}))).toEqual([]);
+    expect(getFinalMods(itemCtx({}))).toEqual([]);
   });
 });
 
@@ -280,52 +306,6 @@ describe('Terrain multiplier', () => {
 
   it('No terrain returns 1', () => {
     expect(getTerrainMultiplier(undefined, 'ELECTRIC')).toBe(1);
-  });
-});
-
-// ─── Combined Modifier ───────────────────────────────────────────
-
-describe('calcCombinedModifier', () => {
-  it('returns 0 for immune type', () => {
-    const ctx: ModifierContext = {
-      attackerType1: 'NORMAL',
-      moveType: 'NORMAL',
-      defenderTypes: ['GHOST'],
-      isSTAB: false,
-      isCritical: false,
-      isPhysical: true,
-      isSpecial: false,
-      defenderSide: {},
-    };
-    expect(calcCombinedModifier(ctx)).toBe(0);
-  });
-
-  it('STAB only = 1.5x', () => {
-    const ctx: ModifierContext = {
-      attackerType1: 'FIRE',
-      moveType: 'FIRE',
-      defenderTypes: ['NORMAL'],
-      isSTAB: true,
-      isCritical: false,
-      isPhysical: false,
-      isSpecial: true,
-      defenderSide: {},
-    };
-    expect(calcCombinedModifier(ctx)).toBeCloseTo(1.5, 5);
-  });
-
-  it('STAB + super effective = 3x', () => {
-    const ctx: ModifierContext = {
-      attackerType1: 'FIRE',
-      moveType: 'FIRE',
-      defenderTypes: ['GRASS'],
-      isSTAB: true,
-      isCritical: false,
-      isPhysical: false,
-      isSpecial: true,
-      defenderSide: {},
-    };
-    expect(calcCombinedModifier(ctx)).toBeCloseTo(3.0, 5);
   });
 });
 

@@ -5,7 +5,7 @@
 // - KO chance rolls against the defender's CURRENT HP
 
 import { calculate } from '../engine/index';
-import { getStatusModifier } from '../engine/modifiers';
+import { getAtMods, isBurnApplied, ModifierContext } from '../engine/modifiers';
 import { calcStat } from '../engine/formulas';
 import { PokemonInput, DEFAULT_FIELD } from '../engine/types';
 
@@ -37,42 +37,55 @@ const blisseyDef: PokemonInput = {
 const blisseyMaxHp = calcStat('hp', 255, 31, 0, 50, 1);
 const charizardMaxHp = calcStat('hp', 78, 31, 0, 50, 1);
 
-describe('getStatusModifier — starter-family HP boosts', () => {
+const hpBoostCtx = (patch: Partial<ModifierContext>): ModifierContext => ({
+  attackerType1: 'NORMAL',
+  moveType: 'NORMAL',
+  defenderTypes: ['NORMAL'],
+  isSTAB: false,
+  isCritical: false,
+  isPhysical: true,
+  isSpecial: false,
+  defenderSide: {},
+  ...patch,
+});
+
+describe('getAtMods — starter-family HP boosts', () => {
   it('Blaze boosts Fire moves at 1/3 HP or below', () => {
     expect(
-      getStatusModifier(undefined, 'Blaze', 'Flamethrower', false, 'FIRE', 50, 153),
-    ).toBe(1.5);
+      getAtMods(hpBoostCtx({ attackerAbility: 'Blaze', moveType: 'FIRE', attackerCurrentHp: 50, attackerMaxHp: 153 })),
+    ).toContain(6144);
     expect(
-      getStatusModifier(undefined, 'Blaze', 'Flamethrower', false, 'FIRE', 51, 153),
-    ).toBe(1.5); // 51 * 3 = 153 <= 153
+      getAtMods(hpBoostCtx({ attackerAbility: 'Blaze', moveType: 'FIRE', attackerCurrentHp: 51, attackerMaxHp: 153 })),
+    ).toContain(6144); // 51 * 3 = 153 <= 153
   });
 
   it('Blaze does not boost above 1/3 HP or other types', () => {
     expect(
-      getStatusModifier(undefined, 'Blaze', 'Flamethrower', false, 'FIRE', 52, 153),
-    ).toBe(1);
+      getAtMods(hpBoostCtx({ attackerAbility: 'Blaze', moveType: 'FIRE', attackerCurrentHp: 52, attackerMaxHp: 153 })),
+    ).toEqual([]);
     expect(
-      getStatusModifier(undefined, 'Blaze', 'Thunderbolt', false, 'ELECTRIC', 10, 153),
-    ).toBe(1);
+      getAtMods(hpBoostCtx({ attackerAbility: 'Blaze', moveType: 'ELECTRIC', attackerCurrentHp: 10, attackerMaxHp: 153 })),
+    ).toEqual([]);
   });
 
   it('covers Torrent/Overgrow/Swarm with their move types', () => {
-    expect(getStatusModifier(undefined, 'Torrent', 'Surf', false, 'WATER', 10, 100)).toBe(1.5);
-    expect(getStatusModifier(undefined, 'Overgrow', 'Leaf Blade', true, 'GRASS', 10, 100)).toBe(1.5);
-    expect(getStatusModifier(undefined, 'Swarm', 'Bug Buzz', false, 'BUG', 10, 100)).toBe(1.5);
-    expect(getStatusModifier(undefined, 'Swarm', 'Bug Buzz', false, 'BUG', 34, 100)).toBe(1);
+    expect(getAtMods(hpBoostCtx({ attackerAbility: 'Torrent', moveType: 'WATER', attackerCurrentHp: 10, attackerMaxHp: 100 }))).toContain(6144);
+    expect(getAtMods(hpBoostCtx({ attackerAbility: 'Overgrow', moveType: 'GRASS', attackerCurrentHp: 10, attackerMaxHp: 100 }))).toContain(6144);
+    expect(getAtMods(hpBoostCtx({ attackerAbility: 'Swarm', moveType: 'BUG', attackerCurrentHp: 10, attackerMaxHp: 100 }))).toContain(6144);
+    expect(getAtMods(hpBoostCtx({ attackerAbility: 'Swarm', moveType: 'BUG', attackerCurrentHp: 34, attackerMaxHp: 100 }))).toEqual([]);
   });
 
   it('burn stacks with the HP boost (both apply)', () => {
-    // atMods 1.5 (Blaze) and burn /2 are independent in gen56
+    // atMods 6144 (Blaze) and burn /2 are independent in gen56
     expect(
-      getStatusModifier('brn', 'Blaze', 'Flamethrower', true, 'FIRE', 10, 153),
-    ).toBe(0.75);
+      getAtMods(hpBoostCtx({ attackerAbility: 'Blaze', moveType: 'FIRE', attackerCurrentHp: 10, attackerMaxHp: 153 })),
+    ).toContain(6144);
+    expect(isBurnApplied('brn', 'Blaze', 'Flamethrower', true)).toBe(true);
   });
 
   it('Guts still requires a status', () => {
-    expect(getStatusModifier(undefined, 'Guts', 'Tackle', true)).toBe(1);
-    expect(getStatusModifier('psn', 'Guts', 'Tackle', true)).toBe(1.5);
+    expect(getAtMods(hpBoostCtx({ attackerAbility: 'Guts' }))).toEqual([]);
+    expect(getAtMods(hpBoostCtx({ attackerAbility: 'Guts', attackerStatus: 'psn' }))).toContain(6144);
   });
 });
 

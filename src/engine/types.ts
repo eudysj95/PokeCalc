@@ -114,11 +114,14 @@ export interface FieldState {
 }
 
 export interface DamageResult {
-  rolls: number[];    // All 16 damage rolls (Gen 5 random factor)
-  min: number;
-  max: number;
+  rolls: number[];    // 16 damage rolls (Gen 5 random factor). For multi-hit
+                      // moves these are PER-HIT rolls; min/max below are totals.
+  min: number;        // Min total damage (multi-hit: minHits × rolls[0])
+  max: number;        // Max total damage (multi-hit: maxHits × rolls[15])
   koPct: number;      // 0–100, computed against the defender's current HP
   defenderHp: number; // Defender's max HP (0 when unknown)
+  /** Hit-count range for multi-hit moves (e.g. [2, 5]); omitted otherwise. */
+  hits?: [number, number];
   /** Defender's current HP when set (below max); omitted at full HP. */
   defenderCurrentHp?: number;
   /** Effective speeds (stages/status/items/tailwind/weather applied). */
@@ -152,6 +155,8 @@ export interface MoveData {
   priority: number;
   isStar?: boolean;
   starBasePower?: number;
+  /** Multi-hit move: fixed count (2) or [min, max] (Showdown `multihit`). */
+  multihit?: number | [number, number];
   /** Battle flags from Showdown data (punch/slicing/contact/...). */
   flags?: MoveFlags;
   /** Move has a secondary effect (Sheer Force marker). */

@@ -1,13 +1,13 @@
-// PokeCalc — Base-power ability/item modifiers (PokeMMO / Gen 5)
-// Verified against mmoshowdown-damage-calc (calc/src/mechanics/gen56.ts):
+// PokeCalc — Base-power ability/item modifier stage (PokeMMO / Gen 5)
+// Verified against smogon/damage-calc gen56.ts (golden-test reference):
 // - bpMods chain is mutually exclusive: Technician/Flare Boost/Toxic Boost |
 //   Sand Force | Reckless/Iron Fist — only the first match applies
-// - Punching Glove: 1.1x only for punch-flagged moves (separate modifier)
-// - Sheer Force: 1.3x only when the move has secondaries (separate modifier)
-// - Sharpness: 1.5x for slicing-flagged moves
+// - Punching Glove: 4506 (1.1x) only for punch-flagged moves (stacks)
+// - Sheer Force: 5325 (1.3x) only when the move has secondaries (stacks)
+// - Sharpness: 6144 (1.5x) for slicing-flagged moves (stacks)
 
 import { calculate } from '../engine/index';
-import { getBpModifier, getItemMultiplier } from '../engine/modifiers';
+import { getBpMods, ModifierContext } from '../engine/modifiers';
 import { PokemonInput, DEFAULT_FIELD, MoveFlags } from '../engine/types';
 
 const garchompAtk: PokemonInput = {
@@ -39,99 +39,106 @@ const slicing: MoveFlags = { slicing: true };
 const recoil: MoveFlags = { recoil: true };
 const crash: MoveFlags = { crash: true };
 
-const base = {
-  basePower: 40,
-  moveType: 'FIGHTING' as const,
+const base: ModifierContext = {
+  attackerType1: 'FIGHTING',
+  moveType: 'FIGHTING',
+  defenderTypes: ['NORMAL'],
+  isSTAB: false,
+  isCritical: false,
   isPhysical: true,
   isSpecial: false,
+  defenderSide: {},
+  basePower: 40,
+  moveName: 'Mach Punch',
 };
 
-describe('getBpModifier — mutually exclusive chain', () => {
-  it('Technician boosts BP <= 60 by 1.5x', () => {
-    expect(getBpModifier({ ...base, ability: 'Technician' })).toBe(1.5);
-    expect(getBpModifier({ ...base, ability: 'Technician', basePower: 60 })).toBe(1.5);
-    expect(getBpModifier({ ...base, ability: 'Technician', basePower: 61 })).toBe(1);
+describe('getBpMods — mutually exclusive chain', () => {
+  it('Technician boosts BP <= 60 to 6144 (1.5x)', () => {
+    expect(getBpMods({ ...base, attackerAbility: 'Technician' })).toContain(6144);
+    expect(getBpMods({ ...base, attackerAbility: 'Technician', basePower: 60 })).toContain(6144);
+    expect(getBpMods({ ...base, attackerAbility: 'Technician', basePower: 61 })).toEqual([]);
   });
 
   it('Flare Boost boosts special damage while burned', () => {
     expect(
-      getBpModifier({ ...base, ability: 'Flare Boost', status: 'brn', isPhysical: false, isSpecial: true }),
-    ).toBe(1.5);
+      getBpMods({ ...base, attackerAbility: 'Flare Boost', attackerStatus: 'brn', isPhysical: false, isSpecial: true }),
+    ).toContain(6144);
     expect(
-      getBpModifier({ ...base, ability: 'Flare Boost', isPhysical: false, isSpecial: true }),
-    ).toBe(1);
+      getBpMods({ ...base, attackerAbility: 'Flare Boost', isPhysical: false, isSpecial: true }),
+    ).toEqual([]);
   });
 
   it('Toxic Boost boosts physical damage while poisoned', () => {
-    expect(getBpModifier({ ...base, ability: 'Toxic Boost', status: 'psn' })).toBe(1.5);
-    expect(getBpModifier({ ...base, ability: 'Toxic Boost', status: 'tox' })).toBe(1.5);
-    expect(getBpModifier({ ...base, ability: 'Toxic Boost', status: 'brn' })).toBe(1);
+    expect(getBpMods({ ...base, attackerAbility: 'Toxic Boost', attackerStatus: 'psn' })).toContain(6144);
+    expect(getBpMods({ ...base, attackerAbility: 'Toxic Boost', attackerStatus: 'tox' })).toContain(6144);
+    expect(getBpMods({ ...base, attackerAbility: 'Toxic Boost', attackerStatus: 'brn' })).toEqual([]);
   });
 
   it('Technician wins over Iron Fist (chain exclusivity)', () => {
-    // Bullet Punch: BP 40 + punch — calc applies only Technician (1.5), not 1.5 * 1.2
+    // Bullet Punch: BP 40 + punch — only Technician (6144), not Iron Fist too
     expect(
-      getBpModifier({ ...base, ability: 'Technician', moveFlags: punch }),
-    ).toBe(1.5);
+      getBpMods({ ...base, attackerAbility: 'Technician', moveFlags: punch }),
+    ).toEqual([6144]);
   });
 
-  it('Iron Fist boosts punch moves by 1.2x', () => {
-    expect(getBpModifier({ ...base, ability: 'Iron Fist', moveFlags: punch })).toBe(1.2);
-    expect(getBpModifier({ ...base, ability: 'Iron Fist', moveFlags: { contact: true } })).toBe(1);
+  it('Iron Fist boosts punch moves to 4915 (1.2x)', () => {
+    expect(getBpMods({ ...base, attackerAbility: 'Iron Fist', moveFlags: punch })).toContain(4915);
+    expect(getBpMods({ ...base, attackerAbility: 'Iron Fist', moveFlags: { contact: true } })).toEqual([]);
   });
 
-  it('Reckless boosts recoil and crash moves by 1.2x', () => {
-    expect(getBpModifier({ ...base, ability: 'Reckless', moveFlags: recoil })).toBe(1.2);
-    expect(getBpModifier({ ...base, ability: 'Reckless', moveFlags: crash })).toBe(1.2);
-    expect(getBpModifier({ ...base, ability: 'Reckless', moveFlags: { contact: true } })).toBe(1);
+  it('Reckless boosts recoil and crash moves to 4915', () => {
+    expect(getBpMods({ ...base, attackerAbility: 'Reckless', moveFlags: recoil })).toContain(4915);
+    expect(getBpMods({ ...base, attackerAbility: 'Reckless', moveFlags: crash })).toContain(4915);
+    expect(getBpMods({ ...base, attackerAbility: 'Reckless', moveFlags: { contact: true } })).toEqual([]);
   });
 
-  it('Sand Force boosts Rock/Ground/Steel in sand only', () => {
+  it('Sand Force boosts Rock/Ground/Steel in sand to 5325 (1.3x)', () => {
     expect(
-      getBpModifier({ ...base, ability: 'Sand Force', moveType: 'ROCK', weather: 'sand' }),
-    ).toBe(1.5);
+      getBpMods({ ...base, attackerAbility: 'Sand Force', moveType: 'ROCK', weather: 'sand' }),
+    ).toContain(5325);
     expect(
-      getBpModifier({ ...base, ability: 'Sand Force', moveType: 'ROCK', weather: 'sun' }),
-    ).toBe(1);
+      getBpMods({ ...base, attackerAbility: 'Sand Force', moveType: 'ROCK', weather: 'sun' }),
+    ).toEqual([]);
     expect(
-      getBpModifier({ ...base, ability: 'Sand Force', moveType: 'WATER', weather: 'sand' }),
-    ).toBe(1);
+      getBpMods({ ...base, attackerAbility: 'Sand Force', moveType: 'WATER', weather: 'sand' }),
+    ).toEqual([]);
   });
 });
 
-describe('getBpModifier — separate modifiers', () => {
-  it('Sheer Force boosts 1.3x only when the move has secondaries', () => {
-    expect(getBpModifier({ ...base, ability: 'Sheer Force', hasSecondary: true })).toBe(1.3);
-    expect(getBpModifier({ ...base, ability: 'Sheer Force', hasSecondary: undefined })).toBe(1);
+describe('getBpMods — separate modifiers', () => {
+  it('Sheer Force boosts 5325 (1.3x) only when the move has secondaries', () => {
+    expect(getBpMods({ ...base, attackerAbility: 'Sheer Force', hasSecondary: true })).toContain(5325);
+    expect(getBpMods({ ...base, attackerAbility: 'Sheer Force', hasSecondary: undefined })).toEqual([]);
   });
 
-  it('Sharpness boosts slicing moves by 1.5x', () => {
-    expect(getBpModifier({ ...base, ability: 'Sharpness', moveFlags: slicing })).toBe(1.5);
-    expect(getBpModifier({ ...base, ability: 'Sharpness', moveFlags: punch })).toBe(1);
+  it('Sharpness boosts slicing moves to 6144 (1.5x)', () => {
+    expect(getBpMods({ ...base, attackerAbility: 'Sharpness', moveFlags: slicing })).toContain(6144);
+    expect(getBpMods({ ...base, attackerAbility: 'Sharpness', moveFlags: punch })).toEqual([]);
   });
 
-  it('Sheer Force stacks with the chain (Technician + secondary)', () => {
+  it('Sheer Force stacks with item modifiers (Black Belt + secondary)', () => {
+    // Sheer Force is NOT part of the exclusive chain — it stacks with items
     expect(
-      getBpModifier({ ...base, ability: 'Sheer Force', hasSecondary: true, moveFlags: punch }),
-    ).toBe(1.3);
+      getBpMods({
+        ...base,
+        attackerAbility: 'Sheer Force',
+        hasSecondary: true,
+        attackerItem: 'Black Belt',
+      }),
+    ).toEqual([5325, 4915]);
   });
 });
 
-describe('getItemMultiplier — Punching Glove', () => {
-  it('boosts punch moves by 1.1x', () => {
-    expect(getItemMultiplier('Punching Glove', 'FIGHTING', true, false, 1, punch)).toBe(1.1);
+describe('getBpMods — Punching Glove', () => {
+  it('boosts punch moves to 4506 (1.1x)', () => {
+    expect(getBpMods({ ...base, attackerItem: 'Punching Glove', moveFlags: punch })).toContain(4506);
   });
 
   it('does not boost non-punch moves', () => {
-    expect(getItemMultiplier('Punching Glove', 'FIGHTING', true, false, 1)).toBe(1);
+    expect(getBpMods({ ...base, attackerItem: 'Punching Glove' })).toEqual([]);
     expect(
-      getItemMultiplier('Punching Glove', 'FIGHTING', true, false, 1, { contact: true }),
-    ).toBe(1);
-  });
-
-  it('other items are unaffected by flags', () => {
-    expect(getItemMultiplier('Choice Band', 'FIGHTING', true, false, 1, punch)).toBe(1.5);
-    expect(getItemMultiplier('Life Orb', 'FIGHTING', true, false, 1, punch)).toBe(1.3);
+      getBpMods({ ...base, attackerItem: 'Punching Glove', moveFlags: { contact: true } }),
+    ).toEqual([]);
   });
 });
 

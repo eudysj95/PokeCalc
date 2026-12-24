@@ -66,6 +66,11 @@ export default function DamageResultDisplay({ result, scenarios }: DamageResultP
         <Text style={[styles.rangeText, { color: colors.text }]}>
           {result.min} — {result.max}
         </Text>
+        {result.hits && (
+          <Text style={[styles.hitsBadge, { color: colors.text }]}>
+            ×{result.hits[0]}–{result.hits[1]}
+          </Text>
+        )}
         <Text style={[styles.damageLabel, { color: colors.tabIconDefault }]}>{UI.result.damage}</Text>
       </View>
 
@@ -134,7 +139,9 @@ export default function DamageResultDisplay({ result, scenarios }: DamageResultP
 
       {/* 16 Rolls */}
       <View style={styles.rollsSection}>
-        <Text style={[styles.rollsLabel, { color: colors.tabIconDefault }]}>{UI.result.allRolls}</Text>
+        <Text style={[styles.rollsLabel, { color: colors.tabIconDefault }]}>
+          {result.hits ? UI.result.rollsPerHit : UI.result.allRolls}
+        </Text>
         <View style={styles.rollsGrid}>
           {result.rolls.map((roll, i) => (
             <View key={i} style={styles.rollCell}>
@@ -187,6 +194,16 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
+  },
+  hitsBadge: {
+    fontSize: 15,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: 'rgba(128,128,128,0.15)',
+    overflow: 'hidden',
   },
   damageLabel: {
     fontSize: 13,

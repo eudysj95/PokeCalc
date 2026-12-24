@@ -7,7 +7,7 @@
 // - Marvel Scale: defender Defense x1.5 while statused (physical hits)
 
 import { calculate } from '../engine/index';
-import { getStatusModifier } from '../engine/modifiers';
+import { getAtMods, isBurnApplied, ModifierContext } from '../engine/modifiers';
 import { PokemonInput, DEFAULT_FIELD } from '../engine/types';
 const garchompAtk: PokemonInput = {
   speciesId: 445, // Garchomp
@@ -41,29 +41,52 @@ const blisseyDef: PokemonInput = {
   ivs: { defense: 31 },
 };
 
-describe('getStatusModifier', () => {
-  it('returns 1 with no status', () => {
-    expect(getStatusModifier(undefined, 'Guts', 'Tackle', true)).toBe(1);
-  });
+const statusCtx = (patch: Partial<ModifierContext>): ModifierContext => ({
+  attackerType1: 'NORMAL',
+  moveType: 'NORMAL',
+  defenderTypes: ['NORMAL'],
+  isSTAB: false,
+  isCritical: false,
+  isPhysical: true,
+  isSpecial: false,
+  defenderSide: {},
+  ...patch,
+});
 
+describe('isBurnApplied', () => {
   it('burn halves physical damage', () => {
-    expect(getStatusModifier('brn', undefined, 'Tackle', true)).toBe(0.5);
+    expect(isBurnApplied('brn', undefined, 'Tackle', true)).toBe(true);
   });
 
   it('burn does not affect special damage', () => {
-    expect(getStatusModifier('brn', undefined, 'Tackle', false)).toBe(1);
+    expect(isBurnApplied('brn', undefined, 'Tackle', false)).toBe(false);
   });
 
-  it('Guts ignores burn and boosts physical by 1.5x', () => {
-    expect(getStatusModifier('brn', 'Guts', 'Tackle', true)).toBe(1.5);
-  });
-
-  it('Guts does not boost special moves', () => {
-    expect(getStatusModifier('brn', 'Guts', 'Tackle', false)).toBe(1);
+  it('Guts ignores the burn drop', () => {
+    expect(isBurnApplied('brn', 'Guts', 'Tackle', true)).toBe(false);
   });
 
   it('Facade ignores the burn drop', () => {
-    expect(getStatusModifier('brn', undefined, 'Facade', true)).toBe(1);
+    expect(isBurnApplied('brn', undefined, 'Facade', true)).toBe(false);
+  });
+
+  it('no status means no burn', () => {
+    expect(isBurnApplied(undefined, undefined, 'Tackle', true)).toBe(false);
+  });
+});
+
+describe('getAtMods — Guts', () => {
+  it('Guts boosts physical by 6144 while statused', () => {
+    expect(getAtMods(statusCtx({ attackerAbility: 'Guts', attackerStatus: 'brn' }))).toContain(6144);
+    expect(getAtMods(statusCtx({ attackerAbility: 'Guts' }))).toEqual([]);
+  });
+
+  it('Guts does not boost special moves', () => {
+    expect(
+      getAtMods(
+        statusCtx({ attackerAbility: 'Guts', attackerStatus: 'brn', isPhysical: false, isSpecial: true }),
+      ),
+    ).toEqual([]);
   });
 });
 
