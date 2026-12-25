@@ -11,9 +11,9 @@ Branch: `feat/pokepaste-import`.
 
 ## Tasks
 
-- **T1** (S1, S2) Parser tolerance for real PokePaste/Showdown text — worker — commit pending
-- **T2** (S2) pokepast.es link resolution with host allowlist and timeout — worker — commit pending
-- **T3** (S1, S2, S3) Teams UI: import modal (text or link) + export button + Spanish copy — worker — commit pending
+- **T1** (S1, S2) Parser tolerance for real PokePaste/Showdown text — worker — `e6030db`
+- **T2** (S2) pokepast.es link resolution with host allowlist and timeout — worker — `d0eacac`
+- **T3** (S1, S2, S3) Teams UI: import modal (text or link) + export button + Spanish copy — worker — `9cf7ac8`, `e30fa7e`
 
 ## Log
 
@@ -28,3 +28,4 @@ Branch: `feat/pokepaste-import`.
   - Parser tolerance for real PokePaste output: `Nickname (Species) @ Item`, gender markers `(M)`/`(F)`, ignored metadata lines `Tera Type:`, `Shiny:`, `Happiness:`, `Gigantamax:`, `Dynamax Level:`, ignored non-move lines, absent EV/IV lines, `Level: 100` omitted. Existing parse behavior for the documented format must stay (regression tests in `import-export.test.ts`).
   - Risk: item 3 — `parser.ts` is shared code with existing behavior (`import-export.test.ts`). Independent verification required.
 - **L5** (verification, item 3): independent verifier met S1, S2, S3; `npx jest` 18 suites / 303 tests passed and `npx tsc --noEmit` clean; no blocking findings. One non-blocking advisory fixed: bare `pokepast.es/<id>` (no scheme) is now accepted as an https link, and `//pokepast.es/<id>` is rejected as an invalid link instead of being parsed as paste text.
+- **L6** (native review): lineage `review-173b16135aeef040` (lenses risk, resilience, reliability) approved over `main..feat/pokepaste-import`; acknowledgement burned. Non-blocking advisory findings only (R3-001..R3-005, R4-import-failure-containment); follow-ups, not a reason to re-review this candidate. No push, no APK build. Slice boundaries for delivery: T1 `e6030db` (137 lines), T2 `d0eacac` (323), T3 `9cf7ac8` (376) + UI `e30fa7e` (338), docs `1f2ed0b`; total ~1186 authored lines on `feat/pokepaste-import`, so publishing should pick a delivery shape (single PR or chained slices).
