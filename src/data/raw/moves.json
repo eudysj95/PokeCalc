@@ -248,7 +248,7 @@
     "type": "NORMAL",
     "category": "status",
     "basePower": 0,
-    "accuracy": 100,
+    "accuracy": 101,
     "pp": 20,
     "priority": -6,
     "description": "Causes one adjacent target to be forced to switch out and be replaced with a random unfainted ally. Fails if the target used Ingrain previously or has the Ability Suction Cups. Pokemon protected by Magic Coat or the Ability Magic Bounce are unaffected and instead use this move themselves. Ignores a target's Substitute. Priority -6. (Wild battles: The battle ends as long as it is not a double battle and the user's level is not less than the opponent's level.)"
@@ -643,7 +643,7 @@
     "type": "NORMAL",
     "category": "status",
     "basePower": 0,
-    "accuracy": 100,
+    "accuracy": 101,
     "pp": 20,
     "priority": -6,
     "description": "Causes one adjacent target to be forced to switch out and be replaced with a random unfainted ally. Fails if the target used Ingrain previously or has the Ability Suction Cups. Pokemon with the Ability Soundproof are immune. Pokemon protected by Magic Coat or the Ability Magic Bounce are unaffected and instead use this move themselves. Ignores a target's Substitute. Priority -6. (Wild battles: The battle ends as long as it is not a double battle and the user's level is not less than the opponent's level.)",
@@ -3095,7 +3095,7 @@
     "accuracy": 100,
     "pp": 15,
     "priority": 0,
-    "description": "Deals damage to one adjacent target. This move's type and power depend on the user's individual values (IVs). Power varies between 30 and 70, and type can be any but Normal."
+    "description": "Deals damage to one adjacent target. In PokeMMO, Hidden Power has a fixed base power of 60 and its type is freely chosen by the user (any type except Normal); it is not tied to the user's IVs."
   },
   {
     "id": 238,
@@ -3806,7 +3806,7 @@
     "name": "Mist Ball",
     "type": "PSYCHIC",
     "category": "special",
-    "basePower": 70,
+    "basePower": 95,
     "accuracy": 100,
     "pp": 5,
     "priority": 0,
@@ -5896,7 +5896,7 @@
     "category": "status",
     "basePower": 0,
     "accuracy": 101,
-    "pp": 10,
+    "pp": 5,
     "priority": 0,
     "description": "The user restores 1/2 of its maximum HP, rounded half up."
   },

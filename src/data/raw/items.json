@@ -59,18 +59,10 @@
     "description": "No competitive use."
   },
   {
-    "id": 10000,
-    "name": "Berry"
-  },
-  {
     "id": 43,
     "name": "Berry Juice",
     "nameEs": "Zumo de Baya",
     "description": "Restores 20HP when at 1/2 max HP or less. Single use."
-  },
-  {
-    "id": 0,
-    "name": "Berserk Gene"
   },
   {
     "id": 581,
@@ -88,10 +80,6 @@
     "name": "Binding Band",
     "nameEs": "Banda Atadura",
     "description": "Holder's partial-trapping moves deal 1/8 max HP per turn instead of 1/16."
-  },
-  {
-    "id": 10001,
-    "name": "Bitter Berry"
   },
   {
     "id": 241,
@@ -134,10 +122,6 @@
     "name": "Burn Drive",
     "nameEs": "PiroROM",
     "description": "Holder's Techno Blast is Fire-type."
-  },
-  {
-    "id": 10002,
-    "name": "Burnt Berry"
   },
   {
     "id": 546,
@@ -509,10 +493,6 @@
     "description": "Holder's first successful Ghost-type attack will have 1.5x power. Single use."
   },
   {
-    "id": 10003,
-    "name": "Gold Berry"
-  },
-  {
     "id": 551,
     "name": "Grass Gem",
     "nameEs": "Gema Planta",
@@ -600,10 +580,6 @@
     "name": "Iapapa Berry",
     "nameEs": "Baya Pabaya",
     "description": "Restores 1/8 max HP when at 1/2 max HP or less. May confuse. Single use."
-  },
-  {
-    "id": 10004,
-    "name": "Ice Berry"
   },
   {
     "id": 552,
@@ -864,14 +840,6 @@
     "description": "Holder's Psychic-type attacks have 1.2x power. Judgment is Psychic-type."
   },
   {
-    "id": 10005,
-    "name": "Mint Berry"
-  },
-  {
-    "id": 10006,
-    "name": "Miracle Berry"
-  },
-  {
     "id": 239,
     "name": "Miracle Seed",
     "nameEs": "Semilla Milagro",
@@ -893,10 +861,6 @@
     "name": "Muscle Band",
     "nameEs": "Cinta Fuerte",
     "description": "Holder's physical attacks have 1.1x power."
-  },
-  {
-    "id": 10007,
-    "name": "Mystery Berry"
   },
   {
     "id": 243,
@@ -1018,10 +982,6 @@
     "description": "No competitive use."
   },
   {
-    "id": 10008,
-    "name": "Pink Bow"
-  },
-  {
     "id": 573,
     "name": "Plume Fossil",
     "nameEs": "Fósil Pluma",
@@ -1044,10 +1004,6 @@
     "name": "Poke Ball",
     "nameEs": "Poké Ball",
     "description": "A device for catching wild Pokemon. It is designed as a capsule system."
-  },
-  {
-    "id": 10009,
-    "name": "Polkadot Bow"
   },
   {
     "id": 169,
@@ -1110,14 +1066,6 @@
   {
     "id": 321,
     "name": "Protector"
-  },
-  {
-    "id": 10010,
-    "name": "PRZ Cure Berry"
-  },
-  {
-    "id": 10011,
-    "name": "PSN Cure Berry"
   },
   {
     "id": 557,

@@ -61,6 +61,12 @@ const POKE_MMO_ITEMS = [
   'Loaded Dice', 'Luminous Moss', 'Punching Glove', 'Room Service', 'Safety Goggles',
   'Snowball', 'Throat Spray', 'Weakness Policy',
 ];
+// Gen-2-only items present in Showdown's gen-5 items that PokeMMO does not ship.
+const POKEMMO_ILLEGAL_ITEMS = new Set([
+  'Berry', 'Berserk Gene', 'Bitter Berry', 'Burnt Berry', 'Gold Berry',
+  'Ice Berry', 'Mint Berry', 'Miracle Berry', 'Mystery Berry', 'Pink Bow',
+  'Polkadot Bow', 'PRZ Cure Berry', 'PSN Cure Berry',
+]);
 // PokeMMO ability names that do not exist in modern Showdown; map to the
 // Showdown ability key that owns the equivalent ES translation.
 const POKEMMO_ABILITY_ALIASES = {
@@ -241,6 +247,7 @@ async function main() {
     const es = mmoMoveEs[s.name];
     if (es) mmoMoveEsByNum.set(s.id, es);
   }
+  const mmoSkillById = new Map(mmoSkills.map((s) => [s.id, s]));
 
   const mmoMovePatch = loadObjectConst(
     path.join('mmoshowdown', 'calc/src/data/moves.ts'), 'POKEMMO_PATCH');
@@ -449,6 +456,32 @@ async function main() {
   moves.sort((a, b) => a.id - b.id || Number(!!b.isStar) - Number(!!a.isStar));
   console.log(`  pokeMMO move-power patches applied: ${patched}`);
 
+  // Align move stats with PokeMMO client skill data after PokeMMO patches and
+  // before star moves are cloned (fixes Mist Ball BP, Heal Order PP, Roar and
+  // Whirlwind accuracy, etc.). base_power <= 1 is a variable/OHKO sentinel.
+  for (const move of moves) {
+    if (move.isStar) continue;
+    const skill = mmoSkillById.get(move.id);
+    if (!skill) continue;
+    if (skill.type) move.type = String(skill.type).toUpperCase();
+    if (skill.skill_damage_type) {
+      move.category = String(skill.skill_damage_type).toLowerCase();
+    }
+    if (typeof skill.base_power === 'number' && skill.base_power > 1) {
+      move.basePower = skill.base_power;
+    }
+    if (typeof skill.base_accuracy === 'number') move.accuracy = skill.base_accuracy;
+    if (typeof skill.base_pp === 'number') move.pp = skill.base_pp;
+    if (typeof skill.priority === 'number') move.priority = skill.priority;
+  }
+
+  // PokeMMO Hidden Power: fixed 60 BP and a freely chosen type, independent of IVs.
+  const hiddenPower = moveByName.get(toID('Hidden Power'));
+  if (hiddenPower) {
+    hiddenPower.description =
+      "Deals damage to one adjacent target. In PokeMMO, Hidden Power has a fixed base power of 60 and its type is freely chosen by the user (any type except Normal); it is not tied to the user's IVs.";
+  }
+
   // PokeMMO star moves: keep custom descriptions, take stats from base.
   const stars = currentMoves.filter((m) => m.isStar);
   for (const star of stars) {
@@ -549,6 +582,7 @@ async function main() {
   for (const [key, e] of Object.entries(curItems)) {
     if (!(e.gen != null && e.gen <= 5)) continue;
     if (!e.name) continue;
+    if (POKEMMO_ILLEGAL_ITEMS.has(e.name)) continue;
     pushItem(buildItem(e.num ?? 10000 + itemIdx++, e.name, key));
   }
   for (const name of POKE_MMO_ITEMS) {

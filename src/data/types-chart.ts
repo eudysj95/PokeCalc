@@ -128,6 +128,7 @@ const CHART: Record<TypeName, EffectivenessMap> = {
     NORMAL: 0,
     PSYCHIC: 2,
     GHOST: 2,
+    STEEL: 0.5,
     DARK: 0.5,
   },
   DRAGON: {
@@ -138,6 +139,7 @@ const CHART: Record<TypeName, EffectivenessMap> = {
     FIGHTING: 0.5,
     PSYCHIC: 2,
     GHOST: 2,
+    STEEL: 0.5,
     DARK: 0.5,
   },
   STEEL: {

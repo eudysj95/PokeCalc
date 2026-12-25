@@ -6,6 +6,7 @@ import { searchMoves, lookupMove, lookupMoveByName, getMoveCount, hasStarVariant
 import { searchItems, lookupItemByName, getAllItems, getItemCount } from '../data/items';
 import { searchAbilities, lookupAbilityByName, getAllAbilities, getAbilityCount } from '../data/abilities';
 import { MOVES_ES } from '../i18n/es';
+import { getTypeEffectiveness } from '../data/types-chart';
 
 // ─── Species ─────────────────────────────────────────────────────
 
@@ -135,6 +136,23 @@ describe('Move dataset', () => {
     expect(getStarMoves(meteorMash!.id)[0].name).toBe('Meteor Mash ★');
   });
 
+  it('aligns PokeMMO move stats with the client skill data', () => {
+    expect(lookupMoveByName('Mist Ball')!.basePower).toBe(95);
+    expect(lookupMoveByName('Heal Order')!.pp).toBe(5);
+    expect(lookupMoveByName('Whirlwind')!.accuracy).toBe(101);
+    expect(lookupMoveByName('Roar')!.accuracy).toBe(101);
+  });
+
+  it('describes PokeMMO Hidden Power rules (fixed 60 BP, freely chosen type, not IV-based)', () => {
+    const hiddenPower = lookupMoveByName('Hidden Power')!;
+    expect(hiddenPower.basePower).toBe(60);
+    const description = hiddenPower.description ?? '';
+    expect(description).toMatch(/60/);
+    expect(description).toMatch(/freely chosen|chosen/i);
+    expect(description).toMatch(/not tied to .*IV/i);
+    expect(description).not.toMatch(/30 and 70/);
+  });
+
   it('has Spanish move names', () => {
     expect(MOVES_ES['Thunderbolt']).toBe('Rayo');
     expect(MOVES_ES['Earthquake']).toBe('Terremoto');
@@ -235,12 +253,35 @@ describe('Item dataset', () => {
     expect(lookupItemByName('Weakness Policy')).toBeDefined();
   });
 
+  it('excludes PokeMMO-illegal Gen2 items and preserves PokeMMO items', () => {
+    const illegal = [
+      'Berry', 'Berserk Gene', 'Bitter Berry', 'Burnt Berry', 'Gold Berry',
+      'Ice Berry', 'Mint Berry', 'Miracle Berry', 'Mystery Berry', 'Pink Bow',
+      'Polkadot Bow', 'PRZ Cure Berry', 'PSN Cure Berry',
+    ];
+    for (const name of illegal) {
+      expect(lookupItemByName(name)).toBeUndefined();
+    }
+    expect(lookupItemByName('Assault Vest')).toBeDefined();
+    expect(lookupItemByName('Heavy-Duty Boots')).toBeDefined();
+    expect(lookupItemByName('Leftovers')).toBeDefined();
+  });
+
   it('has damage-calc items used by the engine', () => {
     for (const name of ['Choice Band', 'Choice Specs', 'Life Orb', 'Expert Belt', 'Muscle Band', 'Wise Glasses']) {
       expect(lookupItemByName(name)).toBeDefined();
     }
     expect(getItemCount()).toBeGreaterThan(200);
     expect(getAllItems().length).toBe(getItemCount());
+  });
+});
+
+// ─── Type chart ──────────────────────────────────────────────────
+
+describe('Type chart', () => {
+  it('treats Ghost and Dark attacks as resisted by Steel', () => {
+    expect(getTypeEffectiveness('GHOST', 'STEEL')).toBe(0.5);
+    expect(getTypeEffectiveness('DARK', 'STEEL')).toBe(0.5);
   });
 });
 
