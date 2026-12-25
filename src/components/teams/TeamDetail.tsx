@@ -7,6 +7,8 @@ import {
   Text,
   TouchableOpacity,
   Alert,
+  Modal,
+  Share,
   StyleSheet,
   ScrollView,
 } from 'react-native';
@@ -20,6 +22,7 @@ import {
 import { lookupPokemon } from '../../data/pokemon';
 import { lookupMove } from '../../data/moves';
 import { trMove, UI } from '../../i18n/es';
+import { buildTeamPaste } from '../../import-export/teamTransfer';
 import TeamMemberEditor from './TeamMemberEditor';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -42,6 +45,7 @@ export default function TeamDetail({ teamId, onBack }: TeamDetailProps) {
   const colors = Colors[colorScheme];
   const [team, setTeam] = useState<Team | null>(null);
   const [editorSlot, setEditorSlot] = useState<number | null>(null);
+  const [exportedPaste, setExportedPaste] = useState<string | null>(null);
 
   const reload = useCallback(() => {
     setTeam(getTeam(teamId));
@@ -85,6 +89,19 @@ export default function TeamDetail({ teamId, onBack }: TeamDetailProps) {
     [teamId, reload],
   );
 
+  const handleExport = useCallback(() => {
+    if (!team) return;
+    const paste = buildTeamPaste(team);
+    if (!paste) {
+      Alert.alert(UI.teams.exportTitle, UI.teams.exportEmpty, [
+        { text: UI.teams.exportClose },
+      ]);
+      return;
+    }
+    setExportedPaste(paste);
+    Share.share({ message: paste, title: team.name }).catch(() => {});
+  }, [team]);
+
   if (!team) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -111,6 +128,9 @@ export default function TeamDetail({ teamId, onBack }: TeamDetailProps) {
             {UI.teams.membersCount.replace('{filled}', String(filled))}
           </Text>
         </View>
+        <TouchableOpacity onPress={handleExport} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Text style={[styles.exportTeam, { color: colors.tint }]}>{UI.teams.export}</Text>
+        </TouchableOpacity>
         <TouchableOpacity onPress={handleDeleteTeam} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
           <Text style={[styles.deleteTeam, { color: '#FF4444' }]}>{UI.teams.delete}</Text>
         </TouchableOpacity>
@@ -203,6 +223,36 @@ export default function TeamDetail({ teamId, onBack }: TeamDetailProps) {
           reload();
         }}
       />
+
+      <Modal
+        visible={exportedPaste !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setExportedPaste(null)}
+      >
+        <View style={styles.exportBackdrop}>
+          <View style={[styles.exportDialog, { backgroundColor: colors.background }]}>
+            <Text style={[styles.exportTitle, { color: colors.text }]}>
+              {UI.teams.exportTitle}
+            </Text>
+            <ScrollView
+              style={[styles.exportScroll, { borderColor: colors.tabIconDefault + '50' }]}
+            >
+              <Text selectable style={[styles.exportPaste, { color: colors.text }]}>
+                {exportedPaste ?? ''}
+              </Text>
+            </ScrollView>
+            <TouchableOpacity
+              style={styles.exportCloseBtn}
+              onPress={() => setExportedPaste(null)}
+            >
+              <Text style={[styles.exportCloseText, { color: colors.tint }]}>
+                {UI.teams.exportClose}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -238,6 +288,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   deleteTeam: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  exportTeam: {
     fontSize: 13,
     fontWeight: '600',
   },
@@ -305,5 +359,40 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 8,
     paddingHorizontal: 16,
+  },
+  exportBackdrop: {
+    flex: 1,
+    backgroundColor: '#00000088',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  exportDialog: {
+    borderRadius: 14,
+    padding: 18,
+    gap: 12,
+    maxHeight: '80%',
+  },
+  exportTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  exportScroll: {
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 10,
+    maxHeight: 320,
+  },
+  exportPaste: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  exportCloseBtn: {
+    alignSelf: 'flex-end',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  exportCloseText: {
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

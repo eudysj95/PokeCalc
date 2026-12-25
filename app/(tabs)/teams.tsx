@@ -10,10 +10,20 @@ import {
   Alert,
   Modal,
   TextInput,
+  ScrollView,
   StyleSheet,
 } from 'react-native';
-import { listTeams, createTeam, deleteTeam, type Team } from '@/src/storage/teams';
+import {
+  listTeams,
+  createTeam,
+  deleteTeam,
+  saveTeamMember,
+  type Team,
+} from '@/src/storage/teams';
 import { UI } from '@/src/i18n/es';
+import { parseMultiPaste } from '@/src/import-export/parser';
+import { resolvePokepasteInput } from '@/src/import-export/pokepaste';
+import { importParsedSets } from '@/src/import-export/teamTransfer';
 import TeamDetail from '@/src/components/teams/TeamDetail';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -25,6 +35,12 @@ export default function TeamsScreen() {
   const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
   const [createVisible, setCreateVisible] = useState(false);
   const [newTeamName, setNewTeamName] = useState('');
+  const [importVisible, setImportVisible] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importName, setImportName] = useState('');
+  const [importErrors, setImportErrors] = useState<string[]>([]);
+  const [importSuccess, setImportSuccess] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const reload = useCallback(() => {
     setTeams(listTeams());
@@ -59,6 +75,53 @@ export default function TeamsScreen() {
     },
     [reload],
   );
+
+  const openImport = useCallback(() => {
+    setImportText('');
+    setImportName('');
+    setImportErrors([]);
+    setImportSuccess(null);
+    setImporting(false);
+    setImportVisible(true);
+  }, []);
+
+  const closeImport = useCallback(() => {
+    if (importing) return;
+    setImportVisible(false);
+    setImportText('');
+    setImportName('');
+    setImportErrors([]);
+    setImportSuccess(null);
+  }, [importing]);
+
+  const handleImport = useCallback(async () => {
+    if (importing) return;
+    setImporting(true);
+    setImportErrors([]);
+    setImportSuccess(null);
+
+    const resolved = await resolvePokepasteInput(importText);
+    if (!resolved.ok) {
+      setImportErrors([resolved.error]);
+      setImporting(false);
+      return;
+    }
+
+    const result = importParsedSets(parseMultiPaste(resolved.text), importName, {
+      createTeam,
+      saveTeamMember,
+    });
+    setImportErrors(result.errors);
+    if (result.savedCount > 0 && result.teamId !== null) {
+      setImportSuccess(
+        UI.teams.importSuccess.replace('{count}', String(result.savedCount)),
+      );
+      setImportText('');
+      setImportName('');
+      reload();
+    }
+    setImporting(false);
+  }, [importText, importName, importing, reload]);
 
   if (selectedTeamId !== null) {
     return (
@@ -104,13 +167,22 @@ export default function TeamsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <TouchableOpacity
-        style={[styles.createBtn, { backgroundColor: colors.tint }]}
-        onPress={() => setCreateVisible(true)}
-        activeOpacity={0.8}
-      >
-        <Text style={[styles.createBtnText, { color: colors.background }]}>+ {UI.teams.create}</Text>
-      </TouchableOpacity>
+      <View style={styles.actionsRow}>
+        <TouchableOpacity
+          style={[styles.createBtn, { backgroundColor: colors.tint }]}
+          onPress={() => setCreateVisible(true)}
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.createBtnText, { color: colors.background }]}>+ {UI.teams.create}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.importBtn, { borderColor: colors.tint }]}
+          onPress={openImport}
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.importBtnText, { color: colors.tint }]}>{UI.teams.import}</Text>
+        </TouchableOpacity>
+      </View>
 
       {teams.length === 0 ? (
         <View style={styles.emptyContainer}>
@@ -174,6 +246,110 @@ export default function TeamsScreen() {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        visible={importVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={closeImport}
+      >
+        <View style={styles.backdrop}>
+          <View style={[styles.dialog, { backgroundColor: colors.background }]}>
+            <Text style={[styles.dialogTitle, { color: colors.text }]}>
+              {UI.teams.importTitle}
+            </Text>
+            <TextInput
+              style={[
+                styles.dialogInput,
+                {
+                  color: colors.text,
+                  borderColor: colors.tabIconDefault + '50',
+                  backgroundColor: colors.background,
+                },
+              ]}
+              value={importName}
+              onChangeText={setImportName}
+              placeholder={UI.teams.importNamePlaceholder}
+              placeholderTextColor={colors.tabIconDefault}
+              maxLength={40}
+              editable={!importing}
+            />
+            <TextInput
+              style={[
+                styles.dialogInput,
+                styles.importPasteInput,
+                {
+                  color: colors.text,
+                  borderColor: colors.tabIconDefault + '50',
+                  backgroundColor: colors.background,
+                },
+              ]}
+              value={importText}
+              onChangeText={setImportText}
+              placeholder={UI.teams.importPlaceholder}
+              placeholderTextColor={colors.tabIconDefault}
+              multiline
+              numberOfLines={6}
+              textAlignVertical="top"
+              autoCapitalize="none"
+              autoCorrect={false}
+              editable={!importing}
+            />
+            {importing && (
+              <Text style={[styles.importStatus, { color: colors.tabIconDefault }]}>
+                {UI.teams.importing}
+              </Text>
+            )}
+            {importSuccess && (
+              <Text style={[styles.importSuccess, { color: colors.tint }]}>
+                {importSuccess}
+              </Text>
+            )}
+            {importErrors.length > 0 && (
+              <ScrollView style={styles.importErrors} nestedScrollEnabled>
+                {importErrors.map((error, index) => (
+                  <Text
+                    key={`${index}-${error}`}
+                    style={[styles.importErrorText, { color: '#FF4444' }]}
+                  >
+                    {error}
+                  </Text>
+                ))}
+              </ScrollView>
+            )}
+            <View style={styles.dialogActions}>
+              <TouchableOpacity
+                style={styles.dialogBtn}
+                onPress={closeImport}
+                disabled={importing}
+              >
+                <Text style={[styles.dialogBtnText, { color: colors.tabIconDefault }]}>
+                  {importSuccess ? UI.teams.importClose : UI.teams.cancel}
+                </Text>
+              </TouchableOpacity>
+              {!importSuccess && (
+                <TouchableOpacity
+                  style={styles.dialogBtn}
+                  onPress={handleImport}
+                  disabled={importing}
+                >
+                  <Text
+                    style={[
+                      styles.dialogBtnText,
+                      {
+                        color: importing ? colors.tabIconDefault : colors.tint,
+                        fontWeight: '700',
+                      },
+                    ]}
+                  >
+                    {importing ? UI.teams.importing : UI.teams.importConfirm}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -182,9 +358,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  createBtn: {
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 8,
     margin: 12,
     marginBottom: 4,
+  },
+  createBtn: {
+    flex: 1,
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
@@ -192,6 +373,35 @@ const styles = StyleSheet.create({
   createBtnText: {
     fontSize: 15,
     fontWeight: '700',
+  },
+  importBtn: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  importBtnText: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  importPasteInput: {
+    minHeight: 120,
+  },
+  importStatus: {
+    fontSize: 13,
+  },
+  importSuccess: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  importErrors: {
+    maxHeight: 160,
+  },
+  importErrorText: {
+    fontSize: 12,
+    marginBottom: 4,
   },
   list: {
     padding: 12,
