@@ -14,7 +14,7 @@
  *                     plus its PokeMMO-legal item/ability additions.
  *   pokemmo-monsters.json / pokemmo-skills.json — PokeMMO client export
  *                     (github.com/Team-Porygon-PokeMMO/PokeMMO-Data): source of
- *                     species learnsets and PokeMMO move list/names.
+ *                     species abilities, species learnsets and PokeMMO move list/names.
  *   pokemmo-move-es.json — PokeMMO Spanish move names (Gen 5-era official
  *                     names, e.g. Amortiguador), from
  *                     github.com/F-l-a/Alphapedia-translations.
@@ -25,7 +25,8 @@
  *   src/data/raw/moves.json      — BW2 moves + PokeMMO power patches + 4 PokeMMO
  *                                  exclusive moves + 8 star moves
  *   src/data/raw/items.json      — gen-5 items + PokeMMO-added items
- *   src/data/raw/abilities.json  — gen-5 abilities + PokeMMO-added abilities
+ *   src/data/raw/abilities.json  — abilities used by species (PokeMMO client +
+ *                                  formes) with modern ES names
  *   src/i18n/moves-es.json       — EN → ES move names (incl. star variants)
  *
  * Usage: npm run generate:data
@@ -60,8 +61,12 @@ const POKE_MMO_ITEMS = [
   'Loaded Dice', 'Luminous Moss', 'Punching Glove', 'Room Service', 'Safety Goggles',
   'Snowball', 'Throat Spray', 'Weakness Policy',
 ];
-// PokeMMO-added abilities (same source).
-const POKE_MMO_ABILITIES = ['Sharpness', 'Competitive', 'Neutralizing Gas'];
+// PokeMMO ability names that do not exist in modern Showdown; map to the
+// Showdown ability key that owns the equivalent ES translation.
+const POKEMMO_ABILITY_ALIASES = {
+  reactivegas: 'neutralizinggas', // ES: Gas Reactivo
+  snowplow: 'slushrush',          // ES: Quitanieves
+};
 
 // PokeMMO community names for Rotom appliances. Showdown uses the official
 // Spanish translations (Rotom Calor, Rotom Lavado, ...), but PokeMMO players
@@ -204,6 +209,23 @@ async function main() {
   const mmoSkills = JSON.parse(fs.readFileSync(path.join(SOURCE, 'pokemmo-skills.json'), 'utf8'));
   const mmoMoveEs = JSON.parse(fs.readFileSync(path.join(SOURCE, 'pokemmo-move-es.json'), 'utf8'));
 
+  // PokeMMO client species abilities, in slot order. The client repeats the
+  // first slot when a species has only one normal ability, so callers dedupe.
+  // Custom event/boss slots ("--", Config:/Task:/Startup:) are not playable.
+  const mmoAbilityByNum = new Map();
+  for (const m of mmoMonsters) {
+    if (m.id >= 1 && m.id <= 649) {
+      const names = (m.abilities ?? [])
+        .map((a) => a?.name)
+        .filter((n) => n && n !== '--' && !/^(Config|Task|Startup):/.test(n));
+      mmoAbilityByNum.set(m.id, names);
+    }
+  }
+
+  // Legacy 2013 Showdown ability names (Compoundeyes, Lightningrod) map to
+  // modern display names; custom PokeMMO names stay as the client spells them.
+  const canonicalAbilityName = (name) => curAbilities[toID(name)]?.name ?? name;
+
   // Client base-species entries (national 1..649) carry the full PokeMMO movepool
   // union across learn methods (level, egg, tutor, TM, event, evolve).
   const mmoLearnsetByNum = new Map();
@@ -277,7 +299,11 @@ async function main() {
   };
 
   const buildSpecies = (key, e) => {
-    const abilities = [...new Set(Object.values(e.abilities ?? {}))];
+    const mmoAbilities = !e.forme ? mmoAbilityByNum.get(e.num) : undefined;
+    const rawAbilities = mmoAbilities?.length
+      ? mmoAbilities
+      : Object.values(e.abilities ?? {});
+    const abilities = [...new Set(rawAbilities.map(canonicalAbilityName))];
     abilities.forEach((a) => abilityNamesUsed.add(a));
 
     const startKeys = [key];
@@ -466,40 +492,31 @@ async function main() {
   }
 
   // ── Abilities ──────────────────────────────────────────────────────────────
+  // Catalog is built from the canonical abilities used by species (PokeMMO
+  // client base species + battle formes), mapping legacy Showdown IDs to modern
+  // names and PokeMMO customs to the equivalent Showdown ES translation.
   const abilities = [];
-  const seenAbilityIds = new Set();
-  for (const [key, e] of Object.entries(abilitydex)) {
-    const name = e.name;
-    if (!name || !abilityNamesUsed.has(name) || seenAbilityIds.has(key)) continue;
-    seenAbilityIds.add(key);
-    const modernName = curAbilities[key]?.name ?? name;
-    const esName = esAbilities[key]?.name;
-    const desc = e.desc || e.shortDesc;
-    abilities.push({
-      name: modernName,
-      ...(esName && esName !== modernName ? { nameEs: esName } : {}),
-      ...(desc ? { description: desc } : {}),
-    });
-  }
-  for (const name of abilityNamesUsed) {
-    if (![...seenAbilityIds].some((k) => toID(abilitydex[k].name) === toID(name))) {
-      warn(`ability "${name}" used by species but not in abilitydex`);
-    }
-  }
-  for (const name of POKE_MMO_ABILITIES) {
-    const key = toID(name);
-    if (seenAbilityIds.has(key)) continue;
+  const seenAbilities = new Set();
+  for (const usedName of abilityNamesUsed) {
+    const key = toID(usedName);
+    if (seenAbilities.has(key)) continue;
     const modern = curAbilities[key];
-    if (!modern) {
-      warn(`PokeMMO ability "${name}" not found in modern data`);
+    const aliasKey = POKEMMO_ABILITY_ALIASES[key];
+    if (!modern && !aliasKey) {
+      warn(`ability "${usedName}" used by species but not in modern ability data`);
       continue;
     }
-    const esName = esAbilities[key]?.name;
+    seenAbilities.add(key);
+    const name = modern?.name ?? usedName;
+    const sourceKey = modern ? key : aliasKey;
+    const esName = esAbilities[sourceKey]?.name;
+    const oldEntry = abilitydex[key] ?? abilitydex[sourceKey];
+    const desc = oldEntry?.desc || oldEntry?.shortDesc;
     abilities.push({
-      name: modern.name,
-      ...(esName && esName !== modern.name ? { nameEs: esName } : {}),
+      name,
+      ...(esName && esName !== name ? { nameEs: esName } : {}),
+      ...(desc ? { description: desc } : {}),
     });
-    warn(`added PokeMMO ability "${modern.name}"`);
   }
   abilities.sort((a, b) => a.name.localeCompare(b.name));
 

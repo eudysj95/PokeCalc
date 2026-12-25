@@ -499,6 +499,7 @@ export default function StatInputs({
             value={ability}
             onChange={onAbilityChange}
             placeholder={UI.stats.abilityPlaceholder}
+            showAllOnFocus
           />
         </View>
       </View>

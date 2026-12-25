@@ -36,6 +36,8 @@ interface SearchPickerProps {
   onChange: (value: string) => void;
   /** Placeholder for the search input */
   placeholder: string;
+  /** Show all options on focus even with an empty query (small lists) */
+  showAllOnFocus?: boolean;
 }
 
 const MAX_RESULTS = 20;
@@ -54,6 +56,7 @@ export default function SearchPicker({
   value,
   onChange,
   placeholder,
+  showAllOnFocus = false,
 }: SearchPickerProps) {
   useOverlayRepaint();
   const [query, setQuery] = useState('');
@@ -86,10 +89,10 @@ export default function SearchPicker({
   const handleChangeText = useCallback(
     (text: string) => {
       setQuery(text);
-      if (text.length > 0) runSearch(text);
+      if (text.length > 0 || showAllOnFocus) runSearch(text);
       else setResults([]);
     },
-    [runSearch],
+    [runSearch, showAllOnFocus],
   );
 
   const handleSelect = useCallback(
@@ -125,8 +128,8 @@ export default function SearchPicker({
     clearBlurTimer();
     setIsFocused(true);
     onDropdownFocus();
-    if (query.length > 0) runSearch(query);
-  }, [query, runSearch, onDropdownFocus, clearBlurTimer]);
+    if (query.length > 0 || showAllOnFocus) runSearch(query);
+  }, [query, runSearch, showAllOnFocus, onDropdownFocus, clearBlurTimer]);
 
   const handleBlur = useCallback(() => {
     overlayInputFocused(false);
@@ -192,7 +195,8 @@ export default function SearchPicker({
             activeOpacity={0.7}
             onPress={() => {
               setQuery('');
-              setResults([]);
+              if (showAllOnFocus) runSearch('');
+              else setResults([]);
               pendingFocusRef.current = true;
               setIsFocused(true);
             }}

@@ -1187,7 +1187,7 @@
       "speed": 70
     },
     "abilities": [
-      "Compoundeyes",
+      "Compound Eyes",
       "Tinted Lens"
     ],
     "learnset": [
@@ -2341,7 +2341,7 @@
     "nfe": true,
     "abilities": [
       "Static",
-      "Lightningrod"
+      "Lightning Rod"
     ],
     "learnset": [
       3,
@@ -2475,7 +2475,7 @@
     },
     "abilities": [
       "Static",
-      "Lightningrod"
+      "Lightning Rod"
     ],
     "learnset": [
       3,
@@ -4136,6 +4136,7 @@
     "nfe": true,
     "abilities": [
       "Cute Charm",
+      "Competitive",
       "Friend Guard"
     ],
     "learnset": [
@@ -4301,6 +4302,7 @@
     },
     "abilities": [
       "Cute Charm",
+      "Competitive",
       "Frisk"
     ],
     "learnset": [
@@ -5174,7 +5176,7 @@
     },
     "nfe": true,
     "abilities": [
-      "Compoundeyes",
+      "Compound Eyes",
       "Tinted Lens",
       "Run Away"
     ],
@@ -10416,7 +10418,7 @@
       "speed": 110
     },
     "abilities": [
-      "Levitate"
+      "Cursed Body"
     ],
     "learnset": [
       5,
@@ -11545,7 +11547,7 @@
     "nfe": true,
     "abilities": [
       "Rock Head",
-      "Lightningrod",
+      "Lightning Rod",
       "Battle Armor"
     ],
     "learnset": [
@@ -11660,7 +11662,7 @@
     },
     "abilities": [
       "Rock Head",
-      "Lightningrod",
+      "Lightning Rod",
       "Battle Armor"
     ],
     "learnset": [
@@ -12157,7 +12159,9 @@
     },
     "nfe": true,
     "abilities": [
-      "Levitate"
+      "Levitate",
+      "Reactive Gas",
+      "Stench"
     ],
     "learnset": [
       29,
@@ -12251,7 +12255,9 @@
       "speed": 60
     },
     "abilities": [
-      "Levitate"
+      "Levitate",
+      "Reactive Gas",
+      "Stench"
     ],
     "learnset": [
       29,
@@ -12351,7 +12357,7 @@
     },
     "nfe": true,
     "abilities": [
-      "Lightningrod",
+      "Lightning Rod",
       "Rock Head",
       "Reckless"
     ],
@@ -12474,7 +12480,7 @@
     },
     "nfe": true,
     "abilities": [
-      "Lightningrod",
+      "Lightning Rod",
       "Rock Head",
       "Reckless"
     ],
@@ -13210,7 +13216,7 @@
     "abilities": [
       "Swift Swim",
       "Water Veil",
-      "Lightningrod"
+      "Lightning Rod"
     ],
     "learnset": [
       14,
@@ -13302,7 +13308,7 @@
     "abilities": [
       "Swift Swim",
       "Water Veil",
-      "Lightningrod"
+      "Lightning Rod"
     ],
     "learnset": [
       14,
@@ -16138,7 +16144,7 @@
     },
     "abilities": [
       "Pressure",
-      "Lightningrod"
+      "Static"
     ],
     "learnset": [
       13,
@@ -19360,7 +19366,7 @@
     "nfe": true,
     "abilities": [
       "Static",
-      "Lightningrod"
+      "Lightning Rod"
     ],
     "learnset": [
       3,
@@ -19602,6 +19608,7 @@
     "nfe": true,
     "abilities": [
       "Cute Charm",
+      "Competitive",
       "Friend Guard"
     ],
     "learnset": [
@@ -21693,7 +21700,7 @@
     "nfe": true,
     "abilities": [
       "Speed Boost",
-      "Compoundeyes",
+      "Compound Eyes",
       "Frisk"
     ],
     "learnset": [
@@ -27127,7 +27134,7 @@
     },
     "abilities": [
       "Pressure",
-      "Volt Absorb"
+      "Inner Focus"
     ],
     "learnset": [
       15,
@@ -27225,7 +27232,7 @@
     },
     "abilities": [
       "Pressure",
-      "Flash Fire"
+      "Inner Focus"
     ],
     "learnset": [
       15,
@@ -27323,7 +27330,7 @@
     },
     "abilities": [
       "Pressure",
-      "Water Absorb"
+      "Inner Focus"
     ],
     "learnset": [
       15,
@@ -28496,8 +28503,7 @@
     },
     "nfe": true,
     "abilities": [
-      "Blaze",
-      "Speed Boost"
+      "Blaze"
     ],
     "learnset": [
       5,
@@ -28598,8 +28604,7 @@
     },
     "nfe": true,
     "abilities": [
-      "Blaze",
-      "Speed Boost"
+      "Blaze"
     ],
     "learnset": [
       4,
@@ -28720,8 +28725,7 @@
       "speed": 80
     },
     "abilities": [
-      "Blaze",
-      "Speed Boost"
+      "Blaze"
     ],
     "learnset": [
       4,
@@ -29793,7 +29797,7 @@
     },
     "abilities": [
       "Shield Dust",
-      "Compoundeyes"
+      "Compound Eyes"
     ],
     "learnset": [
       16,
@@ -30419,7 +30423,7 @@
     },
     "abilities": [
       "Chlorophyll",
-      "Early Bird",
+      "Wind Rider",
       "Pickpocket"
     ],
     "learnset": [
@@ -30736,6 +30740,7 @@
     "nfe": true,
     "abilities": [
       "Keen Eye",
+      "Hydration",
       "Rain Dish"
     ],
     "learnset": [
@@ -30830,6 +30835,7 @@
     },
     "abilities": [
       "Keen Eye",
+      "Drizzle",
       "Rain Dish"
     ],
     "learnset": [
@@ -32089,7 +32095,7 @@
     },
     "nfe": true,
     "abilities": [
-      "Compoundeyes",
+      "Compound Eyes",
       "Run Away"
     ],
     "learnset": [
@@ -34176,7 +34182,7 @@
     "nfe": true,
     "abilities": [
       "Static",
-      "Lightningrod",
+      "Lightning Rod",
       "Minus"
     ],
     "learnset": [
@@ -34260,7 +34266,7 @@
     },
     "abilities": [
       "Static",
-      "Lightningrod",
+      "Lightning Rod",
       "Minus"
     ],
     "learnset": [
@@ -34351,7 +34357,8 @@
       "speed": 95
     },
     "abilities": [
-      "Plus"
+      "Plus",
+      "Lightning Rod"
     ],
     "learnset": [
       5,
@@ -34449,7 +34456,8 @@
       "speed": 95
     },
     "abilities": [
-      "Minus"
+      "Minus",
+      "Volt Absorb"
     ],
     "learnset": [
       5,
@@ -35653,6 +35661,7 @@
     },
     "abilities": [
       "White Smoke",
+      "Drought",
       "Shell Armor"
     ],
     "learnset": [
@@ -38370,6 +38379,7 @@
     "nfe": true,
     "abilities": [
       "Swift Swim",
+      "Oblivious",
       "Adaptability"
     ],
     "learnset": [
@@ -38440,6 +38450,7 @@
     },
     "abilities": [
       "Marvel Scale",
+      "Competitive",
       "Cute Charm"
     ],
     "learnset": [
@@ -38626,7 +38637,8 @@
       "speed": 40
     },
     "abilities": [
-      "Color Change"
+      "Color Change",
+      "Protean"
     ],
     "learnset": [
       5,
@@ -38985,7 +38997,8 @@
     },
     "nfe": true,
     "abilities": [
-      "Levitate"
+      "Levitate",
+      "Frisk"
     ],
     "learnset": [
       29,
@@ -39083,7 +39096,8 @@
     },
     "nfe": true,
     "abilities": [
-      "Pressure"
+      "Pressure",
+      "Frisk"
     ],
     "learnset": [
       5,
@@ -42860,7 +42874,7 @@
     "nfe": true,
     "abilities": [
       "Torrent",
-      "Defiant"
+      "Competitive"
     ],
     "learnset": [
       1,
@@ -42961,7 +42975,7 @@
     "nfe": true,
     "abilities": [
       "Torrent",
-      "Defiant"
+      "Competitive"
     ],
     "learnset": [
       1,
@@ -43067,7 +43081,7 @@
     },
     "abilities": [
       "Torrent",
-      "Defiant"
+      "Competitive"
     ],
     "learnset": [
       1,
@@ -43197,7 +43211,8 @@
     },
     "nfe": true,
     "abilities": [
-      "Keen Eye"
+      "Keen Eye",
+      "Reckless"
     ],
     "learnset": [
       16,
@@ -49994,7 +50009,7 @@
       "speed": 40
     },
     "abilities": [
-      "Lightningrod",
+      "Lightning Rod",
       "Solid Rock",
       "Reckless"
     ],
@@ -51352,6 +51367,7 @@
     },
     "abilities": [
       "Steadfast",
+      "Sharpness",
       "Justified"
     ],
     "learnset": [
@@ -51625,7 +51641,8 @@
       "speed": 45
     },
     "abilities": [
-      "Pressure"
+      "Pressure",
+      "Frisk"
     ],
     "learnset": [
       5,
@@ -56153,7 +56170,7 @@
     },
     "nfe": true,
     "abilities": [
-      "Lightningrod",
+      "Lightning Rod",
       "Motor Drive",
       "Sap Sipper"
     ],
@@ -56233,7 +56250,7 @@
       "speed": 116
     },
     "abilities": [
-      "Lightningrod",
+      "Lightning Rod",
       "Motor Drive",
       "Sap Sipper"
     ],
@@ -56322,6 +56339,7 @@
     "nfe": true,
     "abilities": [
       "Sturdy",
+      "Weak Armor",
       "Sand Force"
     ],
     "learnset": [
@@ -56392,6 +56410,7 @@
     "nfe": true,
     "abilities": [
       "Sturdy",
+      "Weak Armor",
       "Sand Force"
     ],
     "learnset": [
@@ -56462,6 +56481,7 @@
     },
     "abilities": [
       "Sturdy",
+      "Sand Stream",
       "Sand Force"
     ],
     "learnset": [
@@ -58061,7 +58081,7 @@
     "abilities": [
       "Poison Point",
       "Swarm",
-      "Quick Feet"
+      "Speed Boost"
     ],
     "learnset": [
       36,
@@ -58134,7 +58154,7 @@
     "abilities": [
       "Poison Point",
       "Swarm",
-      "Quick Feet"
+      "Speed Boost"
     ],
     "learnset": [
       36,
@@ -58206,7 +58226,7 @@
     "abilities": [
       "Poison Point",
       "Swarm",
-      "Quick Feet"
+      "Speed Boost"
     ],
     "learnset": [
       14,
@@ -60979,6 +60999,7 @@
     "nfe": true,
     "abilities": [
       "Frisk",
+      "Competitive",
       "Shadow Tag"
     ],
     "learnset": [
@@ -61084,6 +61105,7 @@
     "nfe": true,
     "abilities": [
       "Frisk",
+      "Competitive",
       "Shadow Tag"
     ],
     "learnset": [
@@ -61189,6 +61211,7 @@
     },
     "abilities": [
       "Frisk",
+      "Competitive",
       "Shadow Tag"
     ],
     "learnset": [
@@ -61769,6 +61792,7 @@
     "nfe": true,
     "abilities": [
       "Ice Body",
+      "Snow Cloak",
       "Weak Armor"
     ],
     "learnset": [
@@ -61842,6 +61866,7 @@
     "nfe": true,
     "abilities": [
       "Ice Body",
+      "Snow Cloak",
       "Weak Armor"
     ],
     "learnset": [
@@ -61914,6 +61939,7 @@
     },
     "abilities": [
       "Ice Body",
+      "Snow Warning",
       "Weak Armor"
     ],
     "learnset": [
@@ -62855,7 +62881,7 @@
     },
     "nfe": true,
     "abilities": [
-      "Compoundeyes",
+      "Compound Eyes",
       "Unnerve",
       "Swarm"
     ],
@@ -62939,7 +62965,7 @@
       "speed": 108
     },
     "abilities": [
-      "Compoundeyes",
+      "Compound Eyes",
       "Unnerve",
       "Swarm"
     ],
@@ -63105,7 +63131,8 @@
       "speed": 20
     },
     "abilities": [
-      "Iron Barbs"
+      "Iron Barbs",
+      "Anticipation"
     ],
     "learnset": [
       14,
@@ -63846,7 +63873,7 @@
     "abilities": [
       "Flash Fire",
       "Flame Body",
-      "Shadow Tag"
+      "Infiltrator"
     ],
     "learnset": [
       51,
@@ -63938,7 +63965,7 @@
     "abilities": [
       "Flash Fire",
       "Flame Body",
-      "Shadow Tag"
+      "Infiltrator"
     ],
     "learnset": [
       51,
@@ -64030,7 +64057,7 @@
     "abilities": [
       "Flash Fire",
       "Flame Body",
-      "Shadow Tag"
+      "Infiltrator"
     ],
     "learnset": [
       51,
@@ -64416,6 +64443,7 @@
     "nfe": true,
     "abilities": [
       "Snow Cloak",
+      "Snow Plow",
       "Rattled"
     ],
     "learnset": [
@@ -64510,6 +64538,7 @@
     },
     "abilities": [
       "Snow Cloak",
+      "Snow Plow",
       "Swift Swim"
     ],
     "learnset": [

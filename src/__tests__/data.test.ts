@@ -1,7 +1,7 @@
 // PokeCalc — Dataset tests: PokeMMO-accurate data layer
 // Source of truth: Showdown BW2 (2013) + PokeMMO-Showdown damage calc patches.
 
-import { searchPokemon, lookupPokemon, lookupPokemonByName, getPokemonCount } from '../data/pokemon';
+import { searchPokemon, lookupPokemon, lookupPokemonByName, getPokemonCount, getAllPokemon } from '../data/pokemon';
 import { searchMoves, lookupMove, lookupMoveByName, getMoveCount, hasStarVariant, getStarMoves } from '../data/moves';
 import { searchItems, lookupItemByName, getAllItems, getItemCount } from '../data/items';
 import { searchAbilities, lookupAbilityByName, getAllAbilities, getAbilityCount } from '../data/abilities';
@@ -44,6 +44,26 @@ describe('Species dataset', () => {
   it('has abilities on every species', () => {
     const garchomp = lookupPokemonByName('Garchomp');
     expect(garchomp!.abilities).toEqual(['Sand Veil', 'Rough Skin']);
+  });
+
+  it('uses PokeMMO species abilities (Pelipper and Wingull)', () => {
+    expect(lookupPokemonByName('Pelipper')!.abilities).toEqual(['Keen Eye', 'Drizzle', 'Rain Dish']);
+    expect(lookupPokemonByName('Wingull')!.abilities).toEqual(['Keen Eye', 'Hydration', 'Rain Dish']);
+    expect(lookupAbilityByName('Drizzle')!.nameEs).toBe('Llovizna');
+  });
+
+  it('normalizes legacy ability names to modern display names', () => {
+    expect(lookupPokemonByName('Butterfree')!.abilities).toEqual(['Compound Eyes', 'Tinted Lens']);
+    expect(lookupPokemonByName('Pikachu')!.abilities).toEqual(['Static', 'Lightning Rod']);
+  });
+
+  it('exposes every species ability in the ability catalog', () => {
+    for (const pokemon of getAllPokemon()) {
+      expect(pokemon.abilities.length).toBeGreaterThan(0);
+      for (const name of pokemon.abilities) {
+        expect(lookupAbilityByName(name)).toBeDefined();
+      }
+    }
   });
 
   it('includes PokeMMO battle formes (Rotom-Wash)', () => {
@@ -242,7 +262,22 @@ describe('Ability dataset', () => {
   it('has PokeMMO-added abilities', () => {
     expect(lookupAbilityByName('Sharpness')).toBeDefined();
     expect(lookupAbilityByName('Competitive')).toBeDefined();
-    expect(lookupAbilityByName('Neutralizing Gas')).toBeDefined();
+    expect(lookupAbilityByName('Reactive Gas')).toBeDefined();
+    expect(lookupAbilityByName('Snow Plow')).toBeDefined();
+    expect(lookupAbilityByName('Protean')).toBeDefined();
+    expect(lookupAbilityByName('Wind Rider')).toBeDefined();
+  });
+
+  it('has correct Spanish names for PokeMMO abilities', () => {
+    expect(lookupAbilityByName('Drizzle')!.nameEs).toBe('Llovizna');
+    expect(lookupAbilityByName('Compound Eyes')!.nameEs).toBe('Ojo Compuesto');
+    expect(lookupAbilityByName('Lightning Rod')!.nameEs).toBe('Pararrayos');
+    expect(lookupAbilityByName('Sharpness')!.nameEs).toBe('Cortante');
+    expect(lookupAbilityByName('Competitive')!.nameEs).toBe('Tenacidad');
+    expect(lookupAbilityByName('Reactive Gas')!.nameEs).toBe('Gas Reactivo');
+    expect(lookupAbilityByName('Snow Plow')!.nameEs).toBe('Quitanieves');
+    expect(lookupAbilityByName('Protean')!.nameEs).toBe('Mutatipo');
+    expect(lookupAbilityByName('Wind Rider')!.nameEs).toBe('Surcavientos');
   });
 
   it('has modern display names', () => {

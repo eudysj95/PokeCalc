@@ -414,10 +414,6 @@
     "description": "When this Pokemon switches out of battle, it is cured of poison (including Toxic), paralysis, burn, freeze and sleep (including self-induced Rest)."
   },
   {
-    "name": "Neutralizing Gas",
-    "nameEs": "Gas Reactivo"
-  },
-  {
     "name": "No Guard",
     "nameEs": "Indefenso",
     "description": "Every attack used by or against this Pokemon will always hit."
@@ -488,6 +484,10 @@
     "description": "When an opponent uses a move that affects this Pokemon, an additional PP is required for the opponent to use that move."
   },
   {
+    "name": "Protean",
+    "nameEs": "Mutatipo"
+  },
+  {
     "name": "Pure Power",
     "nameEs": "Energía Pura",
     "description": "This Pokemon's Attack stat is doubled. Therefore, if this Pokemon's Attack stat on the status screen is 200, it effectively has an Attack stat of 400; which is then subject to the full range of stat boosts and reductions."
@@ -506,6 +506,10 @@
     "name": "Rattled",
     "nameEs": "Cobardía",
     "description": "Raises the user's Speed one stage when hit by a Dark-, Bug-, or Ghost-type move."
+  },
+  {
+    "name": "Reactive Gas",
+    "nameEs": "Gas Reactivo"
   },
   {
     "name": "Reckless",
@@ -624,6 +628,10 @@
     "name": "Snow Cloak",
     "nameEs": "Manto Níveo",
     "description": "If active while Hail is in effect, this Pokemon's Evasion receives a 20% boost; if this Pokemon has a typing that would normally take damage from Hail, this Pokemon is also immune to Hail's damage."
+  },
+  {
+    "name": "Snow Plow",
+    "nameEs": "Quitanieves"
   },
   {
     "name": "Snow Warning",
@@ -814,6 +822,10 @@
     "name": "White Smoke",
     "nameEs": "Humo Blanco",
     "description": "Opponents cannot reduce this Pokemon's stats; they can, however, modify stat changes with Power Swap, Guard Swap and Heart Swap and inflict stat boosts with Swagger and Flatter. This ability does not prevent self-inflicted stat reductions. [Field Effect] If this Pokemon is in the lead spot, the rate of wild Pokemon battles decreases by 50%."
+  },
+  {
+    "name": "Wind Rider",
+    "nameEs": "Surcavientos"
   },
   {
     "name": "Wonder Guard",
