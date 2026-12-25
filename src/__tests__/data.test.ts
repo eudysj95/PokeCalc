@@ -142,6 +142,25 @@ describe('Move dataset', () => {
     expect(searchMoves('earthquake').some((m) => m.name === 'Earthquake')).toBe(true);
   });
 
+  it('uses PokeMMO Spanish move names', () => {
+    // PokeMMO keeps the older Gen 5 Spanish names (abbreviated in places),
+    // not the modern official ones from Showdown's ES strings.
+    expect(MOVES_ES['Soft-Boiled']).toBe('Amortiguador');
+    expect(MOVES_ES['Swift']).toBe('Rapidez');
+    expect(searchMoves('amortiguador').some((m) => m.name === 'Soft-Boiled')).toBe(true);
+  });
+
+  it('uses PokeMMO client learnsets (Milotic Calm Mind / Muddy Water)', () => {
+    const milotic = lookupPokemonByName('Milotic')!;
+    const calmMind = lookupMoveByName('Calm Mind')!;
+    const muddyWater = lookupMoveByName('Muddy Water')!;
+    expect(milotic.learnset).toContain(calmMind.id);
+    expect(milotic.learnset).toContain(muddyWater.id);
+    // Both are offered when searching the picker by their PokeMMO ES names
+    expect(searchMoves('paz mental', new Set(milotic.learnset)).some((m) => m.name === 'Calm Mind')).toBe(true);
+    expect(searchMoves('agua lodosa', new Set(milotic.learnset)).some((m) => m.name === 'Muddy Water')).toBe(true);
+  });
+
   it('inherits pre-evolution egg moves (Ferrothorn/Leech Seed)', () => {
     // Regression: the BW2 dump lists egg moves only on the base stage, so
     // evolved forms used to lose them (Ferrothorn had zero egg entries).

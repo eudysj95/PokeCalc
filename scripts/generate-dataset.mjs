@@ -12,6 +12,12 @@
  *                     mmoshowdown-damage-calc): POKEMMO_PATCH + POKEMMO_SPECIES_PATCH
  *                     with PokeMMO's verified move powers and base-stat changes,
  *                     plus its PokeMMO-legal item/ability additions.
+ *   pokemmo-monsters.json / pokemmo-skills.json — PokeMMO client export
+ *                     (github.com/Team-Porygon-PokeMMO/PokeMMO-Data): source of
+ *                     species learnsets and PokeMMO move list/names.
+ *   pokemmo-move-es.json — PokeMMO Spanish move names (Gen 5-era official
+ *                     names, e.g. Amortiguador), from
+ *                     github.com/F-l-a/Alphapedia-translations.
  *
  * Outputs:
  *   src/data/raw/monsters.json   — 649 species + 46 formes (PokeMMO stat patches,
@@ -40,6 +46,13 @@ const MMO_REPO = 'https://github.com/PokeMMO-Showdown/mmoshowdown-damage-calc.gi
 const OLD_FILES = ['moves', 'pokedex', 'abilities', 'items', 'learnsets'];
 const ES_FILES = ['moves', 'items', 'abilities', 'pokedex'];
 const CUR_FILES = ['moves', 'abilities', 'items'];
+// PokeMMO client exports (community: Team-Porygon-PokeMMO/PokeMMO-Data).
+// monsters.json carries the real PokeMMO learnsets (level/egg/tutor/TM/event)
+// and skills.json the PokeMMO move list (client-English names, e.g. Softboiled).
+const POKEMMO_DATA_BASE = 'https://raw.githubusercontent.com/Team-Porygon-PokeMMO/PokeMMO-Data/main';
+// PokeMMO Spanish move names (community translation map for PokeMMO tools).
+// PokeMMO keeps the older Gen 5 ES names, not Showdown's modern official ES.
+const POKEMMO_MOVE_ES_URL = 'https://raw.githubusercontent.com/F-l-a/Alphapedia-translations/main/es/move-es.json';
 
 // PokeMMO-added items (from the community calc's forum announcement).
 const POKE_MMO_ITEMS = [
@@ -81,6 +94,18 @@ async function ensureSources() {
       file: path.join(SOURCE, `cur-${f}.ts`),
       url: `${RAW_BASE}/master/data/${f}.ts`,
     })),
+    {
+      file: path.join(SOURCE, 'pokemmo-monsters.json'),
+      url: `${POKEMMO_DATA_BASE}/monsters.json`,
+    },
+    {
+      file: path.join(SOURCE, 'pokemmo-skills.json'),
+      url: `${POKEMMO_DATA_BASE}/skills.json`,
+    },
+    {
+      file: path.join(SOURCE, 'pokemmo-move-es.json'),
+      url: POKEMMO_MOVE_ES_URL,
+    },
   ];
   for (const { file, url } of downloads) {
     if (fs.existsSync(file)) continue;
@@ -174,6 +199,27 @@ async function main() {
   const curAbilities = loadTsExport('cur-abilities.ts', 'Abilities');
   const curItems = loadTsExport('cur-items.ts', 'Items');
 
+  // PokeMMO client exports: real PokeMMO learnsets + PokeMMO Spanish move names.
+  const mmoMonsters = JSON.parse(fs.readFileSync(path.join(SOURCE, 'pokemmo-monsters.json'), 'utf8'));
+  const mmoSkills = JSON.parse(fs.readFileSync(path.join(SOURCE, 'pokemmo-skills.json'), 'utf8'));
+  const mmoMoveEs = JSON.parse(fs.readFileSync(path.join(SOURCE, 'pokemmo-move-es.json'), 'utf8'));
+
+  // Client base-species entries (national 1..649) carry the full PokeMMO movepool
+  // union across learn methods (level, egg, tutor, TM, event, evolve).
+  const mmoLearnsetByNum = new Map();
+  for (const m of mmoMonsters) {
+    if (m.id >= 1 && m.id <= 649) {
+      mmoLearnsetByNum.set(m.id, new Set((m.moves ?? []).map((mv) => mv.id)));
+    }
+  }
+  // PokeMMO ES move name by move number: client skill id -> PokeMMO English
+  // name (e.g. Softboiled, Snowscape) -> community PokeMMO ES translation map.
+  const mmoMoveEsByNum = new Map();
+  for (const s of mmoSkills) {
+    const es = mmoMoveEs[s.name];
+    if (es) mmoMoveEsByNum.set(s.id, es);
+  }
+
   const mmoMovePatch = loadObjectConst(
     path.join('mmoshowdown', 'calc/src/data/moves.ts'), 'POKEMMO_PATCH');
   const mmoSpeciesPatch = loadObjectConst(
@@ -202,31 +248,32 @@ async function main() {
     Object.entries(mmoSpeciesPatch).map(([k, v]) => [toID(k), v]),
   );
 
-  // The BW2 dump lists egg/tutor/pre-evo-only moves solely on the
-  // base-stage species (Ferroseed has Leech Seed as 5E while Ferrothorn has
-  // zero egg entries; Charmander has 15 egg moves, Charizard none). An
-  // evolved Pokémon keeps those moves after hatching/evolving, so every
-  // species inherits the learnsets of its whole pre-evolution chain.
-  // Battle formes (Cherrim-Sunshine, Darmanitan-Zen) additionally union the
-  // learnset of their base species' line: the dump's forme `prevo` links can
-  // skip a stage (cherrimsunshine.prevo = cherubi, not cherrim).
+  // PokeMMO client movepools only list a species' own moves (Charmander has
+  // the egg moves, Charizard none), so every species still inherits the whole
+  // pre-evolution chain. Battle formes (Cherrim-Sunshine, Darmanitan-Zen)
+  // additionally union the base species' line: the pokedex `prevo` links can
+  // skip a stage (cherrimsunshine.prevo = cherubi, not cherrim). The 2013
+  // Showdown BW2 learnsets remain only as a fallback for unmapped species.
   const learnsetNumsFor = (startKeys) => {
-    const moveKeys = new Set();
+    const moveNums = new Set();
     const visited = new Set();
     const queue = [...startKeys];
     while (queue.length > 0) {
       const cur = queue.pop();
       if (!cur || visited.has(cur)) continue;
       visited.add(cur);
-      for (const moveKey of Object.keys(learnsets[cur]?.learnset ?? {})) moveKeys.add(moveKey);
+      const mmoNums = mmoLearnsetByNum.get(pokedex[cur]?.num);
+      if (mmoNums) {
+        for (const id of mmoNums) moveNums.add(id);
+      } else {
+        for (const moveKey of Object.keys(learnsets[cur]?.learnset ?? {})) {
+          const mv = movedex[moveKey];
+          if (mv && mv.num > 0) moveNums.add(mv.num);
+        }
+      }
       queue.push(pokedex[cur]?.prevo);
     }
-    const nums = new Set();
-    for (const moveKey of moveKeys) {
-      const mv = movedex[moveKey];
-      if (mv && mv.num > 0) nums.add(mv.num);
-    }
-    return [...nums].sort((a, b) => a - b);
+    return [...moveNums].sort((a, b) => a - b);
   };
 
   const buildSpecies = (key, e) => {
@@ -402,12 +449,16 @@ async function main() {
   moves.sort((a, b) => a.id - b.id || Number(!!b.isStar) - Number(!!a.isStar));
 
   // EN → ES move name dictionary (keyed by modern display names).
+  // PokeMMO's own Spanish names win; Showdown's modern ES strings are the
+  // fallback for moves PokeMMO does not ship (star variants, extras).
   const movesEs = {};
   for (const m of moves) {
     if (m.isStar) continue;
-    const esName = esMoves[toID(m.name)]?.name;
+    const esName = mmoMoveEsByNum.get(m.id) ?? esMoves[toID(m.name)]?.name;
     if (esName && esName !== m.name) movesEs[m.name] = esName;
-    else if (!esMoves[toID(m.name)]) warn(`no ES entry for move "${m.name}"`);
+    else if (!mmoMoveEsByNum.has(m.id) && !esMoves[toID(m.name)]) {
+      warn(`no ES entry for move "${m.name}"`);
+    }
   }
   for (const star of moves.filter((m) => m.isStar)) {
     const baseName = star.name.replace(' ★', '');
