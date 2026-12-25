@@ -31,6 +31,8 @@ interface MovePickerProps {
   placeholder?: string;
   /** When set, only these move IDs are offered (the attacker's learnset). */
   learnset?: ReadonlySet<number>;
+  /** Chosen Hidden Power type (PokeMMO: freely selectable). */
+  hiddenPowerType?: TypeName;
 }
 
 /** Map type names to display colors */
@@ -64,6 +66,7 @@ export default function MovePicker({
   onSelect,
   placeholder = UI.calculator.searchMove,
   learnset,
+  hiddenPowerType,
 }: MovePickerProps) {
   useOverlayRepaint();
   const [query, setQuery] = useState('');
@@ -142,29 +145,41 @@ export default function MovePicker({
     }, 150);
   }, [clearBlurTimer]);
 
+  // Hidden Power displays its chosen legal type instead of the base Normal.
+  const displayType = useCallback(
+    (move: MoveData): TypeName =>
+      move.name === 'Hidden Power' && hiddenPowerType && hiddenPowerType !== 'NORMAL'
+        ? hiddenPowerType
+        : move.type,
+    [hiddenPowerType],
+  );
+
   const showDropdown = isFocused && results.length > 0;
 
   const resultRows = useMemo(
     () =>
-      results.map((item) => (
-        <TouchableOpacity
-          key={item.isStar ? `star-${item.id}` : item.id.toString()}
-          style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
-          onPress={() => handleSelect(item)}
-          activeOpacity={0.6}
-        >
-          <View style={styles.resultRow}>
-            <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[item.type] }]}>
-              <Text style={styles.typeText}>{trType(item.type)}</Text>
+      results.map((item) => {
+        const type = displayType(item);
+        return (
+          <TouchableOpacity
+            key={item.isStar ? `star-${item.id}` : item.id.toString()}
+            style={[styles.resultItem, { borderBottomColor: colors.tabIconDefault + '30' }]}
+            onPress={() => handleSelect(item)}
+            activeOpacity={0.6}
+          >
+            <View style={styles.resultRow}>
+              <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[type] }]}>
+                <Text style={styles.typeText}>{trType(type)}</Text>
+              </View>
+              <Text style={[styles.resultName, { color: colors.text }]}>{trMove(item.name)}</Text>
             </View>
-            <Text style={[styles.resultName, { color: colors.text }]}>{trMove(item.name)}</Text>
-          </View>
-          <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
-            {item.basePower} BP · {trCategory(item.category)}
-          </Text>
-        </TouchableOpacity>
-      )),
-    [results, colors, handleSelect],
+            <Text style={[styles.resultMeta, { color: colors.tabIconDefault }]}>
+              {item.basePower} BP · {trCategory(item.category)}
+            </Text>
+          </TouchableOpacity>
+        );
+      }),
+    [results, colors, handleSelect, displayType],
   );
 
   return (
@@ -174,7 +189,10 @@ export default function MovePicker({
         <TouchableOpacity
           style={[
             styles.selectedBadge,
-            { backgroundColor: TYPE_COLORS[effectiveMove.type] + '20', borderColor: TYPE_COLORS[effectiveMove.type] },
+            {
+              backgroundColor: TYPE_COLORS[displayType(effectiveMove)] + '20',
+              borderColor: TYPE_COLORS[displayType(effectiveMove)],
+            },
           ]}
           onPress={() => {
             setQuery('');
@@ -185,8 +203,10 @@ export default function MovePicker({
           activeOpacity={0.7}
         >
           <View style={styles.selectedRow}>
-            <View style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[effectiveMove.type] }]}>
-              <Text style={styles.typeText}>{trType(effectiveMove.type)}</Text>
+            <View
+              style={[styles.typeBadge, { backgroundColor: TYPE_COLORS[displayType(effectiveMove)] }]}
+            >
+              <Text style={styles.typeText}>{trType(displayType(effectiveMove))}</Text>
             </View>
             <Text style={[styles.selectedName, { color: colors.text }]}>
               {trMove(effectiveMove.name)}

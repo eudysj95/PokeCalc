@@ -11,7 +11,6 @@ import {
   PokemonInput,
   NatureName,
   StatName,
-  TYPE_NAMES,
   TypeName,
   Weather,
 } from '../engine/types';
@@ -21,21 +20,20 @@ import { calcStat } from '../engine/formulas';
 import { calculate } from '../engine';
 import PokemonSelector from './PokemonSelector';
 import MovePicker from './MovePicker';
+import HiddenPowerTypePicker from './HiddenPowerTypePicker';
 import StatInputs from './StatInputs';
 import DamageResultDisplay from './DamageResult';
 import TeamPickerModal from './teams/TeamPickerModal';
 import TeamSwitcherModal from './teams/TeamSwitcherModal';
 import TeamIconRow from './teams/TeamIconRow';
 import { useActiveTeam } from './teams/useActiveTeam';
-import { trMove, trType, UI } from '../i18n/es';
+import { trMove, UI } from '../i18n/es';
 import { useIsOverlay } from '../overlay/OverlayContext';
 import { useOverlayRepaint } from '../overlay/useOverlayRepaint';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 
 // Hidden Power can be any type except Normal (PokeMMO: chosen freely, 60 BP)
-const HIDDEN_POWER_TYPES: TypeName[] = TYPE_NAMES.filter((t) => t !== 'NORMAL');
-
 const WEATHER_OPTIONS: { key: string; label: string }[] = [
   { key: 'none', label: UI.field.none },
   { key: 'rain', label: UI.field.rain },
@@ -433,22 +431,16 @@ function CalculatorPanel({ onSelectionChange }: CalculatorPanelProps) {
         <MovePicker
           selectedId={state.move.moveId}
           isStar={state.move.isStar ?? false}
+          hiddenPowerType={state.move.hiddenPowerType}
           onSelect={handleMoveSelect}
           placeholder={UI.calculator.searchMove}
           learnset={teamMoveSet ?? attackerLearnset}
         />
         {isHiddenPower && (
-          <View style={styles.chipGroup}>
-            <Text style={[styles.chipGroupLabel, { color: colors.tabIconDefault }]}>
-              {UI.calculator.hiddenPowerType}
-            </Text>
-            <ChipRow
-              options={HIDDEN_POWER_TYPES.map((t) => ({ key: t, label: trType(t) }))}
-              isActive={(key) => state.move.hiddenPowerType === key}
-              onPress={(key) => setMove({ hiddenPowerType: key as TypeName })}
-              colors={colors}
-            />
-          </View>
+          <HiddenPowerTypePicker
+            value={state.move.hiddenPowerType}
+            onChange={(type: TypeName) => setMove({ hiddenPowerType: type })}
+          />
         )}
       </View>
 

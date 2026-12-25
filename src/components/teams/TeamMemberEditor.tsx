@@ -13,12 +13,14 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import type { NatureName, StatName, PokemonInput, MoveInput } from '../../engine/types';
+import type { NatureName, StatName, PokemonInput, MoveInput, TypeName } from '../../engine/types';
 import { lookupPokemon } from '../../data/pokemon';
+import { lookupMove } from '../../data/moves';
 import { MAX_TEAM_MOVES, saveTeamMember, type TeamMember } from '../../storage/teams';
 import PokemonSelector from '../PokemonSelector';
 import StatInputs from '../StatInputs';
 import MovePicker from '../MovePicker';
+import HiddenPowerTypePicker from '../HiddenPowerTypePicker';
 import { UI } from '../../i18n/es';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
@@ -123,6 +125,14 @@ export default function TeamMemberEditor({
     });
   }, []);
 
+  const handleHiddenPowerTypeChange = useCallback((index: number, type: TypeName) => {
+    setState((prev) => {
+      const moves = [...prev.moves];
+      moves[index] = { ...moves[index], hiddenPowerType: type };
+      return { ...prev, moves };
+    });
+  }, []);
+
   const handleSave = useCallback(() => {
     if (state.speciesId === 0) return;
     const pokemon: PokemonInput = {
@@ -205,7 +215,10 @@ export default function TeamMemberEditor({
                 <Text style={[styles.movesTitle, { color: colors.text }]}>
                   {UI.teams.movesSection}
                 </Text>
-                {state.moves.map((move, index) => (
+                {state.moves.map((move, index) => {
+                  const moveData = move.moveId > 0 ? lookupMove(move.moveId) : undefined;
+                  const isHiddenPower = moveData?.name === 'Hidden Power';
+                  return (
                   <View key={index} style={styles.moveRow}>
                     <View style={styles.movePicker}>
                       <Text style={[styles.moveSlotLabel, { color: colors.tabIconDefault }]}>
@@ -214,10 +227,17 @@ export default function TeamMemberEditor({
                       <MovePicker
                         selectedId={move.moveId}
                         isStar={move.isStar ?? false}
+                        hiddenPowerType={move.hiddenPowerType}
                         onSelect={(picked) => handleMoveSelect(index, picked.id)}
                         placeholder={UI.calculator.searchMove}
                         learnset={learnset}
                       />
+                      {isHiddenPower && (
+                        <HiddenPowerTypePicker
+                          value={move.hiddenPowerType}
+                          onChange={(type) => handleHiddenPowerTypeChange(index, type)}
+                        />
+                      )}
                     </View>
                     {move.moveId > 0 && (
                       <TouchableOpacity
@@ -230,7 +250,8 @@ export default function TeamMemberEditor({
                       </TouchableOpacity>
                     )}
                   </View>
-                ))}
+                  );
+                })}
               </View>
             </>
           )}
