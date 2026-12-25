@@ -58,6 +58,25 @@ function normalizeNature(raw: string): NatureName {
   return 'hardy'; // fallback to neutral
 }
 
+// ── Species header normalization ──────────────────────────────────────────
+
+/**
+ * Extract the species name from a PokePaste/Showdown header:
+ *   "Garchomp" / "Garchomp (M)" / "Nickname (Garchomp)" /
+ *   "Nickname (Garchomp) (F)".
+ */
+function extractSpeciesName(header: string): string {
+  let name = header.trim();
+  // Strip a trailing gender marker used by Showdown/PokePaste.
+  name = name.replace(/\s*\((?:M|F)\)\s*$/i, '').trim();
+  // "Nickname (Species)" carries the species inside the parentheses.
+  const nicknameMatch = name.match(/^.+?\s*\(([^()]+)\)$/);
+  if (nicknameMatch) {
+    name = nicknameMatch[1].trim();
+  }
+  return name;
+}
+
 // ── EV parsing ────────────────────────────────────────────────────────────
 
 function parseEVs(evsStr: string): Partial<Record<StatName, number>> {
@@ -177,10 +196,10 @@ export function parseSmogonPaste(text: string): ParsedSet {
         // Try as species + item
         const atMatch = line.match(/^(.+?)\s*@\s*(.+)$/);
         if (atMatch) {
-          speciesName = atMatch[1].trim();
+          speciesName = extractSpeciesName(atMatch[1]);
           itemName = atMatch[2].trim();
         } else if (!line.endsWith('Nature')) {
-          speciesName = line.trim();
+          speciesName = extractSpeciesName(line);
         }
       }
     }
