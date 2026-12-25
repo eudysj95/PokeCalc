@@ -13,7 +13,7 @@
 //   - Move3
 //   - Move4
 
-import { PokemonInput, MoveInput, StatName, NatureName, DEFAULT_FIELD } from '../engine/types';
+import { PokemonInput, MoveInput, StatName, NatureName, TypeName, TYPE_NAMES, DEFAULT_FIELD } from '../engine/types';
 import { lookupPokemonByName, searchPokemon } from '../data/pokemon';
 import { lookupMoveByName, lookupMove, searchMoves } from '../data/moves';
 import type { MoveData } from '../engine/types';
@@ -124,9 +124,28 @@ function parseIVs(ivsStr: string): Partial<Record<StatName, number>> {
 
 // ── Move resolution ───────────────────────────────────────────────────────
 
+// PokeMMO is gen 5: 17 types, Normal is not a selectable Hidden Power type.
+const HIDDEN_POWER_TYPES = new Set<string>(TYPE_NAMES.filter((t) => t !== 'NORMAL'));
+
+/**
+ * Extract the type from a Showdown Hidden Power variant name:
+ * "Hidden Power [Ice]" (gen 6+), "Hidden Power (Ice)" or "Hidden Power Ice".
+ * Returns null when the name is not a typed Hidden Power or the type is not
+ * a legal PokeMMO Hidden Power type.
+ */
+function extractHiddenPowerType(name: string): TypeName | null {
+  const match = name.match(
+    /^hidden power(?:\s*\[\s*([a-z]+)\s*\]|\s*\(\s*([a-z]+)\s*\)|\s+([a-z]+))$/i,
+  );
+  if (!match) return null;
+  const typeRaw = (match[1] ?? match[2] ?? match[3] ?? '').toUpperCase();
+  return HIDDEN_POWER_TYPES.has(typeRaw) ? (typeRaw as TypeName) : null;
+}
+
 /**
  * Resolve a move name to a MoveInput.
- * Handles star moves marked with ★ or " (star)" suffix.
+ * Handles star moves marked with ★ or " (star)" suffix and Showdown Hidden
+ * Power type variants ("Hidden Power [Ice]").
  */
 function resolveMove(name: string): { input: MoveInput; resolved: boolean } {
   const trimmed = name.trim();
@@ -143,6 +162,20 @@ function resolveMove(name: string): { input: MoveInput; resolved: boolean } {
   if (move) {
     return {
       input: { moveId: move.id, isStar: isStar || undefined },
+      resolved: true,
+    };
+  }
+
+  // Showdown Hidden Power variants map to one move plus a chosen type.
+  const hiddenPowerType = extractHiddenPowerType(baseName);
+  const hiddenPower = hiddenPowerType ? lookupMoveByName('Hidden Power') : undefined;
+  if (hiddenPowerType && hiddenPower) {
+    return {
+      input: {
+        moveId: hiddenPower.id,
+        isStar: isStar || undefined,
+        hiddenPowerType,
+      },
       resolved: true,
     };
   }

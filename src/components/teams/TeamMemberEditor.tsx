@@ -41,7 +41,14 @@ interface EditorState {
   ivs: Partial<Record<StatName, number>>;
   item: string;
   ability: string;
-  moves: number[];
+  /** Four move slots; moveId 0 marks an empty slot. Keeps each move's
+   *  battle-time flags (star move, Hidden Power chosen type) while editing. */
+  moves: MoveInput[];
+}
+
+/** Four empty move slots. */
+function emptyMoveSlots(): MoveInput[] {
+  return Array.from({ length: MAX_TEAM_MOVES }, () => ({ moveId: 0 }));
 }
 
 const EMPTY_STATE: EditorState = {
@@ -52,13 +59,13 @@ const EMPTY_STATE: EditorState = {
   ivs: {},
   item: '',
   ability: '',
-  moves: [0, 0, 0, 0],
+  moves: emptyMoveSlots(),
 };
 
 function toEditorState(member: TeamMember | null): EditorState {
-  if (!member) return { ...EMPTY_STATE, moves: [0, 0, 0, 0] };
-  const moves = [...member.moves.map((m) => m.moveId)];
-  while (moves.length < MAX_TEAM_MOVES) moves.push(0);
+  if (!member) return { ...EMPTY_STATE, moves: emptyMoveSlots() };
+  const moves = member.moves.map((m) => ({ ...m }));
+  while (moves.length < MAX_TEAM_MOVES) moves.push({ moveId: 0 });
   return {
     speciesId: member.pokemon.speciesId,
     level: member.pokemon.level,
@@ -100,14 +107,18 @@ export default function TeamMemberEditor({
       speciesId: pokemon.id,
       // Default to the species' first ability so no stale ability carries over.
       ability: pokemon.abilities[0] ?? '',
-      moves: [0, 0, 0, 0],
+      moves: emptyMoveSlots(),
     }));
   }, []);
 
   const handleMoveSelect = useCallback((index: number, moveId: number) => {
     setState((prev) => {
       const moves = [...prev.moves];
-      moves[index] = moveId;
+      // Re-selecting the same move keeps its flags; a different move drops
+      // flags that belonged to the old one.
+      if (moves[index].moveId !== moveId) {
+        moves[index] = { moveId };
+      }
       return { ...prev, moves };
     });
   }, []);
@@ -123,9 +134,7 @@ export default function TeamMemberEditor({
       ...(state.item ? { item: state.item } : {}),
       ...(state.ability ? { ability: state.ability } : {}),
     };
-    const moves: MoveInput[] = state.moves
-      .filter((id) => id > 0)
-      .map((moveId) => ({ moveId }));
+    const moves: MoveInput[] = state.moves.filter((move) => move.moveId > 0);
     saveTeamMember(teamId, slot, { pokemon, moves });
     onClose();
   }, [state, teamId, slot, onClose]);
@@ -196,21 +205,21 @@ export default function TeamMemberEditor({
                 <Text style={[styles.movesTitle, { color: colors.text }]}>
                   {UI.teams.movesSection}
                 </Text>
-                {state.moves.map((moveId, index) => (
+                {state.moves.map((move, index) => (
                   <View key={index} style={styles.moveRow}>
                     <View style={styles.movePicker}>
                       <Text style={[styles.moveSlotLabel, { color: colors.tabIconDefault }]}>
                         {UI.teams.moveSlot.replace('{n}', String(index + 1))}
                       </Text>
                       <MovePicker
-                        selectedId={moveId}
-                        isStar={false}
-                        onSelect={(move) => handleMoveSelect(index, move.id)}
+                        selectedId={move.moveId}
+                        isStar={move.isStar ?? false}
+                        onSelect={(picked) => handleMoveSelect(index, picked.id)}
                         placeholder={UI.calculator.searchMove}
                         learnset={learnset}
                       />
                     </View>
-                    {moveId > 0 && (
+                    {move.moveId > 0 && (
                       <TouchableOpacity
                         style={styles.clearMove}
                         onPress={() => handleMoveSelect(index, 0)}

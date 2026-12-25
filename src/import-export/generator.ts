@@ -135,6 +135,15 @@ export function generateSmogonPaste(input: GeneratorInput): string {
   for (const move of moves) {
     const moveData = lookupMove(move.moveId, move.isStar);
     let moveName = moveData?.name ?? `Unknown #${move.moveId}`;
+    // Hidden Power (PokeMMO): chosen type, written as Showdown "[Type]".
+    if (
+      moveData?.name === 'Hidden Power' &&
+      move.hiddenPowerType &&
+      move.hiddenPowerType !== 'NORMAL'
+    ) {
+      const typeLabel = move.hiddenPowerType.charAt(0) + move.hiddenPowerType.slice(1).toLowerCase();
+      moveName += ` [${typeLabel}]`;
+    }
     if (move.isStar) {
       moveName += ' ★';
     }
